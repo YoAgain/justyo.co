@@ -5,4 +5,6 @@
 export const stores = {
   iphone: 'https://testflight.apple.com/join/V3wa1DeX',
   android: 'https://groups.google.com/g/yo-android-testers',
+  // F-Droid's main repository builds and signs the Google-free Android app itself, and follows each tagged release.
+  fdroid: 'https://f-droid.org/packages/app.justyo.android.floss/',
 };
