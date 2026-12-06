@@ -56,7 +56,7 @@ const { service } = Astro.props;
   <div class="actions" id="actions">
     <a class="open" id="open" href="#">Open in Yo</a>
     <a class="store" href={stores.iphone} aria-label="Yo on the App Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.24.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.47-3.72zM14.07 5.85c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.83 1.02.08 2.07-.52 2.71-1.29z"/></svg></a>
-    <a class="store" href={stores.android} aria-label="Android beta on Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l9.3-9.7zM15.1 13.2l2.9 3-11.2 6.3c-.5.3-1 .3-1.4.1zM15.1 10.8 5.4 1.4c.4-.2.9-.2 1.4.1l11.2 6.3zM19.1 8.5l2.4 1.4c.9.5.9 1.8 0 2.3l-2.4 1.4-3.2-3.3z"/></svg></a>
+    <a class="store" id="android" href={stores.android} aria-label="Android beta on Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l9.3-9.7zM15.1 13.2l2.9 3-11.2 6.3c-.5.3-1 .3-1.4.1zM15.1 10.8 5.4 1.4c.4-.2.9-.2 1.4.1l11.2 6.3zM19.1 8.5l2.4 1.4c.9.5.9 1.8 0 2.3l-2.4 1.4-3.2-3.3z"/></svg></a>
   </div>
   <p class="hint" id="hint"></p>
 </main>
@@ -66,8 +66,9 @@ const { service } = Astro.props;
 </main>
 <script>
   import qrcode from 'qrcode-generator';
+  import { androidInvite } from '../data/stores';
 
-  const { iphone: IPHONE, android: ANDROID } = document.getElementById('invite')!.dataset as { iphone: string; android: string };
+  const { iphone: IPHONE } = document.getElementById('invite')!.dataset as { iphone: string };
   const $ = (id: string) => document.getElementById(id)!;
 
   // A username (spec 2.2): up to 16 characters of letters, digits, _ and emoji, in one path part. The least is the
@@ -139,6 +140,9 @@ const { service } = Astro.props;
     open.href = app;
     // A web address: nothing of Yo to open.
     if (app.startsWith('https:')) return;
+    // Installed from this page, the Android app finds the invite on its first start (Play Install Referrer).
+    const store = androidInvite(part);
+    ($('android') as HTMLAnchorElement).href = store;
 
     // Universal and App Links do not fire for a link opened inside Safari on its own site, typed or pasted; the
     // app's own scheme (yo://NAME: Info.plist CFBundleURLTypes, the Android intent filter) does. If the page is
@@ -154,7 +158,7 @@ const { service } = Astro.props;
       const cancel = () => { clearTimeout(timer); document.removeEventListener('visibilitychange', cancel); };
       timer = window.setTimeout(() => {
         cancel();
-        if (!document.hidden) location.href = iphone ? IPHONE : ANDROID;
+        if (!document.hidden) location.href = iphone ? IPHONE : store;
       }, 1500);
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
       window.addEventListener('pagehide', cancel, { once: true });
