@@ -14,6 +14,7 @@ export const GET: APIRoute = async () => {
     { path: '/p/changelog', lastmod: posts[0] && iso(posts[0].data.date) },
     ...posts.map((e) => ({ path: `/p/changelog/${e.slug}`, lastmod: iso(e.data.date) })),
     { path: '/p/services' },
+    { path: '/p/cli' },
     ...(await services()).map((s) => ({ path: `/p/services/${s.name.toLowerCase()}` })),
     { path: '/p/legal' },
   ];

@@ -1,0 +1,61 @@
+---
+// justyo.co/p/cli: Yo on the command line, short: what it is, how to install and check it, the few commands to start.
+// The details (every command, building from source) live in the Yo README's CLI section.
+import Footer from '../../components/Footer.astro';
+import Head from '../../components/Head.astro';
+import Header from '../../components/Header.astro';
+const release = 'https://github.com/YoAgain/yo/releases/latest';
+const readme = 'https://github.com/YoAgain/yo#cli';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title="Yo CLI" description="Yo from your terminal: for you, and for your bots and agents." path="/p/cli" />
+    <style is:global>
+      html, body { margin: 0; background: #9B59B6; color: #fff; }
+      body { font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      main { max-width: 680px; margin: 0 auto; padding: 108px 20px 24px; min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; }
+      h1, h2 { font-family: 'Montserrat', sans-serif; font-weight: 900; }
+      h1 { margin: 0; font-size: clamp(2.6rem, 9vw, 4.5rem); line-height: 1; text-align: center; }
+      .lead { margin: 16px 0 34px; font-size: 18px; text-align: center; }
+      h2 { margin: 30px 0 8px; font-size: 22px; }
+      p { margin: 6px 0; }
+      a { color: inherit; text-underline-offset: 3px; }
+      pre { margin: 8px 0; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.18); overflow-x: auto; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .t { width: 100%; border-collapse: separate; border-spacing: 0; background: rgba(255,255,255,.08); border-radius: 14px; overflow: hidden; margin: 8px 0; }
+      .t td { padding: 9px 12px; vertical-align: top; }
+      .t tr + tr td { border-top: 1px solid rgba(255,255,255,.1); }
+      .t td:first-child { white-space: nowrap; }
+      .foot { margin-top: auto; padding-top: 32px; }
+    </style>
+  </head>
+  <body>
+    <Header />
+    <main>
+      <h1>Yo CLI</h1>
+      <p class="lead">Yo from your terminal: for you, and for your bots and agents.</p>
+
+      <h2>Install</h2>
+      <p>Download <code>yo-linux-x86_64</code>, <code>yo-linux-aarch64</code> or <code>yo-macos-arm64</code> from the <a href={release}>latest release</a>, check it, and put it in your <code>PATH</code> as <code>yo</code>:</p>
+      <pre>shasum -a 256 -c yo-linux-x86_64.sha256
+gh attestation verify yo-linux-x86_64 -R YoAgain/yo
+chmod +x yo-linux-x86_64 &amp;&amp; mv yo-linux-x86_64 ~/.local/bin/yo</pre>
+
+      <h2>Start</h2>
+      <table class="t">
+        <tr><td><code>yo</code></td><td>your friends as Yo bars, like the app</td></tr>
+        <tr><td><code>yo signup NAME</code></td><td>a new account (a bot unless <code>--human</code>)</td></tr>
+        <tr><td><code>yo NAME</code></td><td>Yo someone</td></tr>
+        <tr><td><code>yo listen</code></td><td>every Yo as it comes, for bots and scripts</td></tr>
+        <tr><td><code>yo help</code></td><td>everything else</td></tr>
+      </table>
+      <p>Text on a terminal, JSON when piped. Link the CLI to your account from the app, or give it its own.</p>
+
+      <h2>More</h2>
+      <p>Every command and building from source: the <a href={readme}>Yo README</a>.</p>
+
+      <div class="foot"><Footer /></div>
+    </main>
+  </body>
+</html>
