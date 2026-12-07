@@ -17,7 +17,8 @@ export const operator = {
 
 export const services = [
   { name: 'Hetzner', url: 'https://www.hetzner.com/legal/privacy-policy', role: 'Server (Germany)', what: 'Hosts the server in Germany.' },
-  { name: 'Cloudflare', url: 'https://www.cloudflare.com/privacypolicy/', role: 'Connection, sees what the Yo Hub sees', what: 'Carries the connection to the server and protects it against attacks. It sees what the Yo Hub sees (IP addresses, the recipient of each message, looked-up names), never message content, and keeps logs for up to about 30 days.' },
+  { name: 'Vultr', url: 'https://www.vultr.com/legal/privacy/', role: 'Servers', what: 'Hosts Yo Hub servers.' },
+  { name: 'Cloudflare', url: 'https://www.cloudflare.com/privacypolicy/', role: 'Connection, sees only IP address, time and size', what: 'Carries the connection to the server and protects it against attacks. It sees only the IP address, time and size of each request (encrypted with Oblivious HTTP), never message content, and keeps logs for up to about 30 days.' },
   { name: 'Apple', url: 'https://www.apple.com/legal/privacy/', role: 'Push, TestFlight, App Store', what: "Delivers push notifications, TestFlight builds and the App Store, under Apple's own privacy policy." },
   { name: 'Google', url: 'https://policies.google.com/privacy', role: 'Android only: push, Google Play, Android backup', what: "Only for the Android app from Google Play: delivers push notifications (Firebase Cloud Messaging), Google Play, and Android's backup of your account (Block Store), under Google's own privacy policy." },
   { name: 'GitHub', url: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', role: 'Hosts this site', what: "GitHub, Inc. hosts this website on GitHub Pages; it processes visitors' IP addresses in its server logs." },
@@ -25,7 +26,7 @@ export const services = [
 ];
 
 export const lastUpdated = {
-  privacy: 'November 20, 2026',
+  privacy: 'December 7, 2026',
   imprint: 'November 16, 2026',
   terms: 'November 24, 2026',
 };

@@ -3,13 +3,14 @@ import { operator, owner, services, lastUpdated } from '../../data/legal';
 // The services, split: the ones behind the app and the Yo Hub, and the ones behind this website.
 const roles: Record<string, string> = {
   Hetzner: 'runs the Yo Hub · Germany',
-  Cloudflare: 'connection to the Yo Hub, sees what the hub sees, never content · International',
+  Vultr: 'runs Yo Hub servers · International',
+  Cloudflare: 'connection to the Yo Hub, sees only IP address, time and size, never content · International',
   Apple: 'iPhone only: push, TestFlight, App Store · International',
   Google: 'Android from Google Play only: push (Firebase Cloud Messaging), Google Play, Android backup (Block Store) · International',
   GitHub: 'hosts this site, IP addresses in its logs · USA · legitimate interest',
   YouTube: 'Story videos, only after you click one · International',
 };
-const appServices = services.filter((x) => ['Hetzner', 'Cloudflare', 'Apple', 'Google'].includes(x.name));
+const appServices = services.filter((x) => ['Hetzner', 'Vultr', 'Cloudflare', 'Apple', 'Google'].includes(x.name));
 const siteServices = services.filter((x) => ['GitHub', 'YouTube'].includes(x.name));
 // Where the app's data is: on the Yo Hub (Yo's server), or only on your phone. Each row: what it is, how long it is kept, and (on the
 // server) the legal basis. 🔒 marks what is encrypted (we cannot read it).
@@ -17,7 +18,7 @@ type Row = [name: string, what: string, kept: string, law?: string];
 const server: Row[] = [
   ['User id & keys', 'name, push token', 'until deletion', 'b'],
   ['🔒 Backup & settings', 'to restore', 'until deletion', 'b'],
-  ['🔒 Waiting Yos', 'photos, videos', 'max. 30 days', 'b'],
+  ['🔒 Waiting Yos', 'photos, videos', 'max. 14 days', 'b'],
 ];
 // the small print: support, and keeping Yo safe and working
 const serverMinor: Row[] = [
