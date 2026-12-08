@@ -40,6 +40,30 @@
             "exclude": true
           },
           {
+            "/": "/services",
+            "exclude": true
+          },
+          {
+            "/": "/faq",
+            "exclude": true
+          },
+          {
+            "/": "/legal",
+            "exclude": true
+          },
+          {
+            "/": "/support",
+            "exclude": true
+          },
+          {
+            "/": "/terms",
+            "exclude": true
+          },
+          {
+            "/": "/cli",
+            "exclude": true
+          },
+          {
             "/": "/*"
           }
         ]
