@@ -1,6 +1,6 @@
 ---
 // Every path the site has no page for lands here (GitHub Pages serves 404.html): an invite, justyo.co/NAME, or a service
-// added since the site was built (services/[service].astro has the others).
+// added since the site was built (p/services/[service].astro has the others; the old /services/NAME sends on to it).
 import Head from '../components/Head.astro';
 import Invite from '../components/Invite.astro';
 ---
@@ -11,8 +11,9 @@ import Invite from '../components/Invite.astro';
   </head>
   <body>
     <script is:inline>
-      // GitHub Pages knows /services, not /services/.
+      // GitHub Pages knows /p/services, not /p/services/. A new service at its old address moves under /p/ too.
       var path = '/' + location.pathname.replace(/^\/+|\/+$/g, '');
+      if (/^\/services\/[^/]+$/i.test(path)) path = '/p' + path;
       if (path !== '/' && path !== location.pathname) location.replace(path + location.search + location.hash);
     </script>
     <Invite />

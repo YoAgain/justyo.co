@@ -1,0 +1,25 @@
+---
+// A page that moved: a tiny page at the old address (store listings, the apps and shared links point there) that sends
+// on to the new one. The site's own pages live under /p/ (the apps' links leave /p/* to the browser); the old one-part
+// addresses stay as these pages, and the apps' link rules leave them to the browser too.
+//
+//   to      the new address, a path ("/p/legal", "/p/legal#privacy")
+//   title   the share title of the old link ("Yo – Privacy"), with its share image /og/<old path>.png
+//   label   the visible link's text
+//   keep    the old address's query and fragment go along (a connect link's #code=…, /legal#terms); without
+//           JavaScript the page still sends on, without them
+interface Props { to: string; title: string; label: string; keep?: boolean }
+const { to, title, label, keep = false } = Astro.props;
+const site = 'https://justyo.co';
+const old = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const text = title.replace(/^Yo – /, '');
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="robots" content="noindex" />
+{keep
+  ? <Fragment><script is:inline define:vars={{ to }}>location.replace(to + location.search + location.hash);</script><noscript><meta http-equiv="refresh" content={`0; url=${to}`} /></noscript></Fragment>
+  : <meta http-equiv="refresh" content={`0; url=${to}`} />}
+<link rel="canonical" href={new URL(to, site).href} /><title>Yo</title>
+<meta property="og:title" content={title} /><meta property="og:image" content={`${site}/og${old}.png`} /><meta property="og:image:alt" content={`Yo | ${text}`} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
+</head>
+<body><a href={to}>{label}</a></body></html>

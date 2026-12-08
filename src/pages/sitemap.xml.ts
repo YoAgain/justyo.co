@@ -13,9 +13,9 @@ export const GET: APIRoute = async () => {
     { path: '/p/story' },
     { path: '/p/changelog', lastmod: posts[0] && iso(posts[0].data.date) },
     ...posts.map((e) => ({ path: `/p/changelog/${e.slug}`, lastmod: iso(e.data.date) })),
-    { path: '/services' },
-    ...(await services()).map((s) => ({ path: `/services/${s.name.toLowerCase()}` })),
-    { path: '/legal' },
+    { path: '/p/services' },
+    ...(await services()).map((s) => ({ path: `/p/services/${s.name.toLowerCase()}` })),
+    { path: '/p/legal' },
   ];
   const urls = pages
     .map(({ path, lastmod }) => `  <url><loc>${site}${path}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`)

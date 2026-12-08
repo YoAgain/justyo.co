@@ -5,6 +5,22 @@
       "namespace": "android_app",
       "package_name": "app.justyo.android",
       "sha256_cert_fingerprints": ["B7:93:BE:C6:F6:C5:2B:E6:A9:1A:B7:90:BC:60:27:95:33:D2:8A:59:E3:99:93:0D:9A:40:98:17:77:B5:35:6B"]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {"/": "/p/*", "exclude": true},
+          {"/": "/privacy", "exclude": true},
+          {"/": "/security", "exclude": true},
+          {"/": "/terms", "exclude": true},
+          {"/": "/legal", "exclude": true},
+          {"/": "/faq", "exclude": true},
+          {"/": "/support", "exclude": true},
+          {"/": "/services", "exclude": true},
+          {"/": "/cli", "exclude": true},
+          {"/": "*"}
+        ]
+      }
     }
   },
   {
@@ -16,6 +32,22 @@
         "06:15:6F:BD:AD:B3:D9:EB:72:01:AA:B8:0C:35:5D:A7:FA:FD:E1:9A:C6:91:C2:A5:F6:E2:B0:C6:9A:C2:C2:1B",
         "A7:11:01:7C:FF:48:8C:5A:4F:C1:DE:45:96:9B:85:20:20:DD:28:41:15:56:FE:1F:05:1A:E1:D1:FF:38:C5:30"
       ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {"/": "/p/*", "exclude": true},
+          {"/": "/privacy", "exclude": true},
+          {"/": "/security", "exclude": true},
+          {"/": "/terms", "exclude": true},
+          {"/": "/legal", "exclude": true},
+          {"/": "/faq", "exclude": true},
+          {"/": "/support", "exclude": true},
+          {"/": "/services", "exclude": true},
+          {"/": "/cli", "exclude": true},
+          {"/": "*"}
+        ]
+      }
     }
   }
 ]

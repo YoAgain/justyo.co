@@ -4,7 +4,7 @@
 // do not (Safari on this site, a typed link) "Open in Yo" does, with the app's scheme; without Yo it leads on to
 // the store. The name is read in the browser only; nothing is sent anywhere.
 //
-// justyo.co/services/NAME is the same screen for a service of api.justyo.app (the whole list is asked for, so it never
+// justyo.co/p/services/NAME is the same screen for a service of api.justyo.app (the whole list is asked for, so it never
 // learns which one is looked at); what is not in the list is nothing here. Without
 // more, a service that connects shows where that begins (its help_url). Someone who began to connect is led here with a
 // fragment (out of the address bar at once): the code the app sends, shown as a link and a QR code, and what the page asks
@@ -253,8 +253,8 @@ const { service } = Astro.props;
   }
 
   const path = part.split('/');
-  if (path.length === 2 && path[0] === 'services' && path[1]) {
-    service(path[1]).catch(() => lost('Try again later.'));
+  if (path.length === 3 && path[0] === 'p' && path[1] === 'services' && path[2]) {
+    service(path[2]).catch(() => lost('Try again later.'));
   } else if (count >= 1 && count <= 16 && /^[\p{L}\p{M}\p{N}_\p{Extended_Pictographic}\p{Emoji_Component}‍]+$/u.test(part)
       && /[\p{L}\p{Extended_Pictographic}]/u.test(part)) {
     // The link as the app writes it (Invite.link): https://justyo.co/NAME, the name percent-encoded so a scanner
