@@ -4,7 +4,7 @@ import { operator, owner, services, lastUpdated } from '../../data/legal';
 const roles: Record<string, string> = {
   Hetzner: 'runs the Yo Hub · Germany',
   Vultr: 'runs Yo Hub servers · International',
-  Cloudflare: 'connection to the Yo Hub; sees IP addresses and times, Yos only encrypted · International',
+  Cloudflare: 'connection to the Yo Hub; sees IP addresses and times (older app versions also send the app version), Yos only encrypted · International',
   Apple: 'iPhone only: push, TestFlight, App Store · International',
   Google: 'Android from Google Play only: push (Firebase Cloud Messaging), Google Play, Android backup (Block Store) · International',
   GitHub: 'hosts this site, IP addresses in its logs · USA · legitimate interest',
@@ -62,6 +62,10 @@ const phone: Row[] = [
     <table class="t">
       <tbody>{appServices.map((x) => <tr><td class="n"><a href={x.url}>{x.name}</a></td><td class="d">{roles[x.name]}</td></tr>)}</tbody>
     </table>
+
+    <p class="note">Android from F-Droid or GitHub: if you install a UnifiedPush app (such as ntfy), its push service, which you
+      choose, gets an encrypted wake-up from the Yo Hub when something arrives for you. It sees the Yo Hub's IP address, the time and the
+      size, never who wrote or what · under that service's own privacy policy.</p>
 
     <h3 class="sub" id="website">This website</h3>
     <table class="t">
