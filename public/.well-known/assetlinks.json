@@ -4,7 +4,11 @@
     "target": {
       "namespace": "android_app",
       "package_name": "app.justyo.android",
-      "sha256_cert_fingerprints": ["B7:93:BE:C6:F6:C5:2B:E6:A9:1A:B7:90:BC:60:27:95:33:D2:8A:59:E3:99:93:0D:9A:40:98:17:77:B5:35:6B"]
+      "sha256_cert_fingerprints": [
+        "B7:93:BE:C6:F6:C5:2B:E6:A9:1A:B7:90:BC:60:27:95:33:D2:8A:59:E3:99:93:0D:9A:40:98:17:77:B5:35:6B",
+        "53:19:10:73:FC:13:9F:17:AD:8D:A3:D3:0F:FB:8B:FB:4B:4A:1C:D2:E9:42:7A:40:09:BD:EF:4F:E3:19:42:D1",
+        "A5:66:01:CD:20:E6:2C:64:F6:1A:93:8D:09:D1:2F:76:48:62:FA:83:7A:1B:06:CD:D8:4E:1C:A1:B9:4E:AF:58"
+      ]
     },
     "relation_extensions": {
       "delegate_permission/common.handle_all_urls": {
