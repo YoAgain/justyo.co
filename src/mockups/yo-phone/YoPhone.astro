@@ -1149,9 +1149,9 @@ const handPath = 'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7
   }
   .yo-phone[data-gesture='tap'] .gh-tap .gh-ring { animation: yp-gh-ring 1.7s ease-out infinite; }
   .yo-phone .gh-tap .gh-hand {
-    left: calc(50% - var(--pw) * 0.025);
-    top: calc(var(--top) + var(--bar) * 1.5 - var(--pw) * 0.01);
-    transform-origin: 42% 10%;
+    left: calc(50% - var(--pw) * 0.0716);
+    top: calc(var(--top) + var(--bar) * 1.5 - var(--pw) * 0.016);
+    transform-origin: 49.4% 9.7%;
   }
   .yo-phone[data-gesture='tap'] .gh-tap .gh-hand { animation: yp-gh-tap 1.7s ease-in-out infinite; }
   @keyframes yp-gh-ring {
@@ -1197,12 +1197,13 @@ const handPath = 'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7
     92%, 100% { transform: translate3d(calc(var(--pw) * 0.78), 4px, 0) scale(0.95); opacity: 0; }
   }
 
-  /* Scriptable demo pointer */
+  /* Scriptable demo pointer: fingertip pad (15.8, 3.5 in 32x36 viewBox = 49.4%, 9.7%) anchored to (x, y) */
   .yo-phone .demo-ptr { position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s ease; }
   .yo-phone .demo-ptr.on { opacity: 1; }
   .yo-phone .dp-hand {
     left: 0; top: 0;
-    margin: -4px 0 0 -12px;
+    margin: calc(var(--pw) * -0.016) 0 0 calc(var(--pw) * -0.0716);
+    transform-origin: 49.4% 9.7%;
     transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .yo-phone .dp-ring {

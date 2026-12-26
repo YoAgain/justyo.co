@@ -454,7 +454,8 @@ export class YoPhone {
       if (this.camera) return;
 
       // Normal list mode: horizontal bar swipe (right-to-left for Block & Trash / Leave, left-to-right for activity)
-      const actionW = (bar.members ? 0.27 : 0.54) * pw;
+      const btnsEl = li.querySelector<HTMLElement>('.sw-btns');
+      const actionW = btnsEl?.offsetWidth || (bar.members ? 0.27 : 0.54) * pw;
       const startOpen = this.swipedBar === bar;
       if (this.swipedBar && this.swipedBar !== bar) this.closeSwipe();
       const base = startOpen ? -actionW : 0;
@@ -506,11 +507,11 @@ export class YoPhone {
   private openSwipeOn(bar: Bar, actionW?: number) {
     if (this.swipedBar && this.swipedBar !== bar) this.closeSwipe(this.swipedBar);
     const pw = this.root.clientWidth || 280;
-    const w = actionW ?? (bar.members ? 0.27 : 0.54) * pw;
+    const btns = bar.li.querySelector<HTMLElement>('.sw-btns');
+    const w = actionW ?? (btns?.offsetWidth || (bar.members ? 0.27 : 0.54) * pw);
     this.swipedBar = bar;
     bar.li.classList.remove('peeking', 'dragging');
     bar.li.classList.add('swiping', 'swiped-open');
-    const btns = bar.li.querySelector<HTMLElement>('.sw-btns');
     if (btns) btns.inert = false;
     bar.head.style.transform = `translate3d(${-w}px, 0, 0)`;
   }
@@ -1248,6 +1249,18 @@ export class YoPhone {
     });
   }
 
+  private pointOn(el: Element | null | undefined, rx = 0.5, ry = 0.5): [number, number] {
+    const scr = this.root.querySelector<HTMLElement>('.screen');
+    if (!scr || !el) return [0.5, 0.5];
+    const sr = scr.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    if (!sr.width || !sr.height) return [0.5, 0.5];
+    return [
+      (er.left - sr.left + er.width * rx) / sr.width,
+      (er.top - sr.top + er.height * ry) / sr.height,
+    ];
+  }
+
   private movePtr(xRatio: number, yRatio: number, press = false, ripple = false) {
     const scr = this.root.querySelector<HTMLElement>('.screen');
     const ptr = this.root.querySelector<HTMLElement>('.demo-ptr');
@@ -1368,25 +1381,27 @@ export class YoPhone {
         this.setCamera(false);
         this.show('list');
         const bar = this.order()[1] ?? this.order()[0];
-        this.movePtr(0.54, 0.24, false);
+        const [bx, by] = this.pointOn(bar.head, 0.5, 0.5);
+        this.movePtr(bx + 0.04, by + 0.03, false);
         if (!(await pause(450))) return;
-        this.movePtr(0.5, 0.21, true, true);
+        this.movePtr(bx, by, true, true);
         bar.sentWords = 'yo';
         bar.shown = 1;
         this.render(bar);
         if (!(await pause(650))) return;
-        this.movePtr(0.5, 0.21, true, true);
+        this.movePtr(bx, by, true, true);
         bar.shown = 2;
         this.render(bar);
-        this.movePtr(0.54, 0.24, false);
+        this.movePtr(bx + 0.04, by + 0.03, false);
         if (!(await pause(1500))) return;
       } else if (topic === 'add-friend') {
         this.setCamera(false);
         this.show('list');
         this.list?.scrollTo({ top: this.list.scrollHeight });
-        this.movePtr(0.55, 0.84, false);
+        const [ax, ay] = this.pointOn(this.add, 0.5, 0.5);
+        this.movePtr(ax + 0.05, ay + 0.03, false);
         if (!(await pause(450))) return;
-        this.movePtr(0.5, 0.81, true, true);
+        this.movePtr(ax, ay, true, true);
         this.openAdd(false);
         if (!(await pause(350))) return;
         for (const ch of ['A', 'L', 'E', 'X']) {
@@ -1399,25 +1414,36 @@ export class YoPhone {
       } else if (topic === 'invite-friend') {
         this.setCamera(false);
         this.show('list');
-        this.movePtr(0.16, 0.91, false);
+        const menuFab = this.root.querySelector<HTMLElement>('.fab.menu');
+        const [mx, my] = this.pointOn(menuFab, 0.5, 0.5);
+        this.movePtr(mx + 0.05, my - 0.02, false);
         if (!(await pause(450))) return;
-        this.movePtr(0.11, 0.92, true, true);
+        this.movePtr(mx, my, true, true);
         this.setMenu(true);
-        if (!(await pause(600))) return;
-        this.movePtr(0.28, 0.75, true, true);
+        if (!(await pause(550))) return;
+        const invItem = this.root.querySelector<HTMLElement>('.pop button[data-do="invite"]');
+        const [ix, iy] = this.pointOn(invItem, 0.5, 0.5);
+        this.movePtr(ix, iy, true, true);
         this.setMenu(false);
         this.setInvite(true);
-        this.movePtr(0.55, 0.78, false);
-        if (!(await pause(2000))) return;
+        if (!(await pause(450))) return;
+        const shareBtn = this.root.querySelector<HTMLElement>('.inv-btn');
+        const [sx, sy] = this.pointOn(shareBtn, 0.5, 0.5);
+        this.movePtr(sx + 0.04, sy + 0.02, false);
+        if (!(await pause(1700))) return;
       } else if (topic === 'create-group') {
         this.setCamera(false);
         this.show('list');
-        this.movePtr(0.16, 0.91, false);
+        const menuFab = this.root.querySelector<HTMLElement>('.fab.menu');
+        const [mx, my] = this.pointOn(menuFab, 0.5, 0.5);
+        this.movePtr(mx + 0.05, my - 0.02, false);
         if (!(await pause(450))) return;
-        this.movePtr(0.11, 0.92, true, true);
+        this.movePtr(mx, my, true, true);
         this.setMenu(true);
-        if (!(await pause(600))) return;
-        this.movePtr(0.28, 0.8, true, true);
+        if (!(await pause(550))) return;
+        const grpItem = this.root.querySelector<HTMLElement>('.pop button[data-do="group"]');
+        const [gx, gy] = this.pointOn(grpItem, 0.5, 0.5);
+        this.movePtr(gx, gy, true, true);
         this.setMenu(false);
         this.openSheet();
         const gname = this.root.querySelector<HTMLInputElement>('.gname');
@@ -1425,21 +1451,27 @@ export class YoPhone {
         this.root.querySelectorAll<HTMLElement>('.pick li').forEach((li, idx) => {
           if (idx < 2) li.classList.add('on');
         });
-        this.movePtr(0.65, 0.55, false);
-        if (!(await pause(2000))) return;
+        this.checkSheet();
+        if (!(await pause(450))) return;
+        const createBtn = this.root.querySelector<HTMLElement>('.screate');
+        const [cx, cy] = this.pointOn(createBtn, 0.5, 0.5);
+        this.movePtr(cx, cy + 0.02, false);
+        if (!(await pause(1700))) return;
       } else if (topic === 'swipe-bar') {
-        // Right-to-left swipe (←) revealing Block (grey) & Trash (red) on the right!
+        // Right-to-left swipe (←) on MIA revealing Block (grey) & Trash (red) on the right!
         this.setCamera(false);
         this.show('list');
-        const bar = this.order().find((b) => !b.members) ?? this.order()[0];
-        this.movePtr(0.8, 0.11, false);
+        const friends = this.order().filter((b) => !b.members);
+        const bar = friends[1] ?? friends[0] ?? this.order()[0];
+        const [, sy] = this.pointOn(bar.head, 0.5, 0.5);
+        this.movePtr(0.8, sy, false);
         if (!(await pause(420))) return;
-        this.movePtr(0.78, 0.11, true);
+        this.movePtr(0.78, sy, true);
         if (!(await pause(180))) return;
         this.openSwipeOn(bar);
-        this.movePtr(0.26, 0.11, true);
+        this.movePtr(0.26, sy, true);
         if (!(await pause(550))) return;
-        this.movePtr(0.3, 0.14, false);
+        this.movePtr(0.3, sy + 0.02, false);
         if (!(await pause(1650))) return;
         this.closeSwipe(bar);
         if (!(await pause(450))) return;
@@ -1450,31 +1482,36 @@ export class YoPhone {
         if (!(await pause(1100))) return;
         this.setGesture('none');
         this.setCamera(true);
-        this.movePtr(0.54, 0.24, false);
-        if (!(await pause(500))) return;
         const bar = this.order()[1] ?? this.order()[0];
-        this.movePtr(0.5, 0.21, true, true);
+        const [px, py] = this.pointOn(bar.head, 0.5, 0.5);
+        this.movePtr(px + 0.04, py + 0.03, false);
+        if (!(await pause(500))) return;
+        this.movePtr(px, py, true, true);
         this.sendMedia(bar, '📷', false);
         if (!(await pause(2300))) return;
       } else if (topic === 'undo-photo') {
         this.show('list');
         this.setCamera(true);
         const bar = this.order()[1] ?? this.order()[0];
-        this.movePtr(0.5, 0.21, true, true);
+        const [px, py] = this.pointOn(bar.head, 0.5, 0.5);
+        this.movePtr(px, py, true, true);
         this.sendMedia(bar, '📷', false);
-        if (!(await pause(300))) return;
-        this.movePtr(0.22, 0.23, false);
-        if (!(await pause(650))) return;
-        this.movePtr(0.1, 0.21, true, true);
+        if (!(await pause(280))) return;
+        const ringEl = bar.head.querySelector('.ring');
+        const [rx, ry] = this.pointOn(ringEl, 0.5, 0.5);
+        this.movePtr(rx + 0.08, ry + 0.02, false);
+        if (!(await pause(620))) return;
+        this.movePtr(rx, ry, true, true);
         this.cancelMediaSend(bar);
         if (!(await pause(1400))) return;
       } else if (topic === 'send-video') {
         this.show('list');
         this.setCamera(true);
         const bar = this.order()[0];
-        this.movePtr(0.54, 0.13, false);
+        const [vx, vy] = this.pointOn(bar.head, 0.5, 0.5);
+        this.movePtr(vx + 0.04, vy + 0.03, false);
         if (!(await pause(400))) return;
-        this.movePtr(0.5, 0.11, true, true);
+        this.movePtr(vx, vy, true, true);
         bar.li.style.setProperty('--rec-dur', '1.7s');
         bar.li.classList.remove('recording');
         void bar.li.offsetWidth;
@@ -1486,15 +1523,17 @@ export class YoPhone {
         this.render(bar, '');
         if (!(await pause(750))) return;
         bar.li.classList.remove('recording');
-        this.movePtr(0.54, 0.14, false);
+        this.movePtr(vx + 0.04, vy + 0.03, false);
         this.sendMedia(bar, '🎥', false);
         if (!(await pause(1600))) return;
       } else if (topic === 'zoom-video') {
         this.show('list');
         this.setCamera(true);
         const bar = this.order()[2] ?? this.order()[1];
-        this.showRail(0.76, 0.14, 0.22);
-        this.movePtr(0.76, 0.34, true, true);
+        const [, zy] = this.pointOn(bar.head, 0.76, 0.5);
+        const topY = Math.max(0.12, zy - 0.2);
+        this.showRail(0.76, topY, zy - topY);
+        this.movePtr(0.76, zy, true, true);
         bar.li.style.setProperty('--rec-dur', '2.5s');
         bar.li.classList.remove('recording');
         void bar.li.offsetWidth;
@@ -1502,12 +1541,12 @@ export class YoPhone {
         bar.sentWords = '● 0:01';
         this.render(bar, '');
         if (!(await pause(450))) return;
-        this.movePtr(0.76, 0.15, true);
+        this.movePtr(0.76, topY, true);
         this.setContinuousZoom(2.4);
         bar.sentWords = '● 0:03';
         this.render(bar, '');
         if (!(await pause(1250))) return;
-        this.movePtr(0.76, 0.34, true);
+        this.movePtr(0.76, zy, true);
         this.setContinuousZoom(1.0);
         bar.sentWords = '● 0:04';
         this.render(bar, '');
@@ -1537,9 +1576,9 @@ export class YoPhone {
         this.setCamera(true);
         this.pickPhoto('/img/security/photos.webp');
         const top3 = this.order().slice(0, 3);
-        const ys = [0.11, 0.21, 0.32];
         for (let i = 0; i < top3.length; i++) {
-          this.movePtr(0.54, ys[i], true, true);
+          const [tx, ty] = this.pointOn(top3[i].head, 0.54, 0.5);
+          this.movePtr(tx, ty, true, true);
           this.sendMedia(top3[i], '📷', false, true);
           if (!(await pause(550))) return;
         }
@@ -1548,9 +1587,10 @@ export class YoPhone {
         this.setCamera(false);
         this.show('widgets');
         const miaBtn = this.root.querySelectorAll<HTMLButtonElement>('.ywc-b')[1];
-        this.movePtr(0.32, 0.27, false);
+        const [wx, wy] = this.pointOn(miaBtn, 0.5, 0.5);
+        this.movePtr(wx + 0.04, wy + 0.03, false);
         if (!(await pause(450))) return;
-        this.movePtr(0.3, 0.25, true, true);
+        this.movePtr(wx, wy, true, true);
         if (miaBtn) miaBtn.textContent = 'Sent Yo!';
         if (!(await pause(1400))) return;
         if (miaBtn) miaBtn.textContent = 'MIA';
@@ -1568,9 +1608,10 @@ export class YoPhone {
         const hash = [...rawName].reduce((a, c) => a + c.charCodeAt(0), 0);
         const bar = this.ensureTempBar(rawName, hash % ROWS.length);
         if (reduced()) return;
-        this.movePtr(0.54, 0.13, false);
+        const [sx, sy] = this.pointOn(bar.head, 0.5, 0.5);
+        this.movePtr(sx + 0.04, sy + 0.03, false);
         if (!(await pause(450))) return;
-        this.movePtr(0.5, 0.11, true, true);
+        this.movePtr(sx, sy, true, true);
         bar.sentWords = 'yo';
         bar.shown = 1;
         this.render(bar);
