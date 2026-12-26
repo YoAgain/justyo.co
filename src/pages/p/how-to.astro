@@ -1,418 +1,513 @@
 ---
-// /p/how-to: every gesture and secret in Yo, minimalist like the app's own HelpHero tutorial. A flat sticky sidebar on
-// the left with quiet group headings (Basics, Camera, Everywhere, Services, Account) and crisp topic names, each paired
-// on the right with its fading phone-frame gesture animation and one or two short sentences.
+// /p/how-to ("How to Yo"): one single full-size stage on one clean screen — the 5 chapters in the sidebar on the left
+// (or as a horizontal pill bar on mobile), ONE full-size phone in the middle, and the 3–5 interactive one-line items
+// of the chosen chapter right beside it. Clicking or hovering an item plays its gesture animation on the big phone.
 import Footer from '../../components/Footer.astro';
 import Head from '../../components/Head.astro';
 import Header from '../../components/Header.astro';
-import HowToDemo, { type DemoId } from '../../components/HowToDemo.astro';
+import HowToStage from '../../components/HowToStage.astro';
 
 type Item = {
-  id: DemoId;
-  nav: string;
+  id: string;
   title: string;
   secret?: boolean;
-  body: string;
+  soon?: boolean;
+  hint: string;
 };
 
-type Group = {
+type Chapter = {
   key: string;
   label: string;
+  soon?: boolean;
   items: Item[];
 };
 
-const groups: Group[] = [
+const chapters: Chapter[] = [
   {
     key: 'basics',
     label: 'Basics',
     items: [
-      { id: 'send-yo', nav: 'Send Yo', title: 'Send Yo', body: 'Tap a name. Tap again for <code>2×</code>.' },
-      { id: 'undo-yo', nav: 'Undo a Yo', title: 'Undo a Yo', body: 'Tap the 2s ring to cancel.' },
-      { id: 'add-friend', nav: 'Add Friend', title: 'Add Friend', body: 'Tap <code>+</code>, or scan a code.' },
-      { id: 'create-group', nav: 'Create Group', title: 'Create Group', body: '<code>Yo</code> menu › <strong>Add Group</strong>.' },
-      { id: 'swipe-bar', nav: 'Swipe a Bar', title: 'Swipe a Bar', body: 'Right for time, left to block.' },
+      { id: 'send-yo', title: 'Send Yo.', hint: 'Tap a name. Tap again for 2×.' },
+      { id: 'undo-yo', title: 'Undo a Yo.', hint: 'Tap the 2s ring to cancel.' },
+      { id: 'add-friend', title: 'Add Friend.', hint: 'Tap +, or scan a code.' },
+      { id: 'create-group', title: 'Create Group.', hint: 'Yo menu › Add Group.' },
+      { id: 'swipe-bar', title: 'Swipe a Bar.', hint: 'Right for time, left to block.' },
     ],
   },
   {
     key: 'camera',
     label: 'Camera',
     items: [
-      { id: 'send-photo', nav: 'Send Photo', title: 'Send Photo', body: 'Swipe for camera, tap a name.' },
-      { id: 'send-video', nav: 'Send Video', title: 'Send Video', body: 'Hold a name up to 10s.' },
-      { id: 'zoom-video', nav: 'Zoom in Video', title: 'Zoom in Video', secret: true, body: 'Slide your held finger up.' },
-      { id: 'hold-zoom', nav: 'Hold to Zoom', title: 'Hold to Zoom', secret: true, body: 'Hold & drag down on a photo.' },
-      { id: 'share-many', nav: 'Share to Many', title: 'Share to Many', body: 'Tap several friends, uploaded once.' },
+      { id: 'send-photo', title: 'Send Photo.', hint: 'Swipe for camera, tap a name.' },
+      { id: 'send-video', title: 'Send Video.', hint: 'Hold a name up to 10s.' },
+      { id: 'zoom-video', title: 'Zoom in Video.', secret: true, hint: 'Slide your held finger up.' },
+      { id: 'hold-zoom', title: 'Hold to Zoom.', secret: true, hint: 'Hold & drag down on a photo.' },
+      { id: 'share-many', title: 'Share to Many.', hint: 'Tap several friends, uploaded once.' },
     ],
   },
   {
     key: 'everywhere',
     label: 'Everywhere',
     items: [
-      { id: 'widgets-siri', nav: 'Widgets & Siri', title: 'Widgets & Siri', body: 'Home Screen, Lock Screen, or Siri.' },
-      { id: 'apple-watch', nav: 'Apple Watch', title: 'Apple Watch', body: 'Tap a friend on your wrist.' },
+      { id: 'widgets-lock', title: 'Widgets & Lock Screen.', hint: 'One-tap friends on Home & Lock Screen.' },
+      { id: 'siri-action', title: 'Siri & Action Button.', hint: 'Press Action Button or say “Yo MIA.”' },
+      { id: 'apple-watch', title: 'Apple Watch.', hint: 'Tap a friend right on your wrist.' },
     ],
   },
   {
     key: 'services',
     label: 'Services',
+    soon: true,
     items: [
-      { id: 'ifttt', nav: 'IFTTT', title: 'IFTTT', body: 'Connect applets with <a href="/p/services/ifttt">IFTTT →</a>' },
-      { id: 'yogpt', nav: 'YoGPT', title: 'YoGPT', body: 'Add <a href="/p/services/yogpt">YoGPT</a> and tap.' },
-      { id: 'all-services', nav: 'All Services', title: 'All Services', body: 'Bots & tools on <a href="/p/services">Yo Services →</a>' },
+      { id: 'ifttt', title: 'IFTTT.', soon: true, hint: 'Trigger applets with a Yo.' },
+      { id: 'yogpt', title: 'YoGPT.', hint: 'Add YoGPT and tap.' },
+      { id: 'all-services', title: 'All Services.', soon: true, hint: 'Bots & tools you can Yo.' },
     ],
   },
   {
     key: 'account',
     label: 'Account',
     items: [
-      { id: 'link-device', nav: 'Link a Device', title: 'Link a Device', body: '<strong>Devices</strong> › scan QR code.' },
-      { id: 'passkeys-backup', nav: 'Passkeys & Backup', title: 'Passkeys & Backup', body: 'Face ID, fingerprint, or recovery key.' },
-      { id: 'verify-friend', nav: 'Verify a Friend', title: 'Verify a Friend', body: 'Scan their code in person.' },
+      { id: 'link-device', title: 'Link a Device.', hint: 'Devices › scan QR code.' },
+      { id: 'passkeys-backup', title: 'Passkeys & Backup.', hint: 'Face ID, fingerprint, or recovery key.' },
+      { id: 'verify-friend', title: 'Verify a Friend.', hint: 'Scan their code in person.' },
     ],
   },
 ];
 
+const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
+
 const description =
-  'How to Yo: every gesture, trick and secret in Yo — one-tap Yos, 2-second undo, slide-to-zoom video, hold-to-zoom photos, widgets, Apple Watch, IFTTT and YoGPT.';
+  'How to Yo: every gesture, trick and secret in Yo — one-tap Yos, 2-second undo, slide-to-zoom video, hold-to-zoom photos, widgets, Apple Watch, Services and Passkeys.';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <Head title="How to Yo" imageAlt="Yo | How to" description={description} path="/p/how-to" />
     <style>
-      html, body { margin: 0; background: #9B59B6; color: #fff; }
-      body { font: 16px/1.5 'Montserrat', sans-serif; -webkit-tap-highlight-color: transparent; }
-      main {
-        max-width: 1020px;
-        margin: 0 auto;
-        padding: 96px 20px 24px;
+      html, body {
+        margin: 0;
+        background: #9B59B6;
+        color: #fff;
+        font-family: 'Montserrat', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
         min-height: 100vh;
         min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 72px 16px 16px;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
+        justify-content: center;
       }
 
-      .intro { text-align: center; margin-bottom: 36px; }
-      h1 { margin: 0; font: 900 clamp(3.4rem, 12vw, 6rem)/0.95 'Montserrat', sans-serif; letter-spacing: -0.02em; }
-      h1 em { font-style: normal; color: #F1C40F; }
+      .arena {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+      }
 
-      /* Mobile quick-jump strip across the 5 groups */
-      .m-bar {
-        position: sticky;
-        top: 0;
-        z-index: 8;
-        margin: 0 -20px 24px;
-        padding: 10px 16px;
+      /* Chapter switcher: horizontal pills on mobile, vertical sidebar on desktop */
+      .chapters {
+        width: 100%;
         display: flex;
         gap: 6px;
         overflow-x: auto;
         scrollbar-width: none;
-        background: rgba(138, 69, 168, 0.86);
-        -webkit-backdrop-filter: blur(12px);
-        backdrop-filter: blur(12px);
-        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14);
-      }
-      .m-bar::-webkit-scrollbar { display: none; }
-      .m-bar a {
-        flex: none;
-        padding: 7px 13px;
-        border-radius: 999px;
-        color: #fff;
-        text-decoration: none;
-        font: 700 13px/1 'Montserrat', sans-serif;
-        background: rgba(255, 255, 255, 0.14);
-        transition: background 0.15s, color 0.15s;
-      }
-      .m-bar a.on {
-        color: #8E44AD;
-        background: linear-gradient(180deg, #FFE36E, #F1C40F);
-      }
-
-      .layout {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 32px;
-        align-items: start;
-      }
-
-      /* Desktop flat sticky sidebar with quiet group headings */
-      .sidebar { display: none; }
-      .s-group + .s-group { margin-top: 14px; }
-      .s-head {
-        margin: 0 0 3px;
-        padding: 0 11px;
-        font: 800 10.5px/1.3 'Montserrat', sans-serif;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: #F1C40F;
-        opacity: 0.92;
-      }
-      .s-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
-      .s-list a {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 5px 11px;
-        border-radius: 11px;
-        color: #fff;
-        text-decoration: none;
-        font: 700 13px/1.25 'Montserrat', sans-serif;
-        opacity: 0.72;
-        transition: opacity 0.15s, background 0.15s, color 0.15s;
-      }
-      .s-list a:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
-      .s-list a.on {
-        opacity: 1;
-        background: rgba(255, 255, 255, 0.18);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      }
-      .s-list a.on::after {
-        content: "";
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #F1C40F;
-        flex: none;
-      }
-      .s-list a:focus-visible, .m-bar a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-
-      /* Right column: clean cards with HelpHero half-phone + 1-2 minimalist lines */
-      .content { display: flex; flex-direction: column; gap: 40px; }
-      .chapter { scroll-margin-top: 64px; display: flex; flex-direction: column; gap: 16px; }
-      .c-label {
-        margin: 0;
-        padding-left: 4px;
-        font: 800 12px/1.2 'Montserrat', sans-serif;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: #F1C40F;
-      }
-      .cards { display: flex; flex-direction: column; gap: 16px; }
-
-      article.card {
-        scroll-margin-top: 72px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 14px;
-        padding: 22px 22px 24px;
-        border-radius: 28px;
-        background: linear-gradient(165deg, #AE7BC8 0%, #9C5DB8 55%, #8B45A8 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 16px 34px -20px rgba(45, 8, 75, 0.72);
-      }
-      .copy { max-width: 30rem; display: flex; flex-direction: column; gap: 8px; }
-      .title-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
         justify-content: center;
-        gap: 10px;
+        padding: 2px 4px;
       }
-      h2 { margin: 0; font: 900 clamp(1.35rem, 4vw, 1.7rem)/1.12 'Montserrat', sans-serif; letter-spacing: -0.01em; }
-      .secret {
-        padding: 4px 10px;
+      .chapters::-webkit-scrollbar { display: none; }
+      @media (max-width: 460px) {
+        .chapters { justify-content: flex-start; }
+      }
+      .chapters button {
+        all: unset;
+        cursor: pointer;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
         border-radius: 999px;
+        background: rgba(50, 10, 80, 0.22);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+        font: 800 0.84rem/1 'Montserrat', sans-serif;
+        color: rgba(255, 255, 255, 0.8);
+        white-space: nowrap;
+        transition: background 0.2s, color 0.2s, opacity 0.2s;
+      }
+      .chapters button:hover { color: #fff; background: rgba(255, 255, 255, 0.16); }
+      .chapters button[aria-selected='true'] {
+        color: #8E44AD;
+        background: #fff;
+        box-shadow: 0 8px 18px -8px rgba(30, 0, 50, 0.65);
+      }
+      .chapters button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+
+      .c-soon {
+        padding: 3px 6px;
+        border-radius: 999px;
+        background: rgba(241, 196, 15, 0.24);
+        color: #FFE36E;
+        font: 900 9px/1 'Montserrat', sans-serif;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .chapters button[aria-selected='true'] .c-soon {
+        background: #8E44AD;
+        color: #FFE36E;
+      }
+
+      /* Stage phone sizing */
+      .stage-wrap {
+        --w: clamp(208px, 56vw, 240px);
+        display: flex;
+        justify-content: center;
+      }
+
+      /* Right side: Title + the 3–5 single-line items for the selected chapter */
+      .topics {
+        width: 100%;
+        max-width: 27rem;
+      }
+      h1 {
+        margin: 0 0 14px;
+        font: 900 clamp(1.95rem, 6.2vw, 3rem)/1.05 'Montserrat', sans-serif;
+        letter-spacing: -0.015em;
+        text-align: center;
+      }
+      h1 em, .panel :global(em) { font-style: normal; color: #F1C40F; }
+
+      :global(.js) .panel:not(.on) { display: none; }
+      .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+      .steps button {
+        all: unset;
+        box-sizing: border-box;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        align-items: center;
+        gap: 14px;
+        padding: 11px 14px;
+        border-radius: 18px;
+        cursor: pointer;
+        opacity: 0.56;
+        transition: opacity 0.22s ease, background-color 0.22s ease;
+      }
+      .steps button:hover { opacity: 0.86; }
+      .steps button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+      .steps .on button {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.13);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .num {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+        font: 900 15px/1 'Montserrat', sans-serif;
+        transition: background 0.22s ease, color 0.22s ease;
+      }
+      .steps .on .num {
+        background: linear-gradient(180deg, #FFE36E, #F1C40F);
+        color: #8E44AD;
+        box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+      }
+
+      .t-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .t-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .steps b {
+        font: 900 clamp(1.04rem, 4.1vw, 1.34rem)/1.15 'Montserrat', sans-serif;
+        letter-spacing: -0.005em;
+        white-space: nowrap;
+      }
+      .tag {
+        flex: none;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font: 900 9.5px/1 'Montserrat', sans-serif;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .tag.secret {
         background: linear-gradient(180deg, #FFE36E, #F1C40F);
         color: #8E44AD;
         box-shadow: inset 0 -1.5px 0 rgba(150, 100, 0, 0.35);
-        font: 900 10.5px/1 'Montserrat', sans-serif;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
       }
-      .copy p {
-        margin: 0;
-        font: 600 clamp(0.86rem, 2.3vw, 1.05rem)/1.4 'Montserrat', sans-serif;
-        opacity: 0.94;
+      .tag.soon {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
       }
-      .copy :global(em) { font-style: normal; color: #F1C40F; font-weight: 800; }
-      .copy :global(strong) { font-weight: 800; color: #fff; }
-      .copy :global(code) {
-        font: 800 0.9em/1 'Montserrat', sans-serif;
-        padding: 2px 7px;
-        border-radius: 7px;
-        background: rgba(45, 8, 75, 0.28);
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-      }
-      .copy :global(a) {
-        color: #F1C40F;
-        font-weight: 800;
-        text-decoration: none;
-      }
-      .copy :global(a:hover) { text-decoration: underline; text-underline-offset: 3px; }
 
-      @media (min-width: 860px) {
-        .intro { margin-bottom: 48px; }
-        .m-bar { display: none; }
-        .layout {
-          grid-template-columns: 204px minmax(0, 1fr);
-          gap: 40px;
+      .hint {
+        display: none;
+        font: 600 clamp(0.84rem, 2.4vw, 0.94rem)/1.3 'Montserrat', sans-serif;
+        opacity: 0.9;
+        white-space: nowrap;
+      }
+      .steps .on .hint { display: block; }
+
+      /* Desktop: [ Sidebar ] — [ ONE big Phone ] — [ 4–5 items ] all on one airy screen */
+      @media (min-width: 900px) {
+        main { padding: 76px 24px 12px; }
+        .arena {
+          display: grid;
+          grid-template-columns: 184px auto minmax(320px, 410px);
+          align-items: center;
+          justify-content: center;
+          gap: clamp(32px, 4.8vw, 68px);
         }
-        .sidebar {
-          display: block;
-          position: sticky;
-          top: 24px;
-          max-height: calc(100svh - 48px);
-          overflow-y: auto;
-          scrollbar-width: none;
-          padding: 14px 10px;
-          border-radius: 22px;
+        .chapters {
+          flex-direction: column;
+          overflow: visible;
+          padding: 10px;
+          border-radius: 24px;
           background: rgba(50, 10, 80, 0.2);
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+          gap: 4px;
         }
-        .sidebar::-webkit-scrollbar { display: none; }
-        .chapter { scroll-margin-top: 28px; }
-        article.card {
-          scroll-margin-top: 28px;
-          flex-direction: row;
+        .chapters button {
+          justify-content: space-between;
+          padding: 11px 14px;
+          border-radius: 15px;
+          background: transparent;
+          box-shadow: none;
+          font-size: 0.92rem;
+        }
+        .chapters button:hover { background: rgba(255, 255, 255, 0.1); }
+        .chapters button[aria-selected='true'] {
+          background: #fff;
+          color: #8E44AD;
+        }
+        .stage-wrap {
+          --w: clamp(236px, calc((100svh - 196px) / 2.18), 274px);
+        }
+        h1 {
           text-align: left;
-          align-items: center;
-          gap: 28px;
-          padding: 18px 30px 0 22px;
-          min-height: 226px;
+          padding-left: 14px;
+          margin-bottom: 18px;
         }
-        .title-row { justify-content: flex-start; }
-        .copy { padding-bottom: 18px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .chapters button, .steps button, .num { transition: none; }
       }
     </style>
   </head>
   <body>
     <Header current="/p/how-to" />
     <main>
-      <div class="intro">
-        <h1>How to <em>Yo</em>.</h1>
-      </div>
+      <div class="arena">
+        <nav class="chapters" role="tablist" aria-label="How to chapters">
+          {chapters.map((c, ci) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${c.key}`}
+              aria-controls={`panel-${c.key}`}
+              aria-selected={ci === 0 ? 'true' : 'false'}
+              tabindex={ci === 0 ? 0 : -1}
+              data-chapter={c.key}
+            >
+              <span>{c.label}</span>
+              {c.soon && <span class="c-soon">Soon</span>}
+            </button>
+          ))}
+        </nav>
 
-      <nav class="m-bar" aria-label="Chapters">
-        {groups.map((g, i) => (
-          <a href={`#group-${g.key}`} data-group-link={g.key} class={i === 0 ? 'on' : undefined}>{g.label}</a>
-        ))}
-      </nav>
+        <div class="stage-wrap">
+          <HowToStage />
+        </div>
 
-      <div class="layout">
-        <aside class="sidebar" aria-label="Topics">
-          {groups.map((g, gi) => (
-            <div class="s-group">
-              <p class="s-head">{g.label}</p>
-              <ul class="s-list">
-                {g.items.map((item, ii) => (
-                  <li>
-                    <a
-                      href={`#${item.id}`}
-                      data-item-link={item.id}
-                      data-parent-group={g.key}
-                      class={gi === 0 && ii === 0 ? 'on' : undefined}
-                    >
-                      <span>{item.nav}</span>
-                    </a>
+        <div class="topics">
+          <h1>How to <em>Yo</em></h1>
+          {chapters.map((c, ci) => (
+            <div
+              class:list={['panel', { on: ci === 0 }]}
+              id={`panel-${c.key}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${c.key}`}
+              data-panel={c.key}
+            >
+              <ol class="steps">
+                {c.items.map((item, ii) => (
+                  <li class:list={{ on: ii === 0 }} data-scene={item.id}>
+                    <button type="button" aria-pressed={ci === 0 && ii === 0 ? 'true' : 'false'}>
+                      <span class="num">{ii + 1}</span>
+                      <span class="t-wrap">
+                        <span class="t-line">
+                          <b set:html={hi(item.title)} />
+                          {item.secret && <span class="tag secret">Secret</span>}
+                          {item.soon && <span class="tag soon">Coming soon</span>}
+                        </span>
+                        <span class="hint">{item.hint}</span>
+                      </span>
+                    </button>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
-          ))}
-        </aside>
-
-        <div class="content">
-          {groups.map((g) => (
-            <section class="chapter" id={`group-${g.key}`} aria-labelledby={`h-${g.key}`}>
-              <p class="c-label" id={`h-${g.key}`}>{g.label}</p>
-              <div class="cards">
-                {g.items.map((item) => (
-                  <article class="card" id={item.id} data-group={g.key} aria-labelledby={`t-${item.id}`}>
-                    <HowToDemo kind={item.id} />
-                    <div class="copy">
-                      <div class="title-row">
-                        <h2 id={`t-${item.id}`}>{item.title}</h2>
-                        {item.secret && <span class="secret">Secret</span>}
-                      </div>
-                      <p set:html={item.body} />
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
           ))}
         </div>
       </div>
-
-      <Footer />
     </main>
+    <Footer />
 
     <script>
-      // 1. Run each card's gesture animation only while the card is in view.
-      const demos = document.querySelectorAll<HTMLElement>('[data-demo]');
-      const demoObserver = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) e.target.classList.toggle('play', e.isIntersecting);
-        },
-        { rootMargin: '80px 0px' },
-      );
-      demos.forEach((d) => demoObserver.observe(d));
+      const stage = document.querySelector<HTMLElement>('[data-howto-stage]')!;
+      const scenes = [...stage.querySelectorAll<HTMLElement>('.sc')];
+      const chapterBtns = [...document.querySelectorAll<HTMLButtonElement>('.chapters button')];
+      const panels = [...document.querySelectorAll<HTMLElement>('.panel')];
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // 2. Highlight the active topic in the flat sidebar (and its group in the mobile bar) as the reader scrolls.
-      const cards = [...document.querySelectorAll<HTMLElement>('article.card[id]')];
-      const itemLinks = new Map(
-        [...document.querySelectorAll<HTMLAnchorElement>('[data-item-link]')].map((a) => [a.dataset.itemLink!, a]),
-      );
-      const groupLinks = new Map(
-        [...document.querySelectorAll<HTMLAnchorElement>('[data-group-link]')].map((a) => [a.dataset.groupLink!, a]),
-      );
+      let activeChapter = 0;
+      let activeScene = 'send-yo';
+      let pointerReady = false;
+      addEventListener('pointermove', () => { pointerReady = true; }, { passive: true });
 
-      let activeId = cards[0]?.id ?? '';
-      let lockedUntil = 0;
+      const aliases: Record<string, string> = {
+        'zoom-in-video': 'zoom-video',
+        'hold-to-zoom': 'hold-zoom',
+        'widgets-siri': 'widgets-lock',
+        'widgets-and-siri': 'widgets-lock',
+      };
 
-      const setActive = (id: string) => {
-        if (!id || id === activeId) return;
-        activeId = id;
-        let activeGroup = '';
-        itemLinks.forEach((a, key) => {
-          const on = key === id;
-          a.classList.toggle('on', on);
-          if (on) {
-            activeGroup = a.dataset.parentGroup ?? '';
-            a.scrollIntoView({ block: 'nearest' });
-          }
-        });
-        if (activeGroup) {
-          groupLinks.forEach((a, key) => {
-            const on = key === activeGroup;
-            a.classList.toggle('on', on);
-            if (on) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-          });
+      const setScene = (sceneId: string, dir = 1, animateTilt = true) => {
+        if (sceneId === activeScene) return;
+        activeScene = sceneId;
+        stage.dataset.scene = sceneId;
+        scenes.forEach((sc) => sc.classList.toggle('on', sc.dataset.sc === sceneId));
+        if (!still && animateTilt) {
+          stage.animate(
+            [
+              { transform: 'translateY(0) rotate(0deg) scale(1)' },
+              { transform: `translateY(-2px) rotate(${dir * 1.2}deg) scale(0.993)`, offset: 0.45 },
+              { transform: 'translateY(0) rotate(0deg) scale(1)' },
+            ],
+            { duration: 460, easing: 'cubic-bezier(0.3, 1.3, 0.5, 1)' },
+          );
         }
       };
 
-      itemLinks.forEach((a, id) => {
-        a.addEventListener('click', () => {
-          lockedUntil = performance.now() + 700;
-          setActive(id);
+      const selectStep = (panelIdx: number, stepIdx: number, updateHash = false, fromHover = false) => {
+        if (!fromHover) pointerReady = false;
+        const prevChapter = activeChapter;
+        activeChapter = panelIdx;
+
+        chapterBtns.forEach((b, i) => {
+          const on = i === panelIdx;
+          b.setAttribute('aria-selected', String(on));
+          b.tabIndex = on ? 0 : -1;
+          if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+        });
+
+        panels.forEach((p, i) => p.classList.toggle('on', i === panelIdx));
+
+        const panel = panels[panelIdx];
+        const items = [...panel.querySelectorAll<HTMLLIElement>('.steps li')];
+        const prevStep = items.findIndex((li) => li.classList.contains('on'));
+        const clamped = Math.max(0, Math.min(items.length - 1, stepIdx));
+
+        items.forEach((li, j) => {
+          const on = j === clamped;
+          li.classList.toggle('on', on);
+          li.querySelector('button')!.setAttribute('aria-pressed', String(on));
+        });
+
+        const nextScene = items[clamped].dataset.scene!;
+        const dir = panelIdx > prevChapter || (panelIdx === prevChapter && clamped > prevStep) ? -1 : 1;
+        setScene(nextScene, dir, true);
+
+        if (updateHash) {
+          history.replaceState(null, '', `#${nextScene}`);
+        }
+      };
+
+      chapterBtns.forEach((btn, ci) => {
+        btn.addEventListener('click', () => {
+          const panel = panels[ci];
+          const chosen = Math.max(0, [...panel.querySelectorAll('.steps li')].findIndex((li) => li.classList.contains('on')));
+          selectStep(ci, chosen, true);
+        });
+        btn.addEventListener('keydown', (e) => {
+          const n = chapterBtns.length;
+          const map: Record<string, number> = {
+            ArrowDown: ci + 1,
+            ArrowRight: ci + 1,
+            ArrowUp: ci - 1,
+            ArrowLeft: ci - 1,
+            Home: 0,
+            End: n - 1,
+          };
+          if (!(e.key in map)) return;
+          e.preventDefault();
+          const next = (map[e.key] + n) % n;
+          chapterBtns[next].focus();
+          chapterBtns[next].click();
         });
       });
 
-      const onScroll = () => {
-        if (performance.now() < lockedUntil || !cards.length) return;
-        const targetY = innerHeight * 0.3;
-        let best = cards[0];
-        let bestDist = Infinity;
-        for (const c of cards) {
-          const r = c.getBoundingClientRect();
-          const mid = (r.top + r.bottom) / 2;
-          const dist = Math.abs(mid - targetY);
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = c;
+      panels.forEach((panel, ci) => {
+        const items = [...panel.querySelectorAll<HTMLLIElement>('.steps li')];
+        items.forEach((li, ii) => {
+          const b = li.querySelector('button')!;
+          b.addEventListener('click', () => selectStep(ci, ii, true));
+          b.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse' && pointerReady && activeChapter === ci) selectStep(ci, ii, false, true);
+          });
+          b.addEventListener('focus', () => {
+            if (activeChapter === ci) selectStep(ci, ii, false);
+          });
+          b.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            e.preventDefault();
+            const next = (ii + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+            items[next].querySelector('button')!.focus();
+            selectStep(ci, next, true);
+          });
+        });
+      });
+
+      const applyHash = () => {
+        const raw = location.hash.replace(/^#/, '').replace(/^group-/, '');
+        if (!raw) return;
+        const target = aliases[raw] ?? raw;
+        const cIdx = chapterBtns.findIndex((b) => b.dataset.chapter === target);
+        if (cIdx >= 0) {
+          selectStep(cIdx, 0, false);
+          return;
+        }
+        for (let ci = 0; ci < panels.length; ci++) {
+          const items = [...panels[ci].querySelectorAll<HTMLLIElement>('.steps li')];
+          const si = items.findIndex((li) => li.dataset.scene === target);
+          if (si >= 0) {
+            selectStep(ci, si, false);
+            return;
           }
         }
-        if (scrollY + innerHeight >= document.documentElement.scrollHeight - 24) {
-          best = cards[cards.length - 1];
-        }
-        setActive(best.id);
       };
 
-      addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+      applyHash();
+      addEventListener('hashchange', applyHash);
     </script>
   </body>
 </html>

@@ -1,0 +1,1071 @@
+---
+// HowToStage: ONE full-size phone (same proportions, metal bezel, Dynamic Island and status bar as YoPhone, switching
+// to a large Apple Watch case for the Watch topic) that plays the chosen topic's looping gesture animation cleanly at
+// full app scale. Driven via data-scene="<id>" on its root.
+const handPath =
+  'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z';
+const camPath =
+  'M9.2 4.5a1.6 1.6 0 0 0-1.38.8L7 6.7H5A2.5 2.5 0 0 0 2.5 9.2v8.3A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9.2A2.5 2.5 0 0 0 19 6.7h-2l-.82-1.4a1.6 1.6 0 0 0-1.38-.8zM12 9a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 12 9zm0 1.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z';
+
+const baseFriends = [
+  { n: 'LEO', c: '#1ABC9C' },
+  { n: 'MIA', c: '#2ECC71' },
+  { n: '#FAMILY', c: '#3498DB' },
+  { n: 'YoGPT', c: '#34495E' },
+  { n: '#BFFS 💃', c: '#16A085' },
+  { n: 'IFTTT', c: '#F1C40F' },
+  { n: 'ZOE', c: '#2980B9' },
+];
+---
+<div class="ht-stage" data-howto-stage data-scene="send-yo" role="img" aria-label="Animated preview of the selected Yo gesture">
+  <div class="ht-phone">
+    <span class="action-glow" aria-hidden="true"></span>
+    <div class="ht-screen">
+      {/* Status bar & Dynamic Island */}
+      <div class="ht-status" aria-hidden="true">
+        <span class="ht-time">9:41</span>
+        <span class="ht-icons">
+          <svg class="ht-sig" viewBox="0 0 18 12"><rect x="0" y="7.5" width="3" height="4.5" rx="0.9"/><rect x="5" y="5" width="3" height="7" rx="0.9"/><rect x="10" y="2.5" width="3" height="9.5" rx="0.9"/><rect x="15" y="0" width="3" height="12" rx="0.9"/></svg>
+          <svg class="ht-wifi" viewBox="0 0 17 12"><path d="M8.5 2.3c2.4 0 4.6.9 6.3 2.5.2.2.5.2.7 0l1.2-1.2c.2-.2.2-.5 0-.7A11.1 11.1 0 0 0 .3 2.9c-.2.2-.2.5 0 .7l1.2 1.2c.2.2.5.2.7 0a9.1 9.1 0 0 1 6.3-2.5zm0 3.7c1.4 0 2.7.5 3.7 1.4.2.2.5.2.7 0l1.2-1.2c.2-.2.2-.5 0-.7a7.6 7.6 0 0 0-11.2 0c-.2.2-.2.5 0 .7l1.2 1.2c.2.2.5.2.7 0 1-.9 2.3-1.4 3.7-1.4zm2.5 3.3c.2-.2.2-.5 0-.7a3.6 3.6 0 0 0-5 0c-.2.2-.2.5 0 .7l2.1 2.1c.2.2.5.2.7 0z"/></svg>
+          <svg class="ht-bat" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-opacity="0.9"/><rect x="2" y="2" width="15.2" height="9" rx="2.2"/><path d="M25 4.4v4.2a2.1 2.1 0 0 0 0-4.2z" fill-opacity="0.9"/></svg>
+        </span>
+      </div>
+      <div class="ht-island" aria-hidden="true"></div>
+
+      {/* 1. send-yo */}
+      <div class="sc on" data-sc="send-yo">
+        <div class="bars">
+          <div class="bar" style="--c:#1ABC9C">LEO</div>
+          <div class="bar" style="--c:#2ECC71">
+            <span class="sy-1">MIA</span>
+            <span class="sy-2">Sent Yo!</span>
+            <span class="sy-3">Sent 2× Yo!</span>
+          </div>
+          {baseFriends.slice(2).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+          <div class="bar" style="--c:#8E44AD">+</div>
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+        <span class="ring r-b2"></span>
+        <svg class="hand h-b2-double" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 2. undo-yo */}
+      <div class="sc" data-sc="undo-yo">
+        <div class="bars">
+          <div class="bar" style="--c:#1ABC9C">LEO</div>
+          <div class="bar" style="--c:#2ECC71">
+            <svg class="undo-svg" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.5"/></svg>
+            <span class="un-1">Sent Yo!</span>
+            <span class="un-2">MIA</span>
+          </div>
+          {baseFriends.slice(2).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+          <div class="bar" style="--c:#8E44AD">+</div>
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+        <span class="ring r-undo"></span>
+        <svg class="hand h-undo" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 3. add-friend */}
+      <div class="sc" data-sc="add-friend">
+        <div class="bars">
+          <div class="bar" style="--c:#1ABC9C">LEO</div>
+          <div class="bar" style="--c:#2ECC71">MIA</div>
+          <div class="bar" style="--c:#3498DB">#FAMILY</div>
+          <div class="bar" style="--c:#34495E">EMMA</div>
+          <div class="bar" style="--c:#16A085">
+            <span class="af-plus">+</span>
+            <span class="af-type">ZOE<u></u></span>
+          </div>
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+        <span class="ring r-b5"></span>
+        <svg class="hand h-b5" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 4. create-group */}
+      <div class="sc" data-sc="create-group">
+        <div class="bars">
+          {baseFriends.map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+        <div class="grp-sheet">
+          <div class="gs-bar"><span class="gs-x">✕</span><b>Add Group</b><span class="gs-create">Create</span></div>
+          <div class="gs-input">WEEKEND</div>
+          <div class="gs-lbl">MEMBERS</div>
+          <div class="gs-list">
+            <div class="gs-row"><i style="background:#1ABC9C"></i>LEO<b>✓</b></div>
+            <div class="gs-row"><i style="background:#2ECC71"></i>MIA<b>✓</b></div>
+            <div class="gs-row"><i style="background:#2980B9"></i>ZOE<b>✓</b></div>
+          </div>
+        </div>
+        <svg class="hand h-grp" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 5. swipe-bar */}
+      <div class="sc" data-sc="swipe-bar">
+        <div class="bars">
+          <div class="sw-slot">
+            <span class="sw-under right">2m ago</span>
+            <span class="sw-under left">Block</span>
+            <div class="bar sw-bar-move" style="--c:#1ABC9C">LEO</div>
+          </div>
+          <div class="sw-slot">
+            <span class="sw-under left-ok">Yo ✓</span>
+            <div class="bar sw-req-move" style="--c:#8E44AD">SAM · Request</div>
+          </div>
+          {baseFriends.slice(1, 6).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+        <svg class="hand h-swipebar" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 6. send-photo */}
+      <div class="sc cam-sc" data-sc="send-photo">
+        <div class="scenery">
+          <span class="sun"></span><span class="mt m1"></span><span class="mt m2"></span>
+        </div>
+        <div class="bars ph-bars">
+          <div class="bar" style="--c:#1ABC9C">LEO</div>
+          <div class="bar" style="--c:#2ECC71"><span class="sp-1">MIA</span><span class="sp-2">Sent 📷</span></div>
+          {baseFriends.slice(2, 7).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+        </div>
+        <div class="cam-veil"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></div>
+        <span class="flash-ov"></span>
+        <span class="cam-hint">Tap a name · Hold for video</span>
+        <svg class="hand h-photo" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 7. send-video */}
+      <div class="sc cam-sc live-cam" data-sc="send-video">
+        <div class="scenery">
+          <span class="sun"></span><span class="mt m1"></span><span class="mt m2"></span>
+        </div>
+        <div class="bars">
+          <div class="bar" style="--c:#1ABC9C">
+            <span class="rec-prog"></span>
+            <span class="sv-1">LEO</span>
+            <span class="sv-2"><i class="rdot"></i> 0:05</span>
+            <span class="sv-3">Sent 🎬</span>
+          </div>
+          {baseFriends.slice(1, 7).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+        </div>
+        <span class="cam-hint">Hold to film · Let go to send</span>
+        <svg class="hand h-video" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 8. zoom-video */}
+      <div class="sc cam-sc live-cam" data-sc="zoom-video">
+        <div class="scenery zv-scenery">
+          <span class="sun"></span><span class="mt m1"></span><span class="mt m2"></span>
+        </div>
+        <div class="bars">
+          <div class="bar" style="--c:#1ABC9C">LEO</div>
+          <div class="bar" style="--c:#2ECC71">MIA</div>
+          <div class="bar" style="--c:#3498DB"><span><i class="rdot"></i> #FAMILY</span></div>
+          <div class="bar" style="--c:#34495E">YoGPT</div>
+          <div class="bar" style="--c:#16A085">#BFFS 💃</div>
+        </div>
+        <span class="zoom-badge"><b class="zb-1">1.0×</b><b class="zb-2">2.4×</b></span>
+        <span class="slide-rail up"></span>
+        <svg class="hand h-zvideo" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 9. hold-zoom */}
+      <div class="sc" data-sc="hold-zoom">
+        <div class="scenery hz-scenery">
+          <span class="sun"></span><span class="mt m1"></span><span class="mt m2"></span>
+        </div>
+        <div class="viewer-top"><span>📷 From MIA</span><b>✕</b></div>
+        <span class="slide-rail down"></span>
+        <svg class="hand h-hzoom" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 10. share-many */}
+      <div class="sc cam-sc live-cam" data-sc="share-many">
+        <div class="scenery">
+          <span class="sun"></span><span class="mt m1"></span><span class="mt m2"></span>
+        </div>
+        <div class="bars">
+          <div class="bar" style="--c:#1ABC9C"><span class="sm1-a">LEO</span><span class="sm1-b">Sent 📷</span></div>
+          <div class="bar" style="--c:#2ECC71"><span class="sm2-a">MIA</span><span class="sm2-b">Sent 📷</span></div>
+          <div class="bar" style="--c:#3498DB"><span class="sm3-a">#FAMILY</span><span class="sm3-b">Sent 📷</span></div>
+          {baseFriends.slice(3, 7).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+        </div>
+        <span class="cam-hint">Uploaded once · Tap friends</span>
+        <svg class="hand h-many" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 11. widgets-lock */}
+      <div class="sc home-bg" data-sc="widgets-lock">
+        <div class="hs-wrap">
+          <div class="yo-widget">
+            <div class="yw-t">Yo</div>
+            <div class="yw-b" style="background:#1ABC9C">LEO</div>
+            <div class="yw-b" style="background:#2ECC71"><span class="wl-1">MIA</span><span class="wl-2">Sent Yo!</span></div>
+          </div>
+          <div class="hs-apps"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="ls-card">
+          <span class="ls-lbl">LOCK SCREEN</span>
+          <div class="ls-pills">
+            <span><b>Yo</b> LEO</span>
+            <span><b>Yo</b> #FAMILY</span>
+          </div>
+        </div>
+        <span class="ring r-wid"></span>
+        <svg class="hand h-wid" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 12. siri-action */}
+      <div class="sc home-bg" data-sc="siri-action">
+        <div class="siri-stage">
+          <div class="action-tag">← Action Button</div>
+          <div class="siri-card">
+            <span class="siri-orb"></span>
+            <b>“Hey Siri, Yo MIA”</b>
+          </div>
+          <div class="siri-done">
+            <i class="app-ic">Yo</i>
+            <div><b>Sent Yo to MIA</b><small>End-to-end encrypted</small></div>
+          </div>
+        </div>
+      </div>
+
+      {/* 14. ifttt */}
+      <div class="sc" data-sc="ifttt">
+        <div class="bars">
+          <div class="bar" style="--c:#2980B9"><span class="if-1">IFTTT</span><span class="if-2">Sent Yo!</span></div>
+          {baseFriends.slice(0, 5).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+          <div class="bar" style="--c:#8E44AD">+</div>
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+        <div class="toast-banner">⚡ Applet · Studio Lights On</div>
+        <span class="ring r-b1"></span>
+        <svg class="hand h-b1" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 15. yogpt */}
+      <div class="sc" data-sc="yogpt">
+        <div class="bars">
+          <div class="bar" style="--c:#16A085">
+            <span class="yg-1">YoGPT</span>
+            <span class="yg-2">Sent Yo!</span>
+            <span class="yg-3">Yo from YoGPT</span>
+          </div>
+          {baseFriends.slice(0, 5).map((f) => <div class="bar" style={`--c:${f.c}`}>{f.n}</div>)}
+          <div class="bar" style="--c:#8E44AD">+</div>
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+        <span class="ring r-b1"></span>
+        <svg class="hand h-b1" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+
+      {/* 16. all-services */}
+      <div class="sc" data-sc="all-services">
+        <div class="bars">
+          <div class="bar" style="--c:#1ABC9C"><span class="as-1">PING</span><span class="as-2">Yo from PING</span></div>
+          <div class="bar" style="--c:#2980B9">IFTTT</div>
+          <div class="bar" style="--c:#16A085">YoGPT</div>
+          <div class="bar" style="--c:#3498DB">RSS</div>
+          <div class="bar" style="--c:#34495E">WEBHOOK</div>
+          <div class="bar" style="--c:#2ECC71">ALERTS</div>
+          <div class="bar" style="--c:#F1C40F;color:#3a1a4d">+ Add Service</div>
+        </div>
+        <span class="fab l">Yo</span>
+        <span class="fab r"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath}/></svg></span>
+      </div>
+
+      {/* 17. link-device */}
+      <div class="sc panel-bg" data-sc="link-device">
+        <div class="panel-box">
+          <span class="p-kicker">DEVICES</span>
+          <div class="qr-frame">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm4 0h3v3h-3v-3zm-2 3h3v4h-3v-4zm3 2h2v2h-2v-2zm-5 0h2v2h-2v-2z"/></svg>
+            <span class="laser"></span>
+          </div>
+          <div class="dev-list">
+            <div class="dev-row"><span>iPhone</span><i>This device</i></div>
+            <div class="dev-row linked"><span>iPad Pro</span><i>✓ Linked</i></div>
+            <div class="dev-row linked"><span>yo-cli</span><i>✓ Linked</i></div>
+          </div>
+        </div>
+      </div>
+
+      {/* 18. passkeys-backup */}
+      <div class="sc panel-bg" data-sc="passkeys-backup">
+        <div class="panel-box">
+          <span class="p-kicker">ACCOUNT BACKUP</span>
+          <div class="acct-badge">LEO</div>
+          <div class="dev-list">
+            <div class="dev-row linked"><span>Passkey (Face ID)</span><i>✓ Saved</i></div>
+            <div class="dev-row linked"><span>Recovery Key</span><i>••••-••••</i></div>
+            <div class="dev-row"><span>Phone / Email</span><i>None</i></div>
+          </div>
+        </div>
+      </div>
+
+      {/* 19. verify-friend */}
+      <div class="sc panel-bg" data-sc="verify-friend">
+        <div class="panel-box">
+          <span class="p-kicker">SAFETY NUMBER · MIA</span>
+          <div class="qr-frame small">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm4 0h3v3h-3v-3zm-2 3h3v4h-3v-4z"/></svg>
+          </div>
+          <div class="num-grid">
+            <span>48291</span><span>70314</span><span>91804</span>
+            <span>26530</span><span>84119</span><span>53027</span>
+          </div>
+          <div class="ver-pill">🔒 Verified in person</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* 13. Large Apple Watch Stage (shown when data-scene="apple-watch") */}
+  <div class="ht-watch">
+    <span class="band top"></span>
+    <div class="w-case">
+      <div class="w-scr">
+        <div class="w-hdr"><span>Yo</span><span>9:41</span></div>
+        <div class="w-row" style="background:#1ABC9C"><span class="aw-1">LEO</span><span class="aw-2">Sent Yo!</span></div>
+        <div class="w-row" style="background:#2ECC71">MIA</div>
+        <div class="w-row" style="background:#3498DB">#FAMILY</div>
+        <div class="w-row" style="background:#16A085">YoGPT</div>
+        <span class="ring r-aw"></span>
+        <svg class="hand h-aw" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+    </div>
+    <span class="band bot"></span>
+  </div>
+</div>
+
+<style>
+  .ht-stage {
+    --pw: var(--w, 268px);
+    position: relative;
+    width: var(--pw);
+    min-height: calc(var(--pw) * 2.174);
+    display: grid;
+    place-items: center;
+    flex: none;
+    user-select: none;
+    -webkit-user-select: none;
+    will-change: transform;
+  }
+
+  /* Full-size iPhone frame matching YoPhone.astro */
+  .ht-phone {
+    grid-area: 1 / 1;
+    position: relative;
+    width: var(--pw);
+    box-sizing: content-box;
+    padding: calc(var(--pw) * 0.037);
+    border-radius: calc(var(--pw) * 0.187);
+    background: linear-gradient(150deg, #5a4a66 0%, #2a2030 40%, #17111b 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.28),
+      inset 0 0 0 4px #0d0910,
+      0 40px 70px -30px rgba(40, 5, 70, 0.95),
+      0 12px 24px -12px rgba(40, 5, 70, 0.6);
+    transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ht-phone::before, .ht-phone::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    border-radius: 2px;
+    background: #3a2f42;
+  }
+  .ht-phone::before {
+    left: -3px; top: 24%; height: 17%;
+    background: linear-gradient(#3a2f42 0 40%, transparent 40% 56%, #3a2f42 56%);
+  }
+  .ht-phone::after { right: -3px; top: 30%; height: 12%; }
+
+  .action-glow {
+    position: absolute;
+    left: -6px;
+    top: 17%;
+    width: 6px;
+    height: 22px;
+    border-radius: 4px;
+    background: #F1C40F;
+    box-shadow: 0 0 14px 3px rgba(241, 196, 15, 0.85);
+    opacity: 0;
+  }
+  .ht-stage[data-scene='siri-action'] .action-glow { animation: hs-act 2.8s ease-in-out infinite; }
+  @keyframes hs-act { 0%, 35%, 100% { opacity: 0.2; } 12%, 24% { opacity: 1; transform: scaleY(1.1); } }
+
+  .ht-stage[data-scene='apple-watch'] .ht-phone {
+    opacity: 0;
+    transform: scale(0.92);
+    pointer-events: none;
+  }
+
+  .ht-screen {
+    --bar: calc(var(--pw) * 0.226);
+    --top: calc(var(--pw) * 0.15);
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--pw) * 2.1);
+    border-radius: calc(var(--pw) * 0.15);
+    background: #9B59B6;
+    isolation: isolate;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .ht-status {
+    --pt: calc(var(--pw) / 390);
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--top);
+    z-index: 8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(var(--pt) * 2) calc(var(--pt) * 26) 0 calc(var(--pt) * 46);
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .ht-time { font: 600 calc(var(--pt) * 17)/1 -apple-system, BlinkMacSystemFont, sans-serif; }
+  .ht-icons { display: flex; align-items: center; gap: calc(var(--pt) * 5); }
+  .ht-icons svg { display: block; fill: currentColor; }
+  .ht-sig { width: calc(var(--pt) * 18); height: calc(var(--pt) * 12); }
+  .ht-wifi { width: calc(var(--pt) * 17); height: calc(var(--pt) * 12); }
+  .ht-bat { width: calc(var(--pt) * 27); height: calc(var(--pt) * 13); }
+  .ht-island {
+    position: absolute;
+    top: calc(var(--pw) * 0.033);
+    left: 50%;
+    z-index: 9;
+    width: calc(var(--pw) * 0.307);
+    height: calc(var(--pw) * 0.09);
+    transform: translateX(-50%);
+    border-radius: 99px;
+    background: #000;
+  }
+
+  /* Individual scenes: only the active one runs its keyframe animations */
+  .sc {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  .sc.on { opacity: 1; }
+  .sc:not(.on) *, .sc:not(.on) *::before, .sc:not(.on) *::after {
+    animation-play-state: paused !important;
+  }
+
+  .bars {
+    position: absolute;
+    inset: var(--top) 0 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 2;
+  }
+  .bar {
+    position: relative;
+    height: var(--bar);
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: var(--c);
+    font: 700 calc(var(--pw) * 0.075)/1 'Montserrat', sans-serif;
+    letter-spacing: 0.01em;
+    overflow: hidden;
+  }
+
+  .fab {
+    position: absolute;
+    bottom: calc(var(--pw) * 0.045);
+    z-index: 4;
+    width: calc(var(--pw) * 0.133);
+    height: calc(var(--pw) * 0.133);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px -6px rgba(40, 5, 70, 0.6);
+    font: 900 calc(var(--pw) * 0.056)/1 'Montserrat', sans-serif;
+  }
+  .fab.l { left: calc(var(--pw) * 0.045); }
+  .fab.r { right: calc(var(--pw) * 0.045); }
+  .fab svg { width: 52%; height: 52%; }
+
+  .hand {
+    position: absolute;
+    z-index: 7;
+    width: calc(var(--pw) * 0.14);
+    height: calc(var(--pw) * 0.16);
+    filter: drop-shadow(0 5px 10px rgba(15, 0, 30, 0.55));
+    pointer-events: none;
+  }
+  .ring {
+    position: absolute;
+    z-index: 6;
+    width: calc(var(--pw) * 0.2);
+    height: calc(var(--pw) * 0.2);
+    margin: calc(var(--pw) * -0.1) 0 0 calc(var(--pw) * -0.1);
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 2.5px solid rgba(255, 255, 255, 0.92);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* 1. send-yo (tap + 2x tap) */
+  .sy-1, .sy-2, .sy-3 { grid-area: 1 / 1; }
+  .sy-2, .sy-3 { opacity: 0; }
+  .r-b2 { left: 50%; top: calc(var(--top) + var(--bar) * 1.5); animation: hs-r2 3.2s ease-out infinite; }
+  .h-b2-double { left: 52%; top: calc(var(--top) + var(--bar) * 1.48); animation: hs-h2 3.2s ease-in-out infinite; }
+  .sy-1 { animation: hs-sy1 3.2s steps(1) infinite; }
+  .sy-2 { animation: hs-sy2 3.2s steps(1) infinite; }
+  .sy-3 { animation: hs-sy3 3.2s steps(1) infinite; }
+  @keyframes hs-h2 {
+    0%, 100% { transform: translate3d(10px, 12px, 0) scale(1); }
+    16% { transform: translate3d(0, 0, 0) scale(0.85); }
+    30% { transform: translate3d(6px, 7px, 0) scale(0.96); }
+    44% { transform: translate3d(0, 0, 0) scale(0.85); }
+    68% { transform: translate3d(10px, 12px, 0) scale(1); }
+  }
+  @keyframes hs-r2 {
+    0%, 13%, 39% { transform: scale(0.3); opacity: 0; }
+    17%, 45% { transform: scale(0.35); opacity: 0.95; }
+    36%, 75%, 100% { transform: scale(1.1); opacity: 0; }
+  }
+  @keyframes hs-sy1 { 0%, 15%, 88%, 100% { opacity: 1; } 16%, 87% { opacity: 0; } }
+  @keyframes hs-sy2 { 0%, 15%, 44%, 100% { opacity: 0; } 16%, 43% { opacity: 1; } }
+  @keyframes hs-sy3 { 0%, 43%, 87%, 100% { opacity: 0; } 44%, 86% { opacity: 1; } }
+
+  /* 2. undo-yo */
+  .un-1, .un-2 { grid-area: 1 / 1; }
+  .un-2 { opacity: 0; }
+  .undo-svg {
+    position: absolute;
+    left: calc(var(--pw) * 0.055);
+    top: 50%;
+    width: calc(var(--pw) * 0.095);
+    height: calc(var(--pw) * 0.095);
+    margin-top: calc(var(--pw) * -0.0475);
+    transform: rotate(-90deg);
+  }
+  .undo-svg circle { fill: none; stroke: #fff; stroke-width: 2.6; stroke-dasharray: 54; animation: hs-uring 2.8s linear infinite; }
+  .r-undo { left: calc(var(--pw) * 0.102); top: calc(var(--top) + var(--bar) * 1.5); animation: hs-ru 2.8s ease-out infinite; }
+  .h-undo { left: calc(var(--pw) * 0.09); top: calc(var(--top) + var(--bar) * 1.48); animation: hs-hu 2.8s ease-in-out infinite; }
+  .un-1 { animation: hs-u1 2.8s steps(1) infinite; }
+  .un-2 { animation: hs-u2 2.8s steps(1) infinite; }
+  @keyframes hs-uring { 0% { stroke-dashoffset: 0; opacity: 1; } 52% { stroke-dashoffset: 32; opacity: 1; } 55%, 100% { opacity: 0; } }
+  @keyframes hs-hu {
+    0%, 24% { transform: translate3d(44px, 14px, 0) scale(1); }
+    52% { transform: translate3d(0, 0, 0) scale(0.85); }
+    80%, 100% { transform: translate3d(44px, 14px, 0) scale(1); }
+  }
+  @keyframes hs-ru { 0%, 49% { transform: scale(0.3); opacity: 0; } 53% { transform: scale(0.38); opacity: 0.95; } 82%, 100% { transform: scale(1.05); opacity: 0; } }
+  @keyframes hs-u1 { 0%, 52% { opacity: 1; } 53%, 100% { opacity: 0; } }
+  @keyframes hs-u2 { 0%, 52% { opacity: 0; } 53%, 100% { opacity: 1; } }
+
+  /* 3. add-friend */
+  .af-plus, .af-type { grid-area: 1 / 1; }
+  .af-plus { font-size: 1.3em; animation: hs-a1 3s steps(1) infinite; }
+  .af-type { display: inline-flex; align-items: center; gap: 3px; opacity: 0; animation: hs-a2 3s steps(1) infinite; }
+  .af-type u { width: 2px; height: 0.9em; background: #fff; display: inline-block; }
+  .r-b5 { left: 50%; top: calc(var(--top) + var(--bar) * 4.5); animation: hs-rb 3s ease-out infinite; }
+  .h-b5 { left: 52%; top: calc(var(--top) + var(--bar) * 4.48); animation: hs-hb 3s ease-in-out infinite; }
+  @keyframes hs-hb { 0%, 100% { transform: translate3d(10px, 12px, 0); } 20% { transform: translate3d(0, 0, 0) scale(0.85); } 48% { transform: translate3d(10px, 12px, 0); } }
+  @keyframes hs-rb { 0%, 16% { transform: scale(0.3); opacity: 0; } 21% { transform: scale(0.36); opacity: 0.95; } 58%, 100% { transform: scale(1.1); opacity: 0; } }
+  @keyframes hs-a1 { 0%, 20%, 88%, 100% { opacity: 1; } 21%, 87% { opacity: 0; } }
+  @keyframes hs-a2 { 0%, 20%, 87%, 100% { opacity: 0; } 21%, 86% { opacity: 1; } }
+
+  /* 4. create-group */
+  .grp-sheet {
+    position: absolute;
+    inset: calc(var(--top) + var(--pw) * 0.08) 0 0;
+    z-index: 5;
+    border-radius: calc(var(--pw) * 0.08) calc(var(--pw) * 0.08) 0 0;
+    background: #1C1C1E;
+    padding: calc(var(--pw) * 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--pw) * 0.035);
+    animation: hs-sheet 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .gs-bar { display: flex; justify-content: space-between; align-items: center; font-size: calc(var(--pw) * 0.044); }
+  .gs-x { width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: grid; place-items: center; font-size: 10px; }
+  .gs-create { color: #F1C40F; font-weight: 800; }
+  .gs-input { padding: calc(var(--pw) * 0.038); border-radius: 10px; background: #2C2C2E; font: 800 calc(var(--pw) * 0.05)/1 'Montserrat', sans-serif; text-align: left; }
+  .gs-lbl { font-size: calc(var(--pw) * 0.034); opacity: 0.55; text-align: left; font-weight: 700; }
+  .gs-list { border-radius: 11px; background: #2C2C2E; overflow: hidden; display: grid; }
+  .gs-row { display: flex; align-items: center; gap: 9px; padding: calc(var(--pw) * 0.034) calc(var(--pw) * 0.04); font: 700 calc(var(--pw) * 0.044)/1 'Montserrat', sans-serif; }
+  .gs-row + .gs-row { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+  .gs-row i { width: 9px; height: 9px; border-radius: 50%; }
+  .gs-row b { margin-left: auto; color: #F1C40F; }
+  .h-grp { left: calc(var(--pw) * 0.09); bottom: calc(var(--pw) * 0.02); animation: hs-hgrp 3.4s ease-in-out infinite; }
+  @keyframes hs-sheet { 0%, 24% { transform: translateY(105%); } 44%, 85% { transform: translateY(0%); } 96%, 100% { transform: translateY(105%); } }
+  @keyframes hs-hgrp { 0%, 100% { transform: translate3d(12px, 6px, 0); opacity: 1; } 18% { transform: translate3d(0, -10px, 0) scale(0.86); opacity: 1; } 38%, 86% { transform: translate3d(80px, -160px, 0); opacity: 0; } }
+
+  /* 5. swipe-bar */
+  .sw-slot { position: relative; height: var(--bar); overflow: hidden; background: #261333; flex: none; }
+  .sw-under { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 calc(var(--pw) * 0.06); font: 800 calc(var(--pw) * 0.048)/1 'Montserrat', sans-serif; }
+  .sw-under.right { justify-content: flex-start; background: #34495E; }
+  .sw-under.left { justify-content: flex-end; background: #E74C3C; }
+  .sw-under.left-ok { justify-content: flex-end; background: #2ECC71; }
+  .sw-bar-move { animation: hs-sw1 3.4s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  .sw-req-move { font-size: calc(var(--pw) * 0.06); animation: hs-sw2 3.4s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  .h-swipebar { top: calc(var(--top) + var(--bar) * 0.45); left: 42%; animation: hs-swh 3.4s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  @keyframes hs-sw1 { 0%, 12%, 50%, 100% { transform: translateX(0); } 28%, 40% { transform: translateX(36%); } }
+  @keyframes hs-sw2 { 0%, 52%, 95%, 100% { transform: translateX(0); } 70%, 82% { transform: translateX(-36%); } }
+  @keyframes hs-swh {
+    0%, 10% { transform: translate3d(0, 0, 0); }
+    28%, 40% { transform: translate3d(68px, 0, 0) scale(0.9); }
+    52% { transform: translate3d(38px, var(--bar), 0); }
+    70%, 82% { transform: translate3d(-44px, var(--bar), 0) scale(0.9); }
+    96%, 100% { transform: translate3d(0, 0, 0); }
+  }
+
+  /* Camera & vector landscape */
+  .scenery {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, #52368C 0%, #D96E63 58%, #F3A963 100%);
+    overflow: hidden;
+  }
+  .sun { position: absolute; left: 18%; top: 18%; width: calc(var(--pw) * 0.16); height: calc(var(--pw) * 0.16); border-radius: 50%; background: #FFE36E; }
+  .mt { position: absolute; bottom: 0; width: 90%; height: 48%; background: #371F56; clip-path: polygon(48% 0, 100% 100%, 0 100%); }
+  .mt.m1 { left: -18%; }
+  .mt.m2 { right: -22%; height: 40%; background: #26133E; }
+  .live-cam .bar { background: color-mix(in srgb, var(--c) 48%, transparent); }
+  .cam-hint {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--pw) * 0.08);
+    z-index: 4;
+    translate: -50% 0;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(28, 10, 40, 0.58);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    font: 700 calc(var(--pw) * 0.038)/1 'Montserrat', sans-serif;
+    white-space: nowrap;
+  }
+
+  /* 6. send-photo */
+  .ph-bars .bar { animation: hs-phbars 3.6s ease infinite; }
+  .sp-1, .sp-2 { grid-area: 1 / 1; }
+  .sp-1 { animation: hs-sp1 3.6s steps(1) infinite; }
+  .sp-2 { opacity: 0; animation: hs-sp2 3.6s steps(1) infinite; }
+  .cam-veil {
+    position: absolute;
+    top: var(--top);
+    bottom: 0;
+    right: 0;
+    z-index: 5;
+    width: 66%;
+    border-radius: 22px 0 0 22px;
+    background: rgba(20, 5, 35, 0.42);
+    display: grid;
+    place-items: center;
+    animation: hs-veil 3.6s cubic-bezier(0.32, 0, 0.2, 1) infinite;
+  }
+  .cam-veil svg { width: calc(var(--pw) * 0.13); height: calc(var(--pw) * 0.13); }
+  .flash-ov { position: absolute; inset: 0; z-index: 6; background: #fff; opacity: 0; animation: hs-flash 3.6s ease-out infinite; }
+  .h-photo { top: calc(var(--top) + var(--bar) * 1.48); left: 76%; animation: hs-phh 3.6s cubic-bezier(0.32, 0, 0.2, 1) infinite; }
+  @keyframes hs-veil { 0%, 8% { transform: translateX(90%); opacity: 0.9; } 32% { transform: translateX(0%); opacity: 1; } 44%, 100% { transform: translateX(-40%); opacity: 0; } }
+  @keyframes hs-phbars { 0%, 30% { opacity: 1; } 40%, 88% { opacity: 0.6; } 96%, 100% { opacity: 1; } }
+  @keyframes hs-phh { 0%, 8% { transform: translate3d(0, 16px, 0); } 34% { transform: translate3d(-96px, 6px, 0) scale(0.9); } 56% { transform: translate3d(-72px, 0, 0) scale(0.84); } 82%, 100% { transform: translate3d(0, 16px, 0); } }
+  @keyframes hs-flash { 0%, 54%, 70%, 100% { opacity: 0; } 57% { opacity: 0.85; } }
+  @keyframes hs-sp1 { 0%, 56%, 91%, 100% { opacity: 1; } 57%, 90% { opacity: 0; } }
+  @keyframes hs-sp2 { 0%, 56%, 91%, 100% { opacity: 0; } 57%, 90% { opacity: 1; } }
+
+  /* 7. send-video */
+  .rec-prog { position: absolute; inset: 0; background: rgba(231, 76, 60, 0.72); transform-origin: 0 50%; animation: hs-vfill 3.4s linear infinite; }
+  .sv-1, .sv-2, .sv-3 { position: relative; z-index: 1; grid-area: 1 / 1; }
+  .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff4b4b; vertical-align: middle; margin-right: 4px; }
+  .sv-1 { animation: hs-sv1 3.4s steps(1) infinite; }
+  .sv-2 { opacity: 0; animation: hs-sv2 3.4s steps(1) infinite; }
+  .sv-3 { opacity: 0; animation: hs-sv3 3.4s steps(1) infinite; }
+  .h-video { left: 52%; top: calc(var(--top) + var(--bar) * 0.45); animation: hs-vh 3.4s ease-in-out infinite; }
+  @keyframes hs-vfill { 0%, 14% { transform: scaleX(0); opacity: 1; } 64% { transform: scaleX(1); opacity: 1; } 66%, 100% { opacity: 0; } }
+  @keyframes hs-sv1 { 0%, 14%, 92%, 100% { opacity: 1; } 15%, 91% { opacity: 0; } }
+  @keyframes hs-sv2 { 0%, 14%, 65%, 100% { opacity: 0; } 15%, 64% { opacity: 1; } }
+  @keyframes hs-sv3 { 0%, 64%, 91%, 100% { opacity: 0; } 65%, 90% { opacity: 1; } }
+  @keyframes hs-vh { 0%, 100% { transform: translate3d(10px, 12px, 0); } 15%, 63% { transform: translate3d(0, 0, 0) scale(0.85); } 75% { transform: translate3d(10px, 12px, 0); } }
+
+  /* 8. zoom-video & 9. hold-zoom */
+  .zv-scenery, .hz-scenery { transform-origin: 45% 38%; animation: hs-zsc 3.2s ease-in-out infinite; }
+  .zoom-badge {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--pw) * 0.1);
+    translate: -50% 0;
+    z-index: 5;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(20, 5, 35, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    color: #F1C40F;
+    font: 900 calc(var(--pw) * 0.052)/1 'Montserrat', sans-serif;
+    display: grid;
+  }
+  .zb-1, .zb-2 { grid-area: 1 / 1; }
+  .zb-1 { animation: hs-z1 3.2s steps(1) infinite; }
+  .zb-2 { opacity: 0; animation: hs-z2 3.2s steps(1) infinite; }
+  .slide-rail {
+    position: absolute;
+    right: 22%;
+    z-index: 4;
+    width: 3px;
+    height: calc(var(--bar) * 2);
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.38);
+  }
+  .slide-rail.up { top: calc(var(--top) + var(--bar) * 0.6); }
+  .slide-rail.down { top: 34%; }
+  .h-zvideo { right: 15%; top: calc(var(--top) + var(--bar) * 2.45); animation: hs-zup 3.2s ease-in-out infinite; }
+  .viewer-top {
+    position: absolute;
+    top: calc(var(--top) + 10px);
+    left: 14px;
+    right: 14px;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .viewer-top span { padding: 5px 11px; border-radius: 99px; background: rgba(20, 5, 35, 0.55); font: 700 calc(var(--pw) * 0.04)/1 'Montserrat', sans-serif; }
+  .viewer-top b { width: 28px; height: 28px; border-radius: 50%; background: rgba(20, 5, 35, 0.55); display: grid; place-items: center; font-size: 12px; }
+  .h-hzoom { right: 15%; top: 33%; animation: hs-zdn 3.2s ease-in-out infinite; }
+  @keyframes hs-zsc { 0%, 16%, 88%, 100% { transform: scale(1); } 48%, 68% { transform: scale(1.75); } }
+  @keyframes hs-zup { 0%, 16%, 88%, 100% { transform: translateY(0) scale(0.88); } 48%, 68% { transform: translateY(calc(var(--bar) * -1.85)) scale(0.88); } }
+  @keyframes hs-zdn { 0%, 16%, 88%, 100% { transform: translateY(0) scale(0.88); } 48%, 68% { transform: translateY(calc(var(--bar) * 1.85)) scale(0.88); } }
+  @keyframes hs-z1 { 0%, 34%, 82%, 100% { opacity: 1; } 35%, 81% { opacity: 0; } }
+  @keyframes hs-z2 { 0%, 34%, 82%, 100% { opacity: 0; } 35%, 81% { opacity: 1; } }
+
+  /* 10. share-many */
+  .sm1-a, .sm1-b, .sm2-a, .sm2-b, .sm3-a, .sm3-b { grid-area: 1 / 1; }
+  .sm1-b, .sm2-b, .sm3-b { opacity: 0; }
+  .sm1-a { animation: hs-m1a 3.6s steps(1) infinite; }
+  .sm1-b { animation: hs-m1b 3.6s steps(1) infinite; }
+  .sm2-a { animation: hs-m2a 3.6s steps(1) infinite; }
+  .sm2-b { animation: hs-m2b 3.6s steps(1) infinite; }
+  .sm3-a { animation: hs-m3a 3.6s steps(1) infinite; }
+  .sm3-b { animation: hs-m3b 3.6s steps(1) infinite; }
+  .h-many { left: 56%; top: calc(var(--top) + var(--bar) * 0.45); animation: hs-mh 3.6s ease-in-out infinite; }
+  @keyframes hs-mh {
+    0%, 100% { transform: translateY(0) scale(1); }
+    14% { transform: translateY(0) scale(0.85); }
+    38% { transform: translateY(var(--bar)) scale(0.85); }
+    62% { transform: translateY(calc(var(--bar) * 2)) scale(0.85); }
+    86% { transform: translateY(0) scale(1); }
+  }
+  @keyframes hs-m1a { 0%, 13%, 92%, 100% { opacity: 1; } 14%, 91% { opacity: 0; } }
+  @keyframes hs-m1b { 0%, 13%, 92%, 100% { opacity: 0; } 14%, 91% { opacity: 1; } }
+  @keyframes hs-m2a { 0%, 37%, 92%, 100% { opacity: 1; } 38%, 91% { opacity: 0; } }
+  @keyframes hs-m2b { 0%, 37%, 92%, 100% { opacity: 0; } 38%, 91% { opacity: 1; } }
+  @keyframes hs-m3a { 0%, 61%, 92%, 100% { opacity: 1; } 62%, 91% { opacity: 0; } }
+  @keyframes hs-m3b { 0%, 61%, 92%, 100% { opacity: 0; } 62%, 91% { opacity: 1; } }
+
+  /* 11. widgets-lock & 12. siri-action */
+  .home-bg { background: linear-gradient(180deg, #4B236B 0%, #270F3C 100%); }
+  .hs-wrap {
+    margin: calc(var(--top) + 16px) 16px 16px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .yo-widget {
+    border-radius: 20px;
+    background: #9B59B6;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.75);
+  }
+  .yw-t { font: 900 calc(var(--pw) * 0.05)/1 'Montserrat', sans-serif; text-align: left; padding-left: 4px; }
+  .yw-b { height: calc(var(--pw) * 0.13); border-radius: 10px; display: grid; place-items: center; font: 800 calc(var(--pw) * 0.048)/1 'Montserrat', sans-serif; }
+  .wl-1, .wl-2 { grid-area: 1 / 1; }
+  .wl-1 { animation: hs-a1 2.8s steps(1) infinite; }
+  .wl-2 { opacity: 0; animation: hs-a2 2.8s steps(1) infinite; }
+  .hs-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 4px; }
+  .hs-apps i { aspect-ratio: 1; border-radius: 12px; background: rgba(255, 255, 255, 0.16); }
+  .ls-card {
+    margin: 14px 16px;
+    padding: 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ls-lbl { font: 800 calc(var(--pw) * 0.034)/1 'Montserrat', sans-serif; letter-spacing: 0.1em; opacity: 0.75; }
+  .ls-pills { display: flex; gap: 8px; justify-content: center; }
+  .ls-pills span { padding: 7px 11px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); font: 700 calc(var(--pw) * 0.04)/1 'Montserrat', sans-serif; }
+  .ls-pills b { color: #F1C40F; font-weight: 900; }
+  .r-wid { left: 32%; top: calc(var(--top) + var(--pw) * 0.37); animation: hs-rb 2.8s ease-out infinite; }
+  .h-wid { left: 31%; top: calc(var(--top) + var(--pw) * 0.36); animation: hs-hb 2.8s ease-in-out infinite; }
+
+  .siri-stage {
+    position: absolute;
+    inset: var(--top) 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+  .action-tag {
+    align-self: flex-start;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: rgba(241, 196, 15, 0.2);
+    color: #F1C40F;
+    font: 800 calc(var(--pw) * 0.038)/1 'Montserrat', sans-serif;
+  }
+  .siri-card {
+    padding: 18px 14px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    font: 800 calc(var(--pw) * 0.052)/1.2 'Montserrat', sans-serif;
+  }
+  .siri-orb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: conic-gradient(#3498DB, #9B59B6, #F1C40F, #2ECC71, #3498DB);
+    box-shadow: 0 0 22px rgba(241, 196, 15, 0.55);
+    animation: hs-orb 2.8s linear infinite;
+  }
+  @keyframes hs-orb { to { transform: rotate(360deg); } }
+  .siri-done {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #261035;
+    text-align: left;
+    animation: hs-toast 2.8s ease-out infinite;
+  }
+  .app-ic {
+    width: 34px; height: 34px; border-radius: 9px; background: #9B59B6; color: #fff;
+    display: grid; place-items: center; font: normal 900 14px/1 'Montserrat', sans-serif; flex: none;
+  }
+  .siri-done b { display: block; font: 800 calc(var(--pw) * 0.045)/1.2 'Montserrat', sans-serif; }
+  .siri-done small { font: 600 calc(var(--pw) * 0.036)/1.2 'Montserrat', sans-serif; opacity: 0.7; }
+
+  /* 14, 15, 16. Services */
+  .if-1, .if-2, .yg-1, .yg-2, .yg-3, .as-1, .as-2 { grid-area: 1 / 1; }
+  .if-2, .yg-2, .yg-3, .as-2 { opacity: 0; }
+  .r-b1 { left: 50%; top: calc(var(--top) + var(--bar) * 0.5); animation: hs-rb 3.2s ease-out infinite; }
+  .h-b1 { left: 52%; top: calc(var(--top) + var(--bar) * 0.48); animation: hs-hb 3.2s ease-in-out infinite; }
+  .if-1 { animation: hs-a1 3.2s steps(1) infinite; }
+  .if-2 { animation: hs-a2 3.2s steps(1) infinite; }
+  .toast-banner {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 22px;
+    z-index: 5;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(24, 8, 38, 0.88);
+    box-shadow: inset 0 0 0 1px rgba(241, 196, 15, 0.45), 0 14px 26px -12px rgba(0, 0, 0, 0.8);
+    color: #F1C40F;
+    font: 800 calc(var(--pw) * 0.044)/1.2 'Montserrat', sans-serif;
+    text-align: center;
+    animation: hs-toast 3.2s ease-out infinite;
+  }
+  @keyframes hs-toast { 0%, 24%, 92%, 100% { opacity: 0; transform: translateY(8px); } 34%, 84% { opacity: 1; transform: translateY(0); } }
+
+  .yg-1 { animation: hs-yg1 3.4s steps(1) infinite; }
+  .yg-2 { animation: hs-yg2 3.4s steps(1) infinite; }
+  .yg-3 { animation: hs-yg3 3.4s ease-out infinite; }
+  @keyframes hs-yg1 { 0%, 19%, 92%, 100% { opacity: 1; } 20%, 91% { opacity: 0; } }
+  @keyframes hs-yg2 { 0%, 19%, 49%, 100% { opacity: 0; } 20%, 48% { opacity: 1; } }
+  @keyframes hs-yg3 { 0%, 48%, 91%, 100% { opacity: 0; transform: translateX(10px); } 54%, 88% { opacity: 1; transform: translateX(0); } }
+
+  .as-1 { animation: hs-as1 3s steps(1) infinite; }
+  .as-2 { animation: hs-as2 3s ease-out infinite; }
+  @keyframes hs-as1 { 0%, 28%, 88%, 100% { opacity: 1; } 29%, 87% { opacity: 0; } }
+  @keyframes hs-as2 { 0%, 28%, 87%, 100% { opacity: 0; transform: translateX(10px); } 35%, 84% { opacity: 1; transform: translateX(0); } }
+
+  /* 17, 18, 19. Account panels */
+  .panel-bg { background: linear-gradient(180deg, #A362BE 0%, #8E44AD 100%); }
+  .panel-box {
+    position: absolute;
+    inset: calc(var(--top) + 18px) 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .p-kicker { font: 800 calc(var(--pw) * 0.038)/1 'Montserrat', sans-serif; letter-spacing: 0.14em; color: #FFE36E; }
+  .qr-frame {
+    position: relative;
+    width: calc(var(--pw) * 0.46);
+    height: calc(var(--pw) * 0.46);
+    border-radius: 20px;
+    background: #fff;
+    color: #261036;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 4px #F1C40F, 0 18px 32px -16px rgba(30, 0, 50, 0.8);
+    overflow: hidden;
+  }
+  .qr-frame.small { width: calc(var(--pw) * 0.38); height: calc(var(--pw) * 0.38); }
+  .qr-frame svg { width: 78%; height: 78%; }
+  .laser {
+    position: absolute;
+    left: 0; right: 0; top: 8px;
+    height: 3px;
+    background: #2ECC71;
+    box-shadow: 0 0 10px #2ECC71;
+    animation: hs-laser 2.6s ease-in-out infinite;
+  }
+  @keyframes hs-laser { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--pw) * 0.38)); } }
+
+  .acct-badge {
+    padding: 12px 26px;
+    border-radius: 18px;
+    background: #fff;
+    color: #8E44AD;
+    font: 900 calc(var(--pw) * 0.09)/1 'Montserrat', sans-serif;
+    box-shadow: 0 12px 24px -12px rgba(30, 0, 50, 0.7);
+  }
+  .dev-list { width: 100%; display: grid; gap: 8px; }
+  .dev-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: rgba(35, 6, 55, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    font: 700 calc(var(--pw) * 0.042)/1.2 'Montserrat', sans-serif;
+  }
+  .dev-row i { font-style: normal; opacity: 0.78; }
+  .dev-row.linked i { color: #2ECC71; font-weight: 900; opacity: 1; }
+
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(35, 6, 55, 0.28);
+    font: 800 calc(var(--pw) * 0.044)/1.2 'Montserrat', sans-serif;
+    letter-spacing: 0.06em;
+  }
+  .ver-pill {
+    padding: 9px 16px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #FFE36E, #F1C40F);
+    color: #8E44AD;
+    box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+    font: 900 calc(var(--pw) * 0.044)/1 'Montserrat', sans-serif;
+  }
+
+  /* 13. Large Apple Watch Stage */
+  .ht-watch {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: scale(0.9);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ht-stage[data-scene='apple-watch'] .ht-watch {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .ht-stage:not([data-scene='apple-watch']) .ht-watch * {
+    animation-play-state: paused !important;
+  }
+  .band {
+    width: calc(var(--pw) * 0.48);
+    height: calc(var(--pw) * 0.24);
+    background: linear-gradient(90deg, #24192c, #3b2a47 50%, #201628);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  .band.top { border-radius: 22px 22px 4px 4px; }
+  .band.bot { border-radius: 4px 4px 22px 22px; }
+  .w-case {
+    position: relative;
+    width: calc(var(--pw) * 0.82);
+    padding: calc(var(--pw) * 0.042);
+    box-sizing: border-box;
+    border-radius: calc(var(--pw) * 0.2);
+    background: linear-gradient(150deg, #5f4f6d 0%, #261d2d 45%, #120d16 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.32),
+      inset 0 0 0 4px #0a070d,
+      0 34px 60px -24px rgba(30, 0, 55, 0.95);
+  }
+  .w-case::before {
+    content: "";
+    position: absolute;
+    right: -6px;
+    top: 24%;
+    width: 6px;
+    height: 36px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #32283a, #746284);
+  }
+  .w-case::after {
+    content: "";
+    position: absolute;
+    right: -4px;
+    top: 52%;
+    width: 4px;
+    height: 44px;
+    border-radius: 2px;
+    background: #3d3147;
+  }
+  .w-scr {
+    position: relative;
+    border-radius: calc(var(--pw) * 0.165);
+    background: #120b18;
+    padding: 14px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .w-hdr { display: flex; justify-content: space-between; padding: 0 6px 2px; font: 800 calc(var(--pw) * 0.048)/1 'Montserrat', sans-serif; color: #C78CE3; }
+  .w-row { height: calc(var(--pw) * 0.165); border-radius: 14px; display: grid; place-items: center; font: 800 calc(var(--pw) * 0.06)/1 'Montserrat', sans-serif; color: #fff; }
+  .aw-1, .aw-2 { grid-area: 1 / 1; }
+  .aw-1 { animation: hs-a1 2.6s steps(1) infinite; }
+  .aw-2 { opacity: 0; animation: hs-a2 2.6s steps(1) infinite; }
+  .r-aw { left: 50%; top: 29%; animation: hs-rb 2.6s ease-out infinite; }
+  .h-aw { left: 52%; top: 28%; animation: hs-hb 2.6s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ht-stage *, .ht-stage *::before, .ht-stage *::after { animation: none !important; transition: none !important; }
+    .sy-1, .sp-1, .sv-1, .yg-1, .as-1, .if-1 { opacity: 0 !important; }
+    .sy-2, .sp-2, .sv-3, .yg-3, .as-2, .if-2, .toast-banner { opacity: 1 !important; transform: none !important; }
+    .grp-sheet { transform: none !important; }
+    .cam-veil { display: none !important; }
+  }
+</style>
