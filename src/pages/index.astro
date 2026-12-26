@@ -7,11 +7,13 @@ import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import HowYoWorks from '../components/HowYoWorks.astro';
-import PressKit from '../components/PressKit.astro';
 import StoreButtons from '../components/StoreButtons.astro';
 import WhatYoDoes from '../components/WhatYoDoes.astro';
 import YoPhilosophy from '../components/YoPhilosophy.astro';
+import { entries } from '../lib/changelog';
 import YoPhone from '../mockups/yo-phone/YoPhone.astro';
+
+const newest = (await entries())[0];
 
 const description = "Yo is back: the app that only sends Yo. One tap, photos & video, friends & groups, end-to-end encrypted, no phone number. Open source.";
 // For search engines: the site, and Yo as a mobile app (free, on the App Store and Google Play).
@@ -83,54 +85,50 @@ const ld = JSON.stringify({
         100% { transform: scale(1); }
       }
       .tag { margin-top: 18px; font: 600 clamp(1.3rem, 4.6vw, 1.7rem)/1.2 'Montserrat', sans-serif; letter-spacing: -0.005em; }
-      .pitch :global(.stores) { margin-top: 36px; justify-content: center; }
+      .pitch :global(.stores) { margin-top: 34px; justify-content: center; }
+
+      .whats-new {
+        margin-top: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 14px 6px 8px;
+        border-radius: 999px;
+        background: rgba(50, 10, 80, 0.2);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+        text-decoration: none;
+        font: 700 0.86rem/1.1 'Montserrat', sans-serif;
+        color: rgba(255, 255, 255, 0.92);
+        transition: background 0.18s ease, transform 0.18s ease;
+      }
+      .whats-new:hover {
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        transform: translateY(-1px);
+      }
+      .whats-new:focus-visible { outline: 2px solid #F1C40F; outline-offset: 3px; }
+      .wn-badge {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #FFE36E, #F1C40F);
+        color: #8E44AD;
+        box-shadow: inset 0 -1.5px 0 rgba(150, 100, 0, 0.35);
+        font: 900 0.7rem/1 'Montserrat', sans-serif;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .wn-arr { color: #F1C40F; font-weight: 900; transition: transform 0.18s ease; }
+      .whats-new:hover .wn-arr { transform: translateX(2px); }
 
       .tag em { font-style: normal; color: #F1C40F; }
       .device { display: flex; justify-content: center; --w: 280px; }
 
-      /* Big playful link to How to Yo & FAQ before the final CTA */
-      .howto-cta {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 24px 20px 0;
-        box-sizing: border-box;
-        display: flex;
-        justify-content: center;
-      }
-      .howto-cta a {
-        display: inline-flex;
-        align-items: center;
-        gap: 16px;
-        padding: 16px 28px 16px 22px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.13);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 36px -20px rgba(40, 5, 70, 0.7);
-        text-decoration: none;
-        font: 900 clamp(1.35rem, 4.8vw, 2rem)/1.1 'Montserrat', sans-serif;
-        letter-spacing: -0.01em;
-        transition: background 0.2s ease, transform 0.2s ease;
-      }
-      .howto-cta a:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
-      .howto-cta a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 4px; }
-      .howto-cta em { font-style: normal; color: #F1C40F; }
-      .howto-cta .go-ic {
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        flex: none;
-        display: grid;
-        place-items: center;
-        background: linear-gradient(180deg, #FFE36E, #F1C40F);
-        color: #8E44AD;
-        box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
-      }
-
-      /* The end: get Yo */
+      /* The end: get Yo — one calm, iconic line */
       .cta {
         max-width: 1000px;
         margin: 0 auto;
         box-sizing: border-box;
-        padding: 72px 20px 72px;
+        padding: 84px 20px 64px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -176,6 +174,13 @@ const ld = JSON.stringify({
         <div class="pitch">
           <h1><button id="yo" aria-label="Yo">Yo</button><span class="tag">It's that simple. <em>Again.</em></span></h1>
           <StoreButtons />
+          {newest && (
+            <a class="whats-new" href={`/p/changelog/${newest.slug}`}>
+              <span class="wn-badge">New</span>
+              <span>{newest.data.title}</span>
+              <span class="wn-arr" aria-hidden="true">→</span>
+            </a>
+          )}
         </div>
         <div class="device">
           <div class="traveller"><div class="spin"><YoPhone tilt={-3} autoplay screens={['list', 'signup', 'locked', 'code']} /></div></div>
@@ -190,20 +195,10 @@ const ld = JSON.stringify({
 
       <YoPhilosophy />
 
-      <div class="howto-cta">
-        <a href="/p/how-to">
-          <span>How to <em>Yo</em> &amp; FAQ</span>
-          <span class="go-ic" aria-hidden="true">
-            <svg viewBox="0 0 20 20" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" /></svg>
-          </span>
-        </a>
-      </div>
-
       <section class="cta" aria-labelledby="cta-title">
         <h2 id="cta-title">Just Yo.</h2>
-        <StoreButtons><PressKit part="button" /></StoreButtons>
+        <StoreButtons />
       </section>
-      <PressKit part="panel" />
     </main>
     <Footer />
     <script>

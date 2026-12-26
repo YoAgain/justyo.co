@@ -1,7 +1,8 @@
 ---
-// /p/how-to ("How to Yo"): calm 2-column hub on one single screen — ONE combined accordion on the left (Apps &
-// Services separated cleanly from Basics [open by default], Camera, Everywhere, Account & FAQ) and the live interactive
-// device stage on the right (<YoPhone />, switching to <AndroidPhone /> for Android or Apple Watch for Watch).
+// /p/how-to ("How to Yo"): built with the exact same calm 2-column geometry as "What Yo does" on the home page.
+// On the left: "How to Yo", ONE compact pill tab bar (Basics · Camera · Apps · Services · FAQ), and the 3–5 points of
+// the chosen tab floating free on pure Amethyst (no outer box, no stacked drawers, no badge clutter). On the right:
+// the ONE real, interactive <YoPhone /> (switching to <AndroidPhone /> for Android or Apple Watch for Watch).
 import Footer from '../../components/Footer.astro';
 import Head from '../../components/Head.astro';
 import Header from '../../components/Header.astro';
@@ -11,73 +12,30 @@ import { stores } from '../../data/stores';
 import AndroidPhone from '../../mockups/android-phone/AndroidPhone.astro';
 import YoPhone from '../../mockups/yo-phone/YoPhone.astro';
 
-const API = 'https://api.justyo.app';
 const rawServices = await fetchServices();
-// Put bridges (like IFTTT) and YoGPT/PING first, tests last.
-const initialServices = [...rawServices].sort((a, b) => {
-  const rank = (s: typeof a) => (s.bridge ? 0 : /test/i.test(s.name) ? 2 : 1);
-  return rank(a) - rank(b) || a.name.localeCompare(b.name);
-});
-
-type ActionLink = { label: string; href: string; external?: boolean };
+// Keep user-facing services (leave out internal *test bots like PINGTEST).
+const cleanServices = rawServices
+  .filter((s) => !/test$/i.test(s.name))
+  .sort((a, b) => {
+    const order = ['YOGPT', 'IFTTT', 'PING'];
+    const ia = order.indexOf(a.name.toUpperCase());
+    const ib = order.indexOf(b.name.toUpperCase());
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.name.localeCompare(b.name);
+  });
 
 type Item = {
   id: string;
   title: string;
-  secret?: boolean;
-  soon?: boolean;
-  logo?: string | null;
-  badgeIcon?: 'apple' | 'android';
   hint: string;
-  links?: ActionLink[];
 };
 
-type Chapter = {
+type Tab = {
   key: string;
   label: string;
-  soon?: boolean;
-  dividerAfter?: boolean;
   items: Item[];
 };
 
-const chapters: Chapter[] = [
-  {
-    key: 'apps',
-    label: 'Apps',
-    items: [
-      {
-        id: 'app-ios',
-        title: 'iPhone & iPad.',
-        badgeIcon: 'apple',
-        hint: 'iPhone, iPad, Apple Watch, Widgets & Siri.',
-        links: [{ label: 'App Store ↗', href: stores.iphone, external: true }],
-      },
-      {
-        id: 'app-android',
-        title: 'Android.',
-        badgeIcon: 'android',
-        hint: 'Widgets, Passkeys — Google Play or Google-free.',
-        links: [
-          { label: 'Google Play ↗', href: stores.android, external: true },
-          { label: 'F-Droid ↗', href: stores.fdroid, external: true },
-        ],
-      },
-    ],
-  },
-  {
-    key: 'services',
-    label: 'Services',
-    soon: true,
-    dividerAfter: true,
-    items: initialServices.map((s) => ({
-      id: `svc:${s.name}`,
-      title: s.name,
-      soon: Boolean(s.bridge),
-      logo: s.logo ? `${API}${s.logo}` : null,
-      hint: s.about,
-      links: [{ label: s.bridge ? 'Connect →' : 'Open →', href: `/p/services/${encodeURIComponent(s.name.toLowerCase())}` }],
-    })),
-  },
+const tabs: Tab[] = [
   {
     key: 'basics',
     label: 'Basics',
@@ -94,53 +52,87 @@ const chapters: Chapter[] = [
     label: 'Camera',
     items: [
       { id: 'send-photo', title: 'Send Photo.', hint: 'Swipe for camera, tap a name.' },
-      { id: 'undo-photo', title: 'Undo a Photo.', hint: 'Tap the 2s ring to cancel.' },
       { id: 'send-video', title: 'Send Video.', hint: 'Hold a name up to 10s.' },
-      { id: 'zoom-video', title: 'Zoom in Video.', secret: true, hint: 'Slide your held finger up.' },
-      { id: 'hold-zoom', title: 'Hold to Zoom.', secret: true, hint: 'Hold & drag down on a photo.' },
-      { id: 'share-many', title: 'Share to Many.', hint: 'Tap several friends, uploaded once.' },
+      { id: 'undo-photo', title: 'Undo a Photo.', hint: 'Tap the 2s ring to cancel.' },
+      { id: 'zoom-video', title: 'Zoom in Video.', hint: 'Slide your held finger up.' },
+      { id: 'hold-zoom', title: 'Hold to Zoom.', hint: 'Hold & drag down on a photo.' },
     ],
   },
   {
-    key: 'everywhere',
-    label: 'Everywhere',
+    key: 'apps',
+    label: 'Apps',
     items: [
-      { id: 'widgets-lock', title: 'Widgets & Lock Screen.', hint: 'One-tap friends on Home & Lock Screen.' },
-      { id: 'siri-action', title: 'Siri & Action Button.', hint: 'Press Action Button or say “Yo MIA.”' },
-      { id: 'apple-watch', title: 'Apple Watch.', hint: 'Tap a friend right on your wrist.' },
+      {
+        id: 'app-ios',
+        title: 'iPhone & iPad.',
+        hint: `On the <a href="${stores.iphone}" target="_blank" rel="noopener">App Store ↗</a>`,
+      },
+      {
+        id: 'app-android',
+        title: 'Android.',
+        hint: `<a href="${stores.android}" target="_blank" rel="noopener">Google Play ↗</a> · <a href="${stores.fdroid}" target="_blank" rel="noopener">F-Droid ↗</a>`,
+      },
+      {
+        id: 'apple-watch',
+        title: 'Apple Watch.',
+        hint: 'Tap any friend on your wrist.',
+      },
+      {
+        id: 'widgets-lock',
+        title: 'Widgets & Siri.',
+        hint: 'Home Screen, Lock Screen & Action Button.',
+      },
+      {
+        id: 'link-device',
+        title: 'Link a Device.',
+        hint: 'Yo menu › Devices › scan QR code.',
+      },
     ],
   },
   {
-    key: 'account',
-    label: 'Account',
-    items: [
-      { id: 'link-device', title: 'Link a Device.', hint: 'Devices › scan QR code.' },
-      { id: 'passkeys-backup', title: 'Passkeys & Backup.', hint: 'Face ID, fingerprint, or recovery key.' },
-    ],
+    key: 'services',
+    label: 'Services',
+    items: cleanServices.map((s) => {
+      const slug = encodeURIComponent(s.name.toLowerCase());
+      const soon = Boolean(s.bridge);
+      const cleanAbout = s.about.replace(/\.$/, '');
+      return {
+        id: `svc:${s.name}`,
+        title: `${s.name}.`,
+        hint: soon
+          ? `Coming soon · ${cleanAbout}.`
+          : `${cleanAbout} · <a href="/p/services/${slug}">Add ${s.name} →</a>`,
+      };
+    }),
   },
   {
     key: 'faq',
     label: 'FAQ',
     items: [
       { id: 'faq-what', title: 'What is Yo?', hint: 'The simplest app in the world.' },
-      { id: 'faq-who', title: 'Who makes Yo?', hint: 'Or Arbel made it. <a href="https://github.com/YoAgain" target="_blank" rel="noopener">YoAgain</a> runs it, with his blessing.' },
+      {
+        id: 'faq-who',
+        title: 'Who makes Yo?',
+        hint: 'Or Arbel made it. <a href="https://github.com/YoAgain" target="_blank" rel="noopener">YoAgain</a> runs it.',
+      },
       { id: 'faq-free', title: 'Is it free?', hint: 'Yes. No ads, no tracking.' },
-      { id: 'faq-encrypted', title: 'Can anyone read my Yos?', hint: 'No. <a href="#technical-details" data-faq-tech>End-to-end encrypted.</a>' },
-      { id: 'faq-usernames', title: 'Usernames?', hint: '4 to 16 letters, numbers or emoji. Like 🦄Mia or 🐐🐐🐐.' },
+      {
+        id: 'faq-encrypted',
+        title: 'Can anyone read my Yos?',
+        hint: 'No. <a href="#technical-details" data-faq-tech>End-to-end encrypted.</a>',
+      },
+      {
+        id: 'passkeys-backup',
+        title: 'Passkeys & usernames?',
+        hint: '4–16 chars or emoji (🦄Mia), backed up with Face ID.',
+      },
     ],
   },
 ];
 
-// Default expanded section when visiting /p/how-to without a hash: Basics!
-const defaultChapterIdx = chapters.findIndex((c) => c.key === 'basics');
-
 const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
 const handPath =
   'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z';
-const applePath =
-  'M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.24.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.47-3.72zM14.07 5.85c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.83 1.02.08 2.07-.52 2.71-1.29z';
-const playPath =
-  'M4.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l9.3-9.7zM15.1 13.2l2.9 3-11.2 6.3c-.5.3-1 .3-1.4.1zM15.1 10.8 5.4 1.4c.4-.2.9-.2 1.4.1l11.2 6.3zM19.1 8.5l2.4 1.4c.9.5.9 1.8 0 2.3l-2.4 1.4-3.2-3.3z';
 
 const description =
   'How to Yo, Apps, Services & FAQ: every gesture, secret and download for Yo on iPhone, iPad, Apple Watch and Android.';
@@ -170,217 +162,143 @@ const description =
         width: 100%;
         max-width: 980px;
         margin: 0 auto;
-        padding: 70px 16px 10px;
+        padding: 72px 16px 12px;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
 
-      /* 2-column balance: phone on top on mobile, accordion left & device right on desktop */
-      .arena {
+      /* Calm 2-column layout identical to What Yo does on the home page */
+      .inner {
         display: flex;
         flex-direction: column-reverse;
         align-items: center;
-        gap: 24px;
+        gap: 28px;
       }
 
       .side {
         width: 100%;
-        max-width: 28rem;
-      }
-      h1 {
-        margin: 0 0 12px;
-        font: 900 clamp(1.95rem, 6.2vw, 3rem)/1.05 'Montserrat', sans-serif;
-        letter-spacing: -0.015em;
-        text-align: center;
-      }
-      h1 em, .accordion :global(em) { font-style: normal; color: #F1C40F; }
-
-      /* Combined Accordion (Apps & Services separated cleanly from How to & FAQ) */
-      .accordion {
+        max-width: 27.5rem;
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        align-items: center;
       }
-      .acc-sep {
-        height: 1px;
-        margin: 5px 12px;
-        background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+      h1 {
+        margin: 0 0 16px;
+        font: 900 clamp(2rem, 6.5vw, 3.2rem)/1.05 'Montserrat', sans-serif;
+        letter-spacing: -0.01em;
+        text-align: center;
       }
-      .acc-group {
-        border-radius: 19px;
-        background: rgba(50, 10, 80, 0.16);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        transition: background 0.22s ease;
-      }
-      .acc-group.open {
-        background: rgba(50, 10, 80, 0.25);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      }
+      h1 em, .panels :global(em) { font-style: normal; color: #F1C40F; }
 
-      .acc-head {
-        all: unset;
+      /* ONE compact pill tab bar (same material & proportions as Header / Story 2014|2015) */
+      .tabbar {
+        display: inline-flex;
+        align-items: stretch;
+        gap: 2px;
+        height: 36px;
+        padding: 3px;
         box-sizing: border-box;
-        width: 100%;
+        border-radius: 999px;
+        background: rgba(50, 10, 80, 0.22);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+        margin-bottom: 18px;
+      }
+      .tabbar button {
+        all: unset;
         cursor: pointer;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 9px 15px;
-        border-radius: 19px;
-        font: 800 0.9rem/1.2 'Montserrat', sans-serif;
-        color: rgba(255, 255, 255, 0.8);
-        transition: color 0.18s ease, background 0.18s ease;
-      }
-      .acc-head:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
-      .acc-group.open .acc-head {
-        color: #FFE36E;
-        padding-bottom: 5px;
-      }
-      .acc-group.open .acc-head:hover { background: transparent; }
-      .acc-head:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-
-      .ah-left { display: inline-flex; align-items: center; gap: 8px; }
-      .c-soon {
-        padding: 3px 7px;
+        justify-content: center;
+        padding: 0 12px;
         border-radius: 999px;
-        background: rgba(241, 196, 15, 0.22);
-        color: #FFE36E;
-        font: 900 8.5px/1 'Montserrat', sans-serif;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        font: 700 0.84rem/1 'Montserrat', sans-serif;
+        color: rgba(255, 255, 255, 0.8);
+        white-space: nowrap;
+        transition: background 0.2s ease, color 0.2s ease;
       }
-      .acc-chev {
-        width: 13px;
-        height: 13px;
-        opacity: 0.65;
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+      .tabbar button:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+      .tabbar button[aria-selected='true'] {
+        background: #fff;
+        color: #8E44AD;
+        box-shadow: 0 4px 12px -4px rgba(30, 0, 50, 0.45);
       }
-      .acc-group.open .acc-chev { transform: rotate(180deg); opacity: 1; }
+      .tabbar button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
 
-      .acc-body {
-        display: grid;
-        grid-template-rows: 1fr;
-        transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      @media (max-width: 380px) {
+        .tabbar { height: 34px; gap: 1px; }
+        .tabbar button { padding: 0 9.5px; font-size: 0.78rem; }
       }
-      :global(.js) .acc-group:not(.open) .acc-body {
-        grid-template-rows: 0fr;
-      }
-      .acc-inner { overflow: hidden; }
 
+      /* Free-floating step pills on pure Amethyst — 1:1 with What Yo does / How to Yo */
+      .panels {
+        width: 100%;
+      }
+      :global(.js) .panel:not(.on) { display: none; }
       .steps {
         list-style: none;
         margin: 0;
-        padding: 0 6px 6px;
+        padding: 0;
         display: grid;
-        gap: 2px;
+        gap: 4px;
       }
       .steps :global(li > .row) {
         box-sizing: border-box;
         width: 100%;
         display: grid;
-        grid-template-columns: 28px 1fr;
+        grid-template-columns: 34px 1fr;
         align-items: center;
-        gap: 11px;
-        padding: 6.5px 10px;
-        border-radius: 14px;
+        gap: 14px;
+        padding: 11px 14px;
+        border-radius: 18px;
         cursor: pointer;
-        opacity: 0.64;
-        transition: opacity 0.2s ease, background-color 0.2s ease;
+        opacity: 0.55;
+        transition: opacity 0.25s ease, background-color 0.25s ease;
       }
-      .steps :global(li > .row:hover) { opacity: 0.92; }
+      .steps :global(li > .row:hover) { opacity: 0.85; }
       .steps :global(li > .row:focus-visible) { outline: 2px solid #F1C40F; outline-offset: 2px; }
       .steps :global(.on > .row) {
         opacity: 1;
-        padding-block: 8px;
-        background: rgba(255, 255, 255, 0.14);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.12);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
 
       .steps :global(.num) {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
         display: grid;
         place-items: center;
-        background: rgba(255, 255, 255, 0.2);
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.22);
         color: #fff;
-        font: 900 13px/1 'Montserrat', sans-serif;
-        overflow: hidden;
-        transition: background 0.2s ease, color 0.2s ease;
+        font: 900 15px/1 'Montserrat', sans-serif;
+        transition: background 0.25s ease, color 0.25s ease;
       }
-      .steps :global(.num svg) { width: 15px; height: 15px; }
-      .steps :global(.num img) { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
-      .steps :global(.num.has-logo) { border-radius: 8px; background: rgba(255, 255, 255, 0.92); }
-      .steps :global(.on .num:not(.has-logo)) {
+      .steps :global(.on .num) {
         background: linear-gradient(180deg, #FFE36E, #F1C40F);
         color: #8E44AD;
-        box-shadow: inset 0 -1.5px 0 rgba(150, 100, 0, 0.35);
+        box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
       }
 
-      .steps :global(.t-wrap) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-      .steps :global(.t-line) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .steps :global(.copy) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
       .steps :global(b) {
-        font: 900 clamp(0.95rem, 3.7vw, 1.12rem)/1.15 'Montserrat', sans-serif;
+        font: 900 clamp(1.06rem, 4.2vw, 1.38rem)/1.15 'Montserrat', sans-serif;
         letter-spacing: -0.005em;
         white-space: nowrap;
       }
-      .steps :global(.tag) {
-        flex: none;
-        padding: 3px 7px;
-        border-radius: 999px;
-        font: 900 8.5px/1 'Montserrat', sans-serif;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-        white-space: nowrap;
-      }
-      .steps :global(.tag.secret) {
-        background: linear-gradient(180deg, #FFE36E, #F1C40F);
-        color: #8E44AD;
-        box-shadow: inset 0 -1px 0 rgba(150, 100, 0, 0.35);
-      }
-      .steps :global(.tag.soon) {
-        background: rgba(255, 255, 255, 0.18);
-        color: #fff;
-      }
-
-      .steps :global(.row-acts) {
-        margin-left: auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        flex: none;
-      }
-      .steps :global(.act-pill) {
-        padding: 4px 9px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.18);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-        color: #FFE36E;
-        text-decoration: none;
-        font: 800 0.74rem/1.1 'Montserrat', sans-serif;
-        white-space: nowrap;
-        transition: background 0.15s, color 0.15s;
-      }
-      .steps :global(.act-pill:hover) {
-        background: #fff;
-        color: #8E44AD;
-      }
-
       .steps :global(.hint) {
         display: none;
-        font: 600 clamp(0.79rem, 2.2vw, 0.87rem)/1.32 'Montserrat', sans-serif;
-        opacity: 0.92;
+        font: 600 clamp(0.84rem, 2.3vw, 0.94rem)/1.35 'Montserrat', sans-serif;
+        opacity: 0.9;
       }
       .steps :global(.on .hint) { display: block; }
-      .steps :global(.hint a) { color: #FFE36E; font-weight: 800; text-decoration: none; }
+      .steps :global(.hint a) { color: #F1C40F; font-weight: 800; text-decoration: none; }
       .steps :global(.hint a:hover) { text-decoration: underline; text-underline-offset: 3px; }
 
       /* Right column: live interactive Device Stage (<YoPhone />, <AndroidPhone />, Apple Watch) */
       .stage-wrap {
-        --w: clamp(208px, 56vw, 240px);
+        --w: clamp(216px, 58vw, 252px);
         position: relative;
         display: grid;
         place-items: center;
@@ -419,7 +337,7 @@ const description =
         animation-play-state: paused !important;
       }
 
-      /* Mini Apple Watch companion docked next to YoPhone when Apps > iPhone & iPad is active */
+      /* Mini Apple Watch companion beside YoPhone when Apps > iPhone & iPad is active */
       .mini-watch {
         position: absolute;
         right: -38px;
@@ -454,7 +372,7 @@ const description =
       .mw-head { display: flex; justify-content: space-between; padding: 0 3px 1px; font: 800 8.5px/1 'Montserrat', sans-serif; color: #C78CE3; }
       .mw-bar { height: 22px; border-radius: 7px; display: grid; place-items: center; font: 800 10px/1 'Montserrat', sans-serif; }
 
-      /* Large Apple Watch Stage (Everywhere > Apple Watch) */
+      /* Large Apple Watch Stage */
       .band {
         width: calc(var(--w) * 0.48);
         height: calc(var(--w) * 0.24);
@@ -541,27 +459,37 @@ const description =
         50% { transform: translate3d(8px, 10px, 0) scale(1); }
       }
 
-      @media (min-width: 820px) {
-        main { padding: 68px 24px 6px; }
-        .arena {
+      @media (min-width: 800px) {
+        main { padding: 68px 24px 8px; }
+        .inner {
           flex-direction: row;
           justify-content: center;
           align-items: center;
           gap: clamp(48px, 8vw, 104px);
         }
-        .side { max-width: 27rem; }
+        .side {
+          align-items: flex-start;
+          max-width: 27.5rem;
+        }
         h1 {
           text-align: left;
           padding-left: 14px;
-          margin-bottom: 14px;
+          margin-bottom: 16px;
+        }
+        .tabbar {
+          margin-left: 14px;
+          margin-bottom: 18px;
+        }
+        .panels {
+          min-height: 306px;
         }
         .stage-wrap {
-          --w: clamp(234px, calc((100svh - 190px) / 2.18), 276px);
+          --w: clamp(236px, calc((100svh - 190px) / 2.18), 282px);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .acc-group, .acc-head, .acc-chev, .acc-body, .steps :global(li > .row), .steps :global(.num),
+        .tabbar button, .steps :global(li > .row), .steps :global(.num),
         .phone-holder, .android-holder, .watch-holder, .mini-watch, .w-hand {
           transition: none !important;
           animation: none !important;
@@ -572,95 +500,55 @@ const description =
   <body>
     <Header current="/p/how-to" />
     <main>
-      <div class="arena">
+      <div class="inner">
         <div class="side">
           <h1>How to <em>Yo</em></h1>
-          <div class="accordion">
-            {chapters.map((c, ci) => {
-              const isOpen = ci === defaultChapterIdx;
-              return (
-                <>
-                  <section class:list={['acc-group', { open: isOpen }]} data-chapter={c.key}>
-                    <button
-                      type="button"
-                      class="acc-head"
-                      id={`acc-${c.key}`}
-                      aria-expanded={isOpen ? 'true' : 'false'}
-                      aria-controls={`panel-${c.key}`}
-                    >
-                      <span class="ah-left">
-                        <span>{c.label}</span>
-                        {c.soon && <span class="c-soon">Soon</span>}
-                      </span>
-                      <svg class="acc-chev" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                    <div
-                      class="acc-body"
-                      id={`panel-${c.key}`}
-                      role="region"
-                      aria-labelledby={`acc-${c.key}`}
-                      inert={!isOpen}
-                    >
-                      <div class="acc-inner">
-                        <ol class="steps" data-steps={c.key}>
-                          {c.items.map((item, ii) => (
-                            <li class:list={{ on: ii === 0 }} data-scene={item.id}>
-                              <div
-                                class="row"
-                                role="button"
-                                tabindex={0}
-                                aria-pressed={isOpen && ii === 0 ? 'true' : 'false'}
-                              >
-                                <span class:list={['num', { 'has-logo': Boolean(item.logo) }]}>
-                                  {item.logo ? (
-                                    <img src={item.logo} alt="" loading="lazy" />
-                                  ) : item.badgeIcon === 'apple' ? (
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={applePath}/></svg>
-                                  ) : item.badgeIcon === 'android' ? (
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={playPath}/></svg>
-                                  ) : c.key === 'faq' ? (
-                                    '?'
-                                  ) : c.key === 'services' ? (
-                                    '⚡'
-                                  ) : (
-                                    ii + 1
-                                  )}
-                                </span>
-                                <span class="t-wrap">
-                                  <span class="t-line">
-                                    <b set:html={hi(item.title)} />
-                                    {item.secret && <span class="tag secret">Secret</span>}
-                                    {item.soon && <span class="tag soon">Coming soon</span>}
-                                    {item.links && (
-                                      <span class="row-acts">
-                                        {item.links.map((l) => (
-                                          <a
-                                            class="act-pill"
-                                            href={l.href}
-                                            target={l.external ? '_blank' : undefined}
-                                            rel={l.external ? 'noopener' : undefined}
-                                          >
-                                            {l.label}
-                                          </a>
-                                        ))}
-                                      </span>
-                                    )}
-                                  </span>
-                                  <span class="hint" set:html={item.hint} />
-                                </span>
-                              </div>
-                            </li>
-                          ))}
-                        </ol>
+
+          <div class="tabbar" role="tablist" aria-label="How to sections">
+            {tabs.map((t, ti) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${t.key}`}
+                aria-controls={`panel-${t.key}`}
+                aria-selected={ti === 0 ? 'true' : 'false'}
+                tabindex={ti === 0 ? 0 : -1}
+                data-tab={t.key}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div class="panels">
+            {tabs.map((t, ti) => (
+              <div
+                class:list={['panel', { on: ti === 0 }]}
+                id={`panel-${t.key}`}
+                role="tabpanel"
+                aria-labelledby={`tab-${t.key}`}
+                data-panel={t.key}
+              >
+                <ol class="steps" data-steps={t.key}>
+                  {t.items.map((item, ii) => (
+                    <li class:list={{ on: ii === 0 }} data-scene={item.id}>
+                      <div
+                        class="row"
+                        role="button"
+                        tabindex={0}
+                        aria-pressed={ti === 0 && ii === 0 ? 'true' : 'false'}
+                      >
+                        <span class="num">{t.key === 'faq' ? '?' : ii + 1}</span>
+                        <span class="copy">
+                          <b set:html={hi(item.title)} />
+                          <span class="hint" set:html={item.hint} />
+                        </span>
                       </div>
-                    </div>
-                  </section>
-                  {c.dividerAfter && <div class="acc-sep" aria-hidden="true"></div>}
-                </>
-              );
-            })}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -715,11 +603,11 @@ const description =
       const watchHolder = stageWrap.querySelector<HTMLElement>('.watch-holder')!;
       const phoneHolder = stageWrap.querySelector<HTMLElement>('.phone-holder')!;
       const phone = getYoPhone(document.getElementById('howto-phone'))!;
-      const groups = [...document.querySelectorAll<HTMLElement>('.acc-group')];
+      const tabBtns = [...document.querySelectorAll<HTMLButtonElement>('.tabbar button')];
+      const panels = [...document.querySelectorAll<HTMLElement>('.panel')];
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const defaultIdx = Math.max(0, groups.findIndex((g) => g.dataset.chapter === 'basics'));
-      let activeChapter = defaultIdx;
+      let activeTab = 0;
       let activeScene = '';
       let pointerReady = false;
       addEventListener('pointermove', () => { pointerReady = true; }, { passive: true });
@@ -727,13 +615,19 @@ const description =
       const aliases: Record<string, string> = {
         'zoom-in-video': 'zoom-video',
         'hold-to-zoom': 'hold-zoom',
+        'share-many': 'hold-zoom',
         'widgets-siri': 'widgets-lock',
         'widgets-and-siri': 'widgets-lock',
+        'siri-action': 'widgets-lock',
+        everywhere: 'apps',
+        account: 'apps',
         'undo-yo': 'undo-photo',
         questions: 'faq',
+        'faq-usernames': 'passkeys-backup',
         ios: 'app-ios',
         iphone: 'app-ios',
         ipad: 'app-ios',
+        watch: 'apple-watch',
         android: 'app-android',
       };
 
@@ -757,7 +651,7 @@ const description =
         if (isAndroid || isWatch) {
           phone.stopDemo();
         } else if (isIosApp) {
-          phone.playDemo('faq-what'); // clean friend list with subtle tap gesture
+          phone.playDemo('faq-what');
         } else {
           phone.playDemo(sceneId);
         }
@@ -774,20 +668,21 @@ const description =
         }
       };
 
-      const selectStep = (groupIdx: number, stepIdx: number, updateHash = false, fromHover = false) => {
+      const selectStep = (tabIdx: number, stepIdx: number, updateHash = false, fromHover = false) => {
         if (!fromHover) pointerReady = false;
-        const prevChapter = activeChapter;
-        activeChapter = groupIdx;
+        const prevTab = activeTab;
+        activeTab = tabIdx;
 
-        groups.forEach((g, i) => {
-          const on = i === groupIdx;
-          g.classList.toggle('open', on);
-          g.querySelector('.acc-head')!.setAttribute('aria-expanded', String(on));
-          g.querySelector<HTMLElement>('.acc-body')!.inert = !on;
+        tabBtns.forEach((b, i) => {
+          const on = i === tabIdx;
+          b.setAttribute('aria-selected', String(on));
+          b.tabIndex = on ? 0 : -1;
         });
 
-        const group = groups[groupIdx];
-        const items = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
+        panels.forEach((p, i) => p.classList.toggle('on', i === tabIdx));
+
+        const panel = panels[tabIdx];
+        const items = [...panel.querySelectorAll<HTMLLIElement>('.steps li')];
         if (!items.length) return;
         const prevStep = items.findIndex((li) => li.classList.contains('on'));
         const clamped = Math.max(0, Math.min(items.length - 1, stepIdx));
@@ -799,14 +694,14 @@ const description =
         });
 
         const nextScene = items[clamped].dataset.scene!;
-        const dir = groupIdx > prevChapter || (groupIdx === prevChapter && clamped > prevStep) ? -1 : 1;
+        const dir = tabIdx > prevTab || (tabIdx === prevTab && clamped > prevStep) ? -1 : 1;
         setScene(nextScene, dir, activeScene !== '');
 
         if (updateHash) {
-          const chKey = group.dataset.chapter!;
+          const tabKey = tabBtns[tabIdx].dataset.tab!;
           const hash =
-            clamped === 0 && (chKey === 'apps' || chKey === 'services' || chKey === 'faq')
-              ? `#${chKey}`
+            clamped === 0 && (tabKey === 'apps' || tabKey === 'services' || tabKey === 'faq')
+              ? `#${tabKey}`
               : nextScene.startsWith('svc:')
                 ? `#${nextScene.slice(4).toLowerCase()}`
                 : `#${nextScene}`;
@@ -814,72 +709,82 @@ const description =
         }
       };
 
-      const bindGroupRows = (group: HTMLElement, ci: number) => {
-        const items = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
+      const bindPanelRows = (panel: HTMLElement, ti: number) => {
+        const items = [...panel.querySelectorAll<HTMLLIElement>('.steps li')];
         items.forEach((li, ii) => {
           const row = li.querySelector<HTMLElement>('.row')!;
           row.addEventListener('click', (e) => {
             if ((e.target as HTMLElement).closest('a')) return;
-            selectStep(ci, ii, true);
+            selectStep(ti, ii, true);
           });
           row.addEventListener('pointerenter', (e) => {
-            if (e.pointerType === 'mouse' && pointerReady && activeChapter === ci) selectStep(ci, ii, false, true);
+            if (e.pointerType === 'mouse' && pointerReady && activeTab === ti) selectStep(ti, ii, false, true);
           });
           row.addEventListener('focus', () => {
-            if (activeChapter === ci) selectStep(ci, ii, false);
+            if (activeTab === ti) selectStep(ti, ii, false);
           });
           row.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               if ((e.target as HTMLElement).closest('a')) return;
               e.preventDefault();
-              selectStep(ci, ii, true);
+              selectStep(ti, ii, true);
               return;
             }
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
             e.preventDefault();
-            const curItems = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
+            const curItems = [...panel.querySelectorAll<HTMLLIElement>('.steps li')];
             const next = (ii + (e.key === 'ArrowDown' ? 1 : -1) + curItems.length) % curItems.length;
             curItems[next].querySelector<HTMLElement>('.row')!.focus();
-            selectStep(ci, next, true);
+            selectStep(ti, next, true);
           });
         });
       };
 
-      groups.forEach((group, ci) => {
-        const head = group.querySelector<HTMLButtonElement>('.acc-head')!;
-        head.addEventListener('click', () => {
-          if (activeChapter === ci) return;
-          selectStep(ci, 0, true);
-        });
-        head.addEventListener('keydown', (e) => {
-          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      tabBtns.forEach((btn, ti) => {
+        btn.addEventListener('click', () => selectStep(ti, 0, true));
+        btn.addEventListener('keydown', (e) => {
+          const n = tabBtns.length;
+          const map: Record<string, number> = {
+            ArrowRight: ti + 1,
+            ArrowDown: ti + 1,
+            ArrowLeft: ti - 1,
+            ArrowUp: ti - 1,
+            Home: 0,
+            End: n - 1,
+          };
+          if (!(e.key in map)) return;
           e.preventDefault();
-          const next = (ci + (e.key === 'ArrowDown' ? 1 : -1) + groups.length) % groups.length;
-          groups[next].querySelector<HTMLButtonElement>('.acc-head')!.focus();
+          const next = (map[e.key] + n) % n;
+          tabBtns[next].focus();
           selectStep(next, 0, true);
         });
-        bindGroupRows(group, ci);
       });
 
-      // Refresh Services live from api.justyo.app/services so newly published services appear without a rebuild
+      panels.forEach((panel, ti) => bindPanelRows(panel, ti));
+
+      // Live refresh Services from api.justyo.app/services (skipping internal *test bots)
       (async () => {
-        const svcGroupIdx = groups.findIndex((g) => g.dataset.chapter === 'services');
-        if (svcGroupIdx < 0) return;
-        const listEl = groups[svcGroupIdx].querySelector<HTMLElement>('[data-steps="services"]');
+        const svcTabIdx = tabBtns.findIndex((b) => b.dataset.tab === 'services');
+        if (svcTabIdx < 0) return;
+        const listEl = panels[svcTabIdx].querySelector<HTMLElement>('[data-steps="services"]');
         if (!listEl) return;
         try {
           const res = await fetch(`${API}/services`, { referrerPolicy: 'no-referrer', credentials: 'omit' });
           if (!res.ok) return;
-          type LiveSvc = { name: string; about: string; bridge: object | null; logo: string | null };
+          type LiveSvc = { name: string; about: string; bridge: object | null };
           const found: LiveSvc[] = await res.json();
-          if (!Array.isArray(found) || !found.length) return;
-          const sorted = [...found].sort((a, b) => {
-            const rank = (s: LiveSvc) => (s.bridge ? 0 : /test/i.test(s.name) ? 2 : 1);
-            return rank(a) - rank(b) || a.name.localeCompare(b.name);
-          });
+          const clean = found
+            .filter((s) => s?.name && !/test$/i.test(s.name))
+            .sort((a, b) => {
+              const order = ['YOGPT', 'IFTTT', 'PING'];
+              const ia = order.indexOf(a.name.toUpperCase());
+              const ib = order.indexOf(b.name.toUpperCase());
+              return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.name.localeCompare(b.name);
+            });
+          if (!clean.length) return;
           const prevOn = listEl.querySelector<HTMLElement>('li.on')?.dataset.scene;
           listEl.replaceChildren(
-            ...sorted.map((s, idx) => {
+            ...clean.map((s, idx) => {
               const li = document.createElement('li');
               const sc = `svc:${s.name}`;
               li.dataset.scene = sc;
@@ -889,55 +794,41 @@ const description =
               row.className = 'row';
               row.setAttribute('role', 'button');
               row.tabIndex = 0;
-              row.setAttribute('aria-pressed', String(activeChapter === svcGroupIdx && li.classList.contains('on')));
+              row.setAttribute('aria-pressed', String(activeTab === svcTabIdx && li.classList.contains('on')));
 
               const num = document.createElement('span');
-              num.className = s.logo ? 'num has-logo' : 'num';
-              if (s.logo) {
-                const img = document.createElement('img');
-                img.src = API + s.logo;
-                img.alt = '';
-                num.append(img);
-              } else {
-                num.textContent = '⚡';
-              }
+              num.className = 'num';
+              num.textContent = String(idx + 1);
 
-              const tw = document.createElement('span');
-              tw.className = 't-wrap';
-              const tl = document.createElement('span');
-              tl.className = 't-line';
+              const copy = document.createElement('span');
+              copy.className = 'copy';
               const b = document.createElement('b');
-              b.innerHTML = s.name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\bYo\b/g, '<em>Yo</em>');
-              tl.append(b);
-              if (s.bridge) {
-                const tag = document.createElement('span');
-                tag.className = 'tag soon';
-                tag.textContent = 'Coming soon';
-                tl.append(tag);
-              }
-              const acts = document.createElement('span');
-              acts.className = 'row-acts';
-              const link = document.createElement('a');
-              link.className = 'act-pill';
-              link.href = `/p/services/${encodeURIComponent(s.name.toLowerCase())}`;
-              link.textContent = s.bridge ? 'Connect →' : 'Open →';
-              acts.append(link);
-              tl.append(acts);
+              b.innerHTML = `${s.name}.`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\bYo\b/g, '<em>Yo</em>');
 
               const hint = document.createElement('span');
               hint.className = 'hint';
-              hint.textContent = s.about;
-              tw.append(tl, hint);
-              row.append(num, tw);
+              const cleanAbout = (s.about || '').replace(/\.$/, '');
+              if (s.bridge) {
+                hint.textContent = `Coming soon · ${cleanAbout}.`;
+              } else {
+                const slug = encodeURIComponent(s.name.toLowerCase());
+                hint.append(`${cleanAbout} · `);
+                const a = document.createElement('a');
+                a.href = `/p/services/${slug}`;
+                a.textContent = `Add ${s.name} →`;
+                hint.append(a);
+              }
+
+              copy.append(b, hint);
+              row.append(num, copy);
               li.append(row);
               return li;
             }),
           );
-          bindGroupRows(groups[svcGroupIdx], svcGroupIdx);
+          bindPanelRows(panels[svcTabIdx], svcTabIdx);
         } catch {}
       })();
 
-      // FAQ encryption link opens the Technical details modal directly
       document.querySelectorAll<HTMLAnchorElement>('[data-faq-tech]').forEach((a) =>
         a.addEventListener('click', (e) => {
           const d = document.getElementById('tech-details') as HTMLDialogElement | null;
@@ -947,7 +838,6 @@ const description =
         }),
       );
 
-      // Interactive Apple Watch bars on the stage
       const watchHand = document.querySelector<HTMLElement>('.w-hand');
       document.querySelectorAll<HTMLButtonElement>('.w-btn').forEach((btn) => {
         const name = btn.dataset.wname!;
@@ -966,27 +856,27 @@ const description =
         if (!raw || raw === 'technical-details') return false;
         const lower = raw.toLowerCase();
         const target = aliases[lower] ?? raw;
-        const cIdx = groups.findIndex((g) => g.dataset.chapter === target.toLowerCase());
-        if (cIdx >= 0) {
-          selectStep(cIdx, 0, false);
+        const tIdx = tabBtns.findIndex((b) => b.dataset.tab === target.toLowerCase());
+        if (tIdx >= 0) {
+          selectStep(tIdx, 0, false);
           return true;
         }
-        for (let ci = 0; ci < groups.length; ci++) {
-          const items = [...groups[ci].querySelectorAll<HTMLLIElement>('.steps li')];
+        for (let ti = 0; ti < panels.length; ti++) {
+          const items = [...panels[ti].querySelectorAll<HTMLLIElement>('.steps li')];
           const si = items.findIndex(
             (li) =>
               li.dataset.scene === target ||
               li.dataset.scene?.toLowerCase() === `svc:${lower}`,
           );
           if (si >= 0) {
-            selectStep(ci, si, false);
+            selectStep(ti, si, false);
             return true;
           }
         }
         return false;
       };
 
-      if (!applyHash()) selectStep(defaultIdx, 0, false);
+      if (!applyHash()) selectStep(0, 0, false);
       addEventListener('hashchange', applyHash);
     </script>
   </body>

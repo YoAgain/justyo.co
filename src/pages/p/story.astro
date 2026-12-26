@@ -101,68 +101,82 @@ const description =
         min-width: 0; overflow: hidden; }
 
       /* the top: the title and the Wall Street Journal's line as the headline, Colbert under them */
-      .hero { display: flex; flex-direction: column; align-items: center; gap: 38px; text-align: center; padding-top: 24px; }
+      /* the top: the title and the Wall Street Journal's line as the headline, Colbert right under them */
+      .hero { display: flex; flex-direction: column; align-items: center; gap: 40px; text-align: center; padding-top: 24px; }
       .words { max-width: 46rem; }
       .hero .tv { width: 100%; max-width: 720px; }
-      /* The newest four press articles, dynamically pulled from media.json, right above Colbert */
-      .latest-press {
-        width: 100%;
-        max-width: 720px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        text-align: left;
+
+      /* Right under Colbert: What's new (left) and Latest press (right) side-by-side */
+      .now-grid {
+        margin-top: 72px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 36px;
+        align-items: start;
       }
-      .lp-head {
+      .now-col h2 {
+        margin: 0;
+        font: 900 clamp(1.65rem, 4.8vw, 2.2rem)/1.08 'Montserrat', sans-serif;
+        letter-spacing: -0.01em;
+      }
+      .col-head {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        padding: 0 6px;
+        gap: 12px;
+        margin-bottom: 16px;
       }
-      .lp-head span {
-        font: 800 11.5px/1.2 'Montserrat', sans-serif;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: #FFE36E;
-      }
-      .lp-head a {
-        font: 700 12.5px/1.2 'Montserrat', sans-serif;
+      .all-link {
+        font: 700 13px/1.2 'Montserrat', sans-serif;
         color: #F1C40F;
         text-decoration: none;
+        white-space: nowrap;
       }
-      .lp-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
-      .lp-grid {
+      .all-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .now-list {
         list-style: none;
         margin: 0;
         padding: 0;
         display: grid;
-        grid-template-columns: 1fr;
         gap: 10px;
       }
-      .lp-grid a {
+      .now-item {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 13px 15px;
+        gap: 6px;
+        padding: 14px 16px;
         border-radius: 18px;
         background: rgba(255, 255, 255, 0.12);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        color: #fff;
         text-decoration: none;
         transition: background 0.15s, transform 0.15s;
       }
-      .lp-grid a:hover { background: rgba(255, 255, 255, 0.19); transform: translateY(-1px); }
-      .lp-grid a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-      .lp-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-      .lp-top .plate { padding: 5px 9px; border-radius: 8px; }
-      .lp-title {
-        font: 700 0.94rem/1.3 'Montserrat', sans-serif;
+      .now-item:hover { background: rgba(255, 255, 255, 0.19); transform: translateY(-1px); }
+      .now-item:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+      .ni-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .ni-top strong { font: 900 1.04rem/1.22 'Montserrat', sans-serif; }
+      .ni-top .plate { padding: 5px 9px; border-radius: 8px; }
+      .ni-sub {
+        font: 600 0.88rem/1.38 'Montserrat', sans-serif;
+        opacity: 0.88;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .ni-headline {
+        font: 700 0.92rem/1.32 'Montserrat', sans-serif;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
-      @media (min-width: 640px) {
-        .lp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      @media (min-width: 780px) {
+        .now-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 32px;
+        }
       }
       .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       .quote { margin: 0; }
@@ -267,32 +281,8 @@ const description =
       .io { display: block; font: 700 10.5px/1.4 'Montserrat', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
       .it { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.3; }
 
-      /* What's new (changelog releases) */
-      .news-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-      .news-card {
-        display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 24px; color: #fff; text-decoration: none;
-        background: linear-gradient(165deg, #AE7BC8 0%, #9C5DB8 55%, #8B45A8 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 24px -16px rgba(55, 12, 85, 0.7);
-        transition: transform 0.15s;
-      }
-      .news-card.pic { padding: 14px 24px 14px 14px; }
-      .news-card:hover { transform: translateY(-1px); }
-      .news-card:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-      .news-card img { flex: none; width: 120px; height: 86px; object-fit: cover; border-radius: 13px; }
-      .nc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-      .nc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-      .nc-row strong { font: 900 1.15rem/1.25 'Montserrat', sans-serif; }
-      .nc-ex {
-        font: 500 14.5px/1.45 'Montserrat', sans-serif; opacity: 0.88;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-      }
-      @media (max-width: 560px) {
-        .news-card.pic { flex-direction: column; align-items: flex-start; padding: 14px; gap: 12px; }
-        .news-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
-      }
-
-      /* Yo's old blog on Medium (2015–2018) */
-      .medium { margin: 40px auto 0; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 22px;
+      /* Yo's old blog on Medium (2015–2018), at the foot of In the press */
+      .medium { margin: 72px auto 0; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 22px;
         border-radius: 26px; background: rgba(50, 10, 80, 0.2); box-shadow: inset 0 2px 6px rgba(40, 5, 70, 0.25), 0 1px 0 rgba(255, 255, 255, 0.2); }
       .mhead { display: flex; align-items: center; gap: 16px; color: #fff; text-decoration: none; }
       .mhead:hover b { text-decoration: underline; text-underline-offset: 4px; }
@@ -339,25 +329,6 @@ const description =
             <footer><a href={feature.url} rel="noopener" target="_blank">The Wall Street Journal, {fmt(feature.date)} ↗</a></footer>
           </blockquote>
         </div>
-        <div class="latest-press" aria-label="Latest in the press">
-          <div class="lp-head">
-            <span>Latest in the press</span>
-            <a href="#press">All press ↓</a>
-          </div>
-          <ul class="lp-grid">
-            {latest.map((a) => (
-              <li>
-                <a href={a.url} rel="noopener" target="_blank">
-                  <span class="lp-top">
-                    <span class="plate"><Wordmark name={short[a.outlet] ?? a.outlet} mark={markFor(a.outlet)} size={12} dark /></span>
-                    <span class="date">{fmt(a.date)}</span>
-                  </span>
-                  <span class="lp-title" title={a.title}>{a.title}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
         <div class="tv">
           <button type="button" class="poster" data-id={colbert.id} data-title="The Colbert Report: Yo" aria-label="Play: The Colbert Report, Yo">
             <img src={`/img/videos/${colbert.id}.webp`} alt="" width="720" height="405" />
@@ -366,6 +337,47 @@ const description =
           <span class="cap"><b>The Colbert Report</b><span class="date">{fmt(colbert.date)}</span></span>
         </div>
       </div>
+
+      <section class="now-grid" aria-label="What's new and latest press">
+        <div class="now-col" id="news">
+          <div class="col-head">
+            <h2>What’s new</h2>
+          </div>
+          <ol class="now-list">
+            {news.map((e) => (
+              <li id={e.slug}>
+                <a class="now-item" href={`/p/changelog/${e.slug}`}>
+                  <span class="ni-top">
+                    <strong>{e.data.title}</strong>
+                    <time class="date" datetime={iso(e.data.date)}>{shortDate(e.data.date)}</time>
+                  </span>
+                  {excerpt(e.body) && <span class="ni-sub">{excerpt(e.body)}</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="now-col">
+          <div class="col-head">
+            <h2>Latest press</h2>
+            <a class="all-link" href="#press">All press ↓</a>
+          </div>
+          <ul class="now-list">
+            {latest.slice(0, 3).map((a) => (
+              <li>
+                <a class="now-item" href={a.url} rel="noopener" target="_blank">
+                  <span class="ni-top">
+                    <span class="plate"><Wordmark name={short[a.outlet] ?? a.outlet} mark={markFor(a.outlet)} size={12} dark /></span>
+                    <span class="date">{fmt(a.date)}</span>
+                  </span>
+                  <span class="ni-headline" title={a.title}>{a.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section class="tl" aria-labelledby="story-title">
         <div class="tl-side">
@@ -435,36 +447,6 @@ const description =
         <div class="screen" id="screen" hidden></div>
       </div>
 
-      <h2 id="news">What’s new</h2>
-      <ol class="news-list">
-        {news.map((e) => (
-          <li id={e.slug}>
-            <a class={e.data.image ? 'news-card pic' : 'news-card'} href={`/p/changelog/${e.slug}`}>
-              {e.data.image && <img src={e.data.image} alt="" width="120" height="86" loading="lazy" decoding="async" />}
-              <span class="nc-body">
-                <span class="nc-row">
-                  <strong>{e.data.title}</strong>
-                  <time class="date" datetime={iso(e.data.date)}>{shortDate(e.data.date)}</time>
-                </span>
-                {excerpt(e.body) && <span class="nc-ex">{excerpt(e.body)}</span>}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-
-      <aside class="medium" aria-labelledby="blog-title">
-        <a class="mhead" href={media.blog.url} rel="noopener" target="_blank">
-          <span class="bm" aria-hidden="true">M</span>
-          <span><b id="blog-title">Yo’s blog on Medium</b><span class="bs">The posts from 2015 to 2018 ↗</span></span>
-        </a>
-        <ul class="posts">
-          {posts.map((p) => (
-            <li><a href={p.url} rel="noopener" target="_blank"><span class="d">{fmt(p.date)}</span><span class="pt">{p.title}</span></a></li>
-          ))}
-        </ul>
-      </aside>
-
       <h2 id="press">In the press</h2>
       <div class="press">
         {months.map((g) => (
@@ -483,6 +465,18 @@ const description =
           </section>
         ))}
       </div>
+
+      <aside class="medium" aria-labelledby="blog-title">
+        <a class="mhead" href={media.blog.url} rel="noopener" target="_blank">
+          <span class="bm" aria-hidden="true">M</span>
+          <span><b id="blog-title">Yo’s blog on Medium</b><span class="bs">The posts from 2015 to 2018 ↗</span></span>
+        </a>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li><a href={p.url} rel="noopener" target="_blank"><span class="d">{fmt(p.date)}</span><span class="pt">{p.title}</span></a></li>
+          ))}
+        </ul>
+      </aside>
 
       <Footer />
     </main>
