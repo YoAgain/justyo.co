@@ -1,46 +1,27 @@
 ---
-// "What Yo does": Station 2 on the home page (list on the left, the hero's YoPhone on the right; on a narrow screen
-// the phone sits above the list). One crisp line per point — the Yo spirit — plus Technical details.
+// "What Yo does": Station 2 on the home page (three crisp one-line points on the left, the hero's YoPhone on the
+// right; on a narrow screen the phone sits above the list). Technical details open straight from the phone's
+// encrypted screen (and at #technical-details).
 import TechDetails from './TechDetails.astro';
-import YoPhone, { type Entry } from '../mockups/yo-phone/YoPhone.astro';
-
-const names: Entry[] = [
-  'LEO',
-  'MIA',
-  { group: 'FAMILY', members: ['MOM', 'DAD', 'LILY', 'GRANDPA'] },
-  'YoGPT',
-  { group: 'BFFS 💃', members: ['TOM', 'ANNA', 'PETER', 'LUKAS', 'SOPHIA'] },
-  'IFTTT',
-  'ZOE',
-];
+import YoPhone from '../mockups/yo-phone/YoPhone.astro';
 
 const features = [
   {
-    title: 'One-tap Yo.',
+    title: 'Tap to Yo Friends & Groups.',
     screen: 'list',
     camera: false,
-    group: false,
     icon: 'M13 2.5 5.5 13h5.3l-1.3 8.5L18.5 11h-5.3z',
   },
   {
     title: 'Photos & videos.',
     screen: 'list',
     camera: true,
-    group: false,
     icon: 'M9.2 4.5a1.6 1.6 0 0 0-1.38.8L7 6.7H5A2.5 2.5 0 0 0 2.5 9.2v8.3A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9.2A2.5 2.5 0 0 0 19 6.7h-2l-.82-1.4a1.6 1.6 0 0 0-1.38-.8zM12 9a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 12 9zm0 1.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
-  },
-  {
-    title: 'Groups & services.',
-    screen: 'list',
-    camera: false,
-    group: true,
-    icon: 'M9.4 4h2.1L10.3 9h3.9l1.2-5h2.1l-1.2 5H19v2h-3.2l-.8 3.5H18v2h-3.5L13.3 21h-2.1l1.2-4.5H8.5L7.3 21H5.2l1.2-4.5H3.8v-2h3.1L7.7 11H4.8V9h3.4zm.4 7-.8 3.5h3.9l.8-3.5z',
   },
   {
     title: 'Yo-to-Yo encrypted.',
     screen: 'code',
     camera: false,
-    group: false,
     icon: 'M12 3.2a4.3 4.3 0 0 0-4.3 4.3v2.7H6.6A2.1 2.1 0 0 0 4.5 12.3v6.6A2.1 2.1 0 0 0 6.6 21h10.8a2.1 2.1 0 0 0 2.1-2.1v-6.6a2.1 2.1 0 0 0-2.1-2.1h-1.1V7.5A4.3 4.3 0 0 0 12 3.2zm-2.1 7V7.5a2.1 2.1 0 0 1 4.2 0v2.7z',
   },
 ] as const;
@@ -57,7 +38,6 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
             class:list={{ on: i === 0 }}
             data-screen={f.screen}
             data-camera={f.camera ? 'true' : 'false'}
-            data-group={f.group ? 'true' : 'false'}
           >
             <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
               <span class="badge" aria-hidden="true">
@@ -67,16 +47,10 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
             </button>
           </li>
         ))}
-        <li class="more">
-          <button type="button" aria-haspopup="dialog" onclick="document.getElementById('tech-details').showModal()">
-            <span class="badge plus" aria-hidden="true">+</span>
-            <b>Technical details</b>
-          </button>
-        </li>
       </ol>
     </div>
     <div class="tiltbox">
-      <YoPhone names={names} screens={['list', 'signup', 'locked', 'code']} screen="list" class="what-phone" />
+      <YoPhone screens={['list', 'signup', 'locked', 'code']} screen="list" class="what-phone" />
     </div>
   </div>
   <TechDetails />
@@ -91,8 +65,8 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
     const traveller = () => document.querySelector<HTMLElement>('.journey-on .traveller');
     const phone = () => getYoPhone(traveller()?.querySelector('[data-yo-phone]') ?? null) ?? own;
     const box = () => traveller()?.querySelector<HTMLElement>('.spin') ?? section.querySelector<HTMLElement>('.tiltbox')!;
-    const items = [...section.querySelectorAll<HTMLLIElement>('.points li:not(.more)')];
-    const rests = [0, -2, 2, -2.5];
+    const items = [...section.querySelectorAll<HTMLLIElement>('.points li')];
+    const rests = [0, -2.2, 2.2];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let current = 0;
 
@@ -100,7 +74,6 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
       p.setGesture('none');
       p.show(li.dataset.screen ?? 'list');
       p.setCamera(li.dataset.camera === 'true');
-      p.previewGroup(li.dataset.group === 'true');
     };
 
     const show = (i: number) => {
@@ -147,7 +120,7 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
     .inner { width: 100%; }
   }
   .inner {
-    max-width: 960px;
+    max-width: 980px;
     margin: 0 auto;
     display: flex;
     flex-direction: column-reverse;
@@ -158,7 +131,7 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
   .tiltbox { will-change: transform; backface-visibility: hidden; }
   :global(.journey-on) .tiltbox { visibility: hidden; transform: none !important; }
 
-  .side { width: 100%; max-width: 26rem; }
+  .side { width: 100%; max-width: 29.5rem; }
   h2 {
     margin: 0 0 18px;
     font: 900 clamp(2rem, 6.5vw, 3.2rem)/1.05 'Montserrat', sans-serif;
@@ -176,8 +149,8 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
     display: grid;
     grid-template-columns: 34px 1fr;
     align-items: center;
-    gap: 14px;
-    padding: 12px 14px;
+    gap: 12px;
+    padding: 12px 12px;
     border-radius: 18px;
     cursor: pointer;
     opacity: 0.55;
@@ -203,33 +176,17 @@ const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
     color: #8E44AD;
     box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
   }
-  .badge.plus { font: 900 19px/1 'Montserrat', sans-serif; }
-  .more { margin-top: 6px; }
-  .more button {
-    opacity: 0.85;
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  }
-  .more button:hover { opacity: 1; background: rgba(255, 255, 255, 0.16); }
-  .more .badge.plus {
-    background: linear-gradient(180deg, #FFE36E, #F1C40F);
-    color: #8E44AD;
-    box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
-  }
 
   .points b {
-    font: 900 clamp(1.06rem, 4.3vw, 1.45rem)/1.15 'Montserrat', sans-serif;
+    font: 900 clamp(0.95rem, 4.1vw, 1.38rem)/1.15 'Montserrat', sans-serif;
     letter-spacing: -0.005em;
     white-space: nowrap;
   }
-  .more b {
-    font: 800 clamp(1.02rem, 4vw, 1.2rem)/1.2 'Montserrat', sans-serif;
-    color: #F1C40F;
-  }
 
   @media (min-width: 800px) {
-    .inner { flex-direction: row; justify-content: center; gap: clamp(48px, 8vw, 112px); }
+    .inner { flex-direction: row; justify-content: center; gap: clamp(44px, 7vw, 96px); }
     .inner :global(.what-phone) { --w: clamp(230px, calc((100vh - 200px) / 2.18), 290px); }
+    .points button { gap: 14px; padding: 12px 14px; }
     h2 { text-align: left; padding-left: 14px; margin-bottom: 22px; }
   }
   @media (prefers-reduced-motion: reduce) {

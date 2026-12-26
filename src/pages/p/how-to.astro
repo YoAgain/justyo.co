@@ -1,11 +1,12 @@
 ---
-// /p/how-to ("How to Yo"): one single full-size stage on one clean screen — the 5 chapters in the sidebar on the left
-// (or as a horizontal pill bar on mobile), ONE full-size phone in the middle, and the 3–5 interactive one-line items
-// of the chosen chapter right beside it. Clicking or hovering an item plays its gesture animation on the big phone.
+// /p/how-to ("How to Yo"): calm 2-column stage on one single screen — ONE combined accordion on the left (Basics,
+// Camera, Everywhere, Services, Account, FAQ — expanding the chosen section in place) and the ONE real, interactive
+// <YoPhone /> on the right (crossfading to a large interactive Apple Watch for the Watch topic).
 import Footer from '../../components/Footer.astro';
 import Head from '../../components/Head.astro';
 import Header from '../../components/Header.astro';
-import HowToStage from '../../components/HowToStage.astro';
+import TechDetails from '../../components/TechDetails.astro';
+import YoPhone from '../../mockups/yo-phone/YoPhone.astro';
 
 type Item = {
   id: string;
@@ -28,10 +29,10 @@ const chapters: Chapter[] = [
     label: 'Basics',
     items: [
       { id: 'send-yo', title: 'Send Yo.', hint: 'Tap a name. Tap again for 2×.' },
-      { id: 'undo-yo', title: 'Undo a Yo.', hint: 'Tap the 2s ring to cancel.' },
       { id: 'add-friend', title: 'Add Friend.', hint: 'Tap +, or scan a code.' },
+      { id: 'invite-friend', title: 'Invite Friend.', hint: 'Yo menu › Invite.' },
       { id: 'create-group', title: 'Create Group.', hint: 'Yo menu › Add Group.' },
-      { id: 'swipe-bar', title: 'Swipe a Bar.', hint: 'Right for time, left to block.' },
+      { id: 'swipe-bar', title: 'Swipe a Bar.', hint: 'Swipe left for Trash & Block.' },
     ],
   },
   {
@@ -39,6 +40,7 @@ const chapters: Chapter[] = [
     label: 'Camera',
     items: [
       { id: 'send-photo', title: 'Send Photo.', hint: 'Swipe for camera, tap a name.' },
+      { id: 'undo-photo', title: 'Undo a Photo.', hint: 'Tap the 2s ring to cancel.' },
       { id: 'send-video', title: 'Send Video.', hint: 'Hold a name up to 10s.' },
       { id: 'zoom-video', title: 'Zoom in Video.', secret: true, hint: 'Slide your held finger up.' },
       { id: 'hold-zoom', title: 'Hold to Zoom.', secret: true, hint: 'Hold & drag down on a photo.' },
@@ -70,15 +72,27 @@ const chapters: Chapter[] = [
     items: [
       { id: 'link-device', title: 'Link a Device.', hint: 'Devices › scan QR code.' },
       { id: 'passkeys-backup', title: 'Passkeys & Backup.', hint: 'Face ID, fingerprint, or recovery key.' },
-      { id: 'verify-friend', title: 'Verify a Friend.', hint: 'Scan their code in person.' },
+    ],
+  },
+  {
+    key: 'faq',
+    label: 'FAQ',
+    items: [
+      { id: 'faq-what', title: 'What is Yo?', hint: 'The simplest app in the world.' },
+      { id: 'faq-who', title: 'Who makes Yo?', hint: 'Or Arbel made it. <a href="https://github.com/YoAgain" target="_blank" rel="noopener">YoAgain</a> runs it, with his blessing.' },
+      { id: 'faq-free', title: 'Is it free?', hint: 'Yes. No ads, no tracking.' },
+      { id: 'faq-encrypted', title: 'Can anyone read my Yos?', hint: 'No. <a href="#technical-details" data-faq-tech>End-to-end encrypted.</a>' },
+      { id: 'faq-usernames', title: 'Usernames?', hint: '4 to 16 letters, numbers or emoji. Like 🦄Mia or 🐐🐐🐐.' },
     ],
   },
 ];
 
 const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
+const handPath =
+  'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z';
 
 const description =
-  'How to Yo: every gesture, trick and secret in Yo — one-tap Yos, 2-second undo, slide-to-zoom video, hold-to-zoom photos, widgets, Apple Watch, Services and Passkeys.';
+  'How to Yo & FAQ: every gesture, secret and answer in Yo — one-tap Yos, bar swipes, 2-second photo undo, slide-to-zoom video, hold-to-zoom photos, widgets, Apple Watch and encryption.';
 ---
 <!doctype html>
 <html lang="en">
@@ -103,147 +117,161 @@ const description =
       main {
         flex: 1;
         width: 100%;
-        max-width: 1120px;
+        max-width: 980px;
         margin: 0 auto;
-        padding: 72px 16px 16px;
+        padding: 72px 16px 12px;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
 
+      /* 2-column balance like the home page: phone on top on mobile, accordion left & phone right on desktop */
       .arena {
         display: flex;
-        flex-direction: column;
+        flex-direction: column-reverse;
         align-items: center;
-        gap: 22px;
+        gap: 24px;
       }
 
-      /* Chapter switcher: horizontal pills on mobile, vertical sidebar on desktop */
-      .chapters {
+      .side {
         width: 100%;
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        justify-content: center;
-        padding: 2px 4px;
+        max-width: 28rem;
       }
-      .chapters::-webkit-scrollbar { display: none; }
-      @media (max-width: 460px) {
-        .chapters { justify-content: flex-start; }
+      h1 {
+        margin: 0 0 14px;
+        font: 900 clamp(2rem, 6.4vw, 3.1rem)/1.05 'Montserrat', sans-serif;
+        letter-spacing: -0.015em;
+        text-align: center;
       }
-      .chapters button {
-        all: unset;
-        cursor: pointer;
-        flex: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: rgba(50, 10, 80, 0.22);
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-        font: 800 0.84rem/1 'Montserrat', sans-serif;
-        color: rgba(255, 255, 255, 0.8);
-        white-space: nowrap;
-        transition: background 0.2s, color 0.2s, opacity 0.2s;
-      }
-      .chapters button:hover { color: #fff; background: rgba(255, 255, 255, 0.16); }
-      .chapters button[aria-selected='true'] {
-        color: #8E44AD;
-        background: #fff;
-        box-shadow: 0 8px 18px -8px rgba(30, 0, 50, 0.65);
-      }
-      .chapters button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+      h1 em, .accordion :global(em) { font-style: normal; color: #F1C40F; }
 
+      /* Combined Accordion */
+      .accordion {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .acc-group {
+        border-radius: 20px;
+        background: rgba(50, 10, 80, 0.16);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        transition: background 0.22s ease;
+      }
+      .acc-group.open {
+        background: rgba(50, 10, 80, 0.24);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+
+      .acc-head {
+        all: unset;
+        box-sizing: border-box;
+        width: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 16px;
+        border-radius: 20px;
+        font: 800 0.92rem/1.2 'Montserrat', sans-serif;
+        color: rgba(255, 255, 255, 0.78);
+        transition: color 0.18s ease, background 0.18s ease;
+      }
+      .acc-head:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+      .acc-group.open .acc-head {
+        color: #FFE36E;
+        padding-bottom: 6px;
+      }
+      .acc-group.open .acc-head:hover { background: transparent; }
+      .acc-head:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+
+      .ah-left { display: inline-flex; align-items: center; gap: 8px; }
       .c-soon {
-        padding: 3px 6px;
+        padding: 3px 7px;
         border-radius: 999px;
-        background: rgba(241, 196, 15, 0.24);
+        background: rgba(241, 196, 15, 0.22);
         color: #FFE36E;
         font: 900 9px/1 'Montserrat', sans-serif;
         letter-spacing: 0.06em;
         text-transform: uppercase;
       }
-      .chapters button[aria-selected='true'] .c-soon {
-        background: #8E44AD;
-        color: #FFE36E;
+      .acc-chev {
+        width: 13px;
+        height: 13px;
+        opacity: 0.65;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
       }
+      .acc-group.open .acc-chev { transform: rotate(180deg); opacity: 1; }
 
-      /* Stage phone sizing */
-      .stage-wrap {
-        --w: clamp(208px, 56vw, 240px);
-        display: flex;
-        justify-content: center;
+      .acc-body {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       }
+      :global(.js) .acc-group:not(.open) .acc-body {
+        grid-template-rows: 0fr;
+      }
+      .acc-inner { overflow: hidden; }
 
-      /* Right side: Title + the 3–5 single-line items for the selected chapter */
-      .topics {
-        width: 100%;
-        max-width: 27rem;
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0 6px 6px;
+        display: grid;
+        gap: 2px;
       }
-      h1 {
-        margin: 0 0 14px;
-        font: 900 clamp(1.95rem, 6.2vw, 3rem)/1.05 'Montserrat', sans-serif;
-        letter-spacing: -0.015em;
-        text-align: center;
-      }
-      h1 em, .panel :global(em) { font-style: normal; color: #F1C40F; }
-
-      :global(.js) .panel:not(.on) { display: none; }
-      .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-      .steps button {
-        all: unset;
+      .steps li > .row {
         box-sizing: border-box;
         width: 100%;
         display: grid;
-        grid-template-columns: 34px 1fr;
+        grid-template-columns: 28px 1fr;
         align-items: center;
-        gap: 14px;
-        padding: 11px 14px;
-        border-radius: 18px;
+        gap: 11px;
+        padding: 7px 10px;
+        border-radius: 14px;
         cursor: pointer;
-        opacity: 0.56;
-        transition: opacity 0.22s ease, background-color 0.22s ease;
+        opacity: 0.62;
+        transition: opacity 0.2s ease, background-color 0.2s ease;
       }
-      .steps button:hover { opacity: 0.86; }
-      .steps button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-      .steps .on button {
+      .steps li > .row:hover { opacity: 0.9; }
+      .steps li > .row:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+      .steps .on > .row {
         opacity: 1;
-        background: rgba(255, 255, 255, 0.13);
+        padding-block: 8px;
+        background: rgba(255, 255, 255, 0.14);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
       }
 
       .num {
-        width: 34px;
-        height: 34px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         display: grid;
         place-items: center;
-        background: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.2);
         color: #fff;
-        font: 900 15px/1 'Montserrat', sans-serif;
-        transition: background 0.22s ease, color 0.22s ease;
+        font: 900 13px/1 'Montserrat', sans-serif;
+        transition: background 0.2s ease, color 0.2s ease;
       }
       .steps .on .num {
         background: linear-gradient(180deg, #FFE36E, #F1C40F);
         color: #8E44AD;
-        box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+        box-shadow: inset 0 -1.5px 0 rgba(150, 100, 0, 0.35);
       }
 
-      .t-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .t-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
       .t-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
       .steps b {
-        font: 900 clamp(1.04rem, 4.1vw, 1.34rem)/1.15 'Montserrat', sans-serif;
+        font: 900 clamp(0.96rem, 3.8vw, 1.14rem)/1.15 'Montserrat', sans-serif;
         letter-spacing: -0.005em;
         white-space: nowrap;
       }
       .tag {
         flex: none;
-        padding: 3px 8px;
+        padding: 3px 7px;
         border-radius: 999px;
-        font: 900 9.5px/1 'Montserrat', sans-serif;
+        font: 900 8.5px/1 'Montserrat', sans-serif;
         letter-spacing: 0.07em;
         text-transform: uppercase;
         white-space: nowrap;
@@ -251,7 +279,7 @@ const description =
       .tag.secret {
         background: linear-gradient(180deg, #FFE36E, #F1C40F);
         color: #8E44AD;
-        box-shadow: inset 0 -1.5px 0 rgba(150, 100, 0, 0.35);
+        box-shadow: inset 0 -1px 0 rgba(150, 100, 0, 0.35);
       }
       .tag.soon {
         background: rgba(255, 255, 255, 0.18);
@@ -260,56 +288,157 @@ const description =
 
       .hint {
         display: none;
-        font: 600 clamp(0.84rem, 2.4vw, 0.94rem)/1.3 'Montserrat', sans-serif;
-        opacity: 0.9;
-        white-space: nowrap;
+        font: 600 clamp(0.8rem, 2.2vw, 0.88rem)/1.32 'Montserrat', sans-serif;
+        opacity: 0.92;
       }
       .steps .on .hint { display: block; }
+      .hint :global(a) { color: #FFE36E; font-weight: 800; text-decoration: none; }
+      .hint :global(a:hover) { text-decoration: underline; text-underline-offset: 3px; }
 
-      /* Desktop: [ Sidebar ] — [ ONE big Phone ] — [ 4–5 items ] all on one airy screen */
-      @media (min-width: 900px) {
-        main { padding: 76px 24px 12px; }
+      /* Right column: the ONE real interactive <YoPhone /> + large Apple Watch companion */
+      .stage-wrap {
+        --w: clamp(208px, 56vw, 240px);
+        position: relative;
+        display: grid;
+        place-items: center;
+        will-change: transform;
+      }
+      .phone-holder, .watch-holder {
+        grid-area: 1 / 1;
+        transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .watch-holder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0;
+        transform: scale(0.9);
+        pointer-events: none;
+      }
+      .stage-wrap.is-watch .phone-holder {
+        opacity: 0;
+        transform: scale(0.92);
+        pointer-events: none;
+      }
+      .stage-wrap.is-watch .watch-holder {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+      }
+      .stage-wrap:not(.is-watch) .watch-holder * {
+        animation-play-state: paused !important;
+      }
+
+      .band {
+        width: calc(var(--w) * 0.48);
+        height: calc(var(--w) * 0.24);
+        background: linear-gradient(90deg, #24192c, #3b2a47 50%, #201628);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+      .band.top { border-radius: 22px 22px 4px 4px; }
+      .band.bot { border-radius: 4px 4px 22px 22px; }
+      .w-case {
+        position: relative;
+        width: calc(var(--w) * 0.84);
+        padding: calc(var(--w) * 0.042);
+        box-sizing: border-box;
+        border-radius: calc(var(--w) * 0.2);
+        background: linear-gradient(150deg, #5f4f6d 0%, #261d2d 45%, #120d16 100%);
+        box-shadow:
+          inset 0 0 0 1.5px rgba(255, 255, 255, 0.32),
+          inset 0 0 0 4px #0a070d,
+          0 34px 60px -24px rgba(30, 0, 55, 0.95);
+      }
+      .w-case::before {
+        content: "";
+        position: absolute;
+        right: -6px;
+        top: 24%;
+        width: 6px;
+        height: 36px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #32283a, #746284);
+      }
+      .w-case::after {
+        content: "";
+        position: absolute;
+        right: -4px;
+        top: 52%;
+        width: 4px;
+        height: 44px;
+        border-radius: 2px;
+        background: #3d3147;
+      }
+      .w-scr {
+        position: relative;
+        border-radius: calc(var(--w) * 0.165);
+        -webkit-clip-path: inset(0 round calc(var(--w) * 0.165));
+        clip-path: inset(0 round calc(var(--w) * 0.165));
+        background: #120b18;
+        padding: 14px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
+      .w-hdr {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 6px 2px;
+        font: 800 calc(var(--w) * 0.048)/1 'Montserrat', sans-serif;
+        color: #C78CE3;
+      }
+      .w-btn {
+        all: unset;
+        cursor: pointer;
+        height: calc(var(--w) * 0.165);
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font: 800 calc(var(--w) * 0.06)/1 'Montserrat', sans-serif;
+        color: #fff;
+      }
+      .w-btn:hover { filter: brightness(1.08); }
+      .w-hand {
+        position: absolute;
+        left: 52%;
+        top: 28%;
+        width: calc(var(--w) * 0.14);
+        height: calc(var(--w) * 0.16);
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+        pointer-events: none;
+        animation: w-tap 2.4s ease-in-out infinite;
+      }
+      @keyframes w-tap {
+        0%, 100% { transform: translate3d(8px, 10px, 0) scale(1); }
+        22% { transform: translate3d(0, 0, 0) scale(0.86); }
+        50% { transform: translate3d(8px, 10px, 0) scale(1); }
+      }
+
+      @media (min-width: 820px) {
+        main { padding: 72px 24px 8px; }
         .arena {
-          display: grid;
-          grid-template-columns: 184px auto minmax(320px, 410px);
-          align-items: center;
+          flex-direction: row;
           justify-content: center;
-          gap: clamp(32px, 4.8vw, 68px);
+          align-items: center;
+          gap: clamp(48px, 8vw, 104px);
         }
-        .chapters {
-          flex-direction: column;
-          overflow: visible;
-          padding: 10px;
-          border-radius: 24px;
-          background: rgba(50, 10, 80, 0.2);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-          gap: 4px;
-        }
-        .chapters button {
-          justify-content: space-between;
-          padding: 11px 14px;
-          border-radius: 15px;
-          background: transparent;
-          box-shadow: none;
-          font-size: 0.92rem;
-        }
-        .chapters button:hover { background: rgba(255, 255, 255, 0.1); }
-        .chapters button[aria-selected='true'] {
-          background: #fff;
-          color: #8E44AD;
-        }
-        .stage-wrap {
-          --w: clamp(236px, calc((100svh - 196px) / 2.18), 274px);
-        }
+        .side { max-width: 26.5rem; }
         h1 {
           text-align: left;
           padding-left: 14px;
-          margin-bottom: 18px;
+          margin-bottom: 16px;
+        }
+        .stage-wrap {
+          --w: clamp(236px, calc((100svh - 188px) / 2.18), 278px);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .chapters button, .steps button, .num { transition: none; }
+        .acc-group, .acc-head, .acc-chev, .acc-body, .steps li > .row, .num, .phone-holder, .watch-holder, .w-hand {
+          transition: none !important;
+          animation: none !important;
+        }
       }
     </style>
   </head>
@@ -317,70 +446,102 @@ const description =
     <Header current="/p/how-to" />
     <main>
       <div class="arena">
-        <nav class="chapters" role="tablist" aria-label="How to chapters">
-          {chapters.map((c, ci) => (
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${c.key}`}
-              aria-controls={`panel-${c.key}`}
-              aria-selected={ci === 0 ? 'true' : 'false'}
-              tabindex={ci === 0 ? 0 : -1}
-              data-chapter={c.key}
-            >
-              <span>{c.label}</span>
-              {c.soon && <span class="c-soon">Soon</span>}
-            </button>
-          ))}
-        </nav>
-
-        <div class="stage-wrap">
-          <HowToStage />
+        <div class="side">
+          <h1>How to <em>Yo</em></h1>
+          <div class="accordion">
+            {chapters.map((c, ci) => (
+              <section class:list={['acc-group', { open: ci === 0 }]} data-chapter={c.key}>
+                <button
+                  type="button"
+                  class="acc-head"
+                  id={`acc-${c.key}`}
+                  aria-expanded={ci === 0 ? 'true' : 'false'}
+                  aria-controls={`panel-${c.key}`}
+                >
+                  <span class="ah-left">
+                    <span>{c.label}</span>
+                    {c.soon && <span class="c-soon">Soon</span>}
+                  </span>
+                  <svg class="acc-chev" viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div
+                  class="acc-body"
+                  id={`panel-${c.key}`}
+                  role="region"
+                  aria-labelledby={`acc-${c.key}`}
+                  inert={ci !== 0}
+                >
+                  <div class="acc-inner">
+                    <ol class="steps">
+                      {c.items.map((item, ii) => (
+                        <li class:list={{ on: ii === 0 }} data-scene={item.id}>
+                          <div
+                            class="row"
+                            role="button"
+                            tabindex={0}
+                            aria-pressed={ci === 0 && ii === 0 ? 'true' : 'false'}
+                          >
+                            <span class="num">{c.key === 'faq' ? '?' : ii + 1}</span>
+                            <span class="t-wrap">
+                              <span class="t-line">
+                                <b set:html={hi(item.title)} />
+                                {item.secret && <span class="tag secret">Secret</span>}
+                                {item.soon && <span class="tag soon">Coming soon</span>}
+                              </span>
+                              <span class="hint" set:html={item.hint} />
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </section>
+            ))}
+          </div>
         </div>
 
-        <div class="topics">
-          <h1>How to <em>Yo</em></h1>
-          {chapters.map((c, ci) => (
-            <div
-              class:list={['panel', { on: ci === 0 }]}
-              id={`panel-${c.key}`}
-              role="tabpanel"
-              aria-labelledby={`tab-${c.key}`}
-              data-panel={c.key}
-            >
-              <ol class="steps">
-                {c.items.map((item, ii) => (
-                  <li class:list={{ on: ii === 0 }} data-scene={item.id}>
-                    <button type="button" aria-pressed={ci === 0 && ii === 0 ? 'true' : 'false'}>
-                      <span class="num">{ii + 1}</span>
-                      <span class="t-wrap">
-                        <span class="t-line">
-                          <b set:html={hi(item.title)} />
-                          {item.secret && <span class="tag secret">Secret</span>}
-                          {item.soon && <span class="tag soon">Coming soon</span>}
-                        </span>
-                        <span class="hint">{item.hint}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
+        <div class="stage-wrap" id="stage-wrap">
+          <div class="phone-holder">
+            <YoPhone
+              id="howto-phone"
+              screens={['list', 'signup', 'code', 'photo-view', 'widgets', 'siri', 'devices', 'passkeys']}
+              screen="list"
+            />
+          </div>
+          <div class="watch-holder" role="group" aria-label="Yo on Apple Watch">
+            <span class="band top" aria-hidden="true"></span>
+            <div class="w-case">
+              <div class="w-scr">
+                <div class="w-hdr" aria-hidden="true"><span>Yo</span><span>9:41</span></div>
+                <button type="button" class="w-btn" style="background:#1ABC9C" data-wname="LEO">LEO</button>
+                <button type="button" class="w-btn" style="background:#2ECC71" data-wname="MIA">MIA</button>
+                <button type="button" class="w-btn" style="background:#3498DB" data-wname="#FAMILY">#FAMILY</button>
+                <button type="button" class="w-btn" style="background:#16A085" data-wname="ZOE">ZOE</button>
+                <svg class="w-hand" viewBox="0 0 32 36" aria-hidden="true"><path fill="#fff" d={handPath}/></svg>
+              </div>
             </div>
-          ))}
+            <span class="band bot" aria-hidden="true"></span>
+          </div>
         </div>
       </div>
+      <TechDetails />
     </main>
     <Footer />
 
     <script>
-      const stage = document.querySelector<HTMLElement>('[data-howto-stage]')!;
-      const scenes = [...stage.querySelectorAll<HTMLElement>('.sc')];
-      const chapterBtns = [...document.querySelectorAll<HTMLButtonElement>('.chapters button')];
-      const panels = [...document.querySelectorAll<HTMLElement>('.panel')];
+      import { playClick } from '../../lib/yo-sound';
+      import { getYoPhone } from '../../mockups/yo-phone/yo-phone';
+
+      const stageWrap = document.getElementById('stage-wrap')!;
+      const phone = getYoPhone(document.getElementById('howto-phone'))!;
+      const groups = [...document.querySelectorAll<HTMLElement>('.acc-group')];
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       let activeChapter = 0;
-      let activeScene = 'send-yo';
+      let activeScene = '';
       let pointerReady = false;
       addEventListener('pointermove', () => { pointerReady = true; }, { passive: true });
 
@@ -389,15 +550,18 @@ const description =
         'hold-to-zoom': 'hold-zoom',
         'widgets-siri': 'widgets-lock',
         'widgets-and-siri': 'widgets-lock',
+        'undo-yo': 'undo-photo',
+        questions: 'faq',
       };
 
       const setScene = (sceneId: string, dir = 1, animateTilt = true) => {
         if (sceneId === activeScene) return;
         activeScene = sceneId;
-        stage.dataset.scene = sceneId;
-        scenes.forEach((sc) => sc.classList.toggle('on', sc.dataset.sc === sceneId));
+        stageWrap.dataset.scene = sceneId;
+        stageWrap.classList.toggle('is-watch', sceneId === 'apple-watch');
+        phone.playDemo(sceneId);
         if (!still && animateTilt) {
-          stage.animate(
+          stageWrap.animate(
             [
               { transform: 'translateY(0) rotate(0deg) scale(1)' },
               { transform: `translateY(-2px) rotate(${dir * 1.2}deg) scale(0.993)`, offset: 0.45 },
@@ -408,105 +572,128 @@ const description =
         }
       };
 
-      const selectStep = (panelIdx: number, stepIdx: number, updateHash = false, fromHover = false) => {
+      const selectStep = (groupIdx: number, stepIdx: number, updateHash = false, fromHover = false) => {
         if (!fromHover) pointerReady = false;
         const prevChapter = activeChapter;
-        activeChapter = panelIdx;
+        activeChapter = groupIdx;
 
-        chapterBtns.forEach((b, i) => {
-          const on = i === panelIdx;
-          b.setAttribute('aria-selected', String(on));
-          b.tabIndex = on ? 0 : -1;
-          if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+        groups.forEach((g, i) => {
+          const on = i === groupIdx;
+          g.classList.toggle('open', on);
+          g.querySelector('.acc-head')!.setAttribute('aria-expanded', String(on));
+          g.querySelector<HTMLElement>('.acc-body')!.inert = !on;
         });
 
-        panels.forEach((p, i) => p.classList.toggle('on', i === panelIdx));
-
-        const panel = panels[panelIdx];
-        const items = [...panel.querySelectorAll<HTMLLIElement>('.steps li')];
+        const group = groups[groupIdx];
+        const items = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
         const prevStep = items.findIndex((li) => li.classList.contains('on'));
         const clamped = Math.max(0, Math.min(items.length - 1, stepIdx));
 
         items.forEach((li, j) => {
           const on = j === clamped;
           li.classList.toggle('on', on);
-          li.querySelector('button')!.setAttribute('aria-pressed', String(on));
+          li.querySelector('.row')!.setAttribute('aria-pressed', String(on));
         });
 
         const nextScene = items[clamped].dataset.scene!;
-        const dir = panelIdx > prevChapter || (panelIdx === prevChapter && clamped > prevStep) ? -1 : 1;
-        setScene(nextScene, dir, true);
+        const dir = groupIdx > prevChapter || (groupIdx === prevChapter && clamped > prevStep) ? -1 : 1;
+        setScene(nextScene, dir, activeScene !== '');
 
         if (updateHash) {
-          history.replaceState(null, '', `#${nextScene}`);
+          const hash = group.dataset.chapter === 'faq' && clamped === 0 ? '#faq' : `#${nextScene}`;
+          history.replaceState(null, '', hash);
         }
       };
 
-      chapterBtns.forEach((btn, ci) => {
-        btn.addEventListener('click', () => {
-          const panel = panels[ci];
-          const chosen = Math.max(0, [...panel.querySelectorAll('.steps li')].findIndex((li) => li.classList.contains('on')));
-          selectStep(ci, chosen, true);
-        });
-        btn.addEventListener('keydown', (e) => {
-          const n = chapterBtns.length;
-          const map: Record<string, number> = {
-            ArrowDown: ci + 1,
-            ArrowRight: ci + 1,
-            ArrowUp: ci - 1,
-            ArrowLeft: ci - 1,
-            Home: 0,
-            End: n - 1,
-          };
-          if (!(e.key in map)) return;
-          e.preventDefault();
-          const next = (map[e.key] + n) % n;
-          chapterBtns[next].focus();
-          chapterBtns[next].click();
-        });
-      });
+      groups.forEach((group, ci) => {
+        const head = group.querySelector<HTMLButtonElement>('.acc-head')!;
+        const items = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
 
-      panels.forEach((panel, ci) => {
-        const items = [...panel.querySelectorAll<HTMLLIElement>('.steps li')];
+        head.addEventListener('click', () => {
+          if (activeChapter === ci) return;
+          selectStep(ci, 0, true);
+        });
+        head.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          const next = (ci + (e.key === 'ArrowDown' ? 1 : -1) + groups.length) % groups.length;
+          groups[next].querySelector<HTMLButtonElement>('.acc-head')!.focus();
+          selectStep(next, 0, true);
+        });
+
         items.forEach((li, ii) => {
-          const b = li.querySelector('button')!;
-          b.addEventListener('click', () => selectStep(ci, ii, true));
-          b.addEventListener('pointerenter', (e) => {
+          const row = li.querySelector<HTMLElement>('.row')!;
+          row.addEventListener('click', (e) => {
+            if ((e.target as HTMLElement).closest('a')) return;
+            selectStep(ci, ii, true);
+          });
+          row.addEventListener('pointerenter', (e) => {
             if (e.pointerType === 'mouse' && pointerReady && activeChapter === ci) selectStep(ci, ii, false, true);
           });
-          b.addEventListener('focus', () => {
+          row.addEventListener('focus', () => {
             if (activeChapter === ci) selectStep(ci, ii, false);
           });
-          b.addEventListener('keydown', (e) => {
+          row.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              if ((e.target as HTMLElement).closest('a')) return;
+              e.preventDefault();
+              selectStep(ci, ii, true);
+              return;
+            }
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
             e.preventDefault();
             const next = (ii + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-            items[next].querySelector('button')!.focus();
+            items[next].querySelector<HTMLElement>('.row')!.focus();
             selectStep(ci, next, true);
           });
         });
       });
 
+      // FAQ encryption link opens the Technical details modal directly
+      document.querySelectorAll<HTMLAnchorElement>('[data-faq-tech]').forEach((a) =>
+        a.addEventListener('click', (e) => {
+          const d = document.getElementById('tech-details') as HTMLDialogElement | null;
+          if (!d) return;
+          e.preventDefault();
+          d.showModal();
+        }),
+      );
+
+      // Interactive Apple Watch bars on the stage
+      const watchHand = document.querySelector<HTMLElement>('.w-hand');
+      document.querySelectorAll<HTMLButtonElement>('.w-btn').forEach((btn) => {
+        const name = btn.dataset.wname!;
+        let t = 0;
+        btn.addEventListener('click', () => {
+          if (watchHand) watchHand.style.display = 'none';
+          playClick();
+          clearTimeout(t);
+          btn.textContent = 'Sent Yo!';
+          t = window.setTimeout(() => { btn.textContent = name; }, 1300);
+        });
+      });
+
       const applyHash = () => {
         const raw = location.hash.replace(/^#/, '').replace(/^group-/, '');
-        if (!raw) return;
+        if (!raw || raw === 'technical-details') return false;
         const target = aliases[raw] ?? raw;
-        const cIdx = chapterBtns.findIndex((b) => b.dataset.chapter === target);
+        const cIdx = groups.findIndex((g) => g.dataset.chapter === target);
         if (cIdx >= 0) {
           selectStep(cIdx, 0, false);
-          return;
+          return true;
         }
-        for (let ci = 0; ci < panels.length; ci++) {
-          const items = [...panels[ci].querySelectorAll<HTMLLIElement>('.steps li')];
+        for (let ci = 0; ci < groups.length; ci++) {
+          const items = [...groups[ci].querySelectorAll<HTMLLIElement>('.steps li')];
           const si = items.findIndex((li) => li.dataset.scene === target);
           if (si >= 0) {
             selectStep(ci, si, false);
-            return;
+            return true;
           }
         }
+        return false;
       };
 
-      applyHash();
+      if (!applyHash()) selectStep(0, 0, false);
       addEventListener('hashchange', applyHash);
     </script>
   </body>

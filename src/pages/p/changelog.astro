@@ -6,21 +6,16 @@
 import Footer from '../../components/Footer.astro';
 import Head from '../../components/Head.astro';
 import Header from '../../components/Header.astro';
-import media from '../../data/media.json';
 import { entries, excerpt, iso, short } from '../../lib/changelog';
 
 const all = await entries();
-// Yo's old blog on Medium: the newest three posts, under the timeline.
-const posts = [...media.blog.posts].reverse().slice(0, 3);
-const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const groups: { year: string; items: typeof all }[] = [];
 for (const e of all) {
   const y = String(e.data.date.getUTCFullYear());
   if (groups.at(-1)?.year !== y) groups.push({ year: y, items: [] });
   groups.at(-1)!.items.push(e);
 }
-const description =
-  "What's new in Yo: every change to the app as it ships, newest first, and the posts from Yo's blog on Medium, 2015 to 2018.";
+const description = "What's new in Yo: every change to the app as it ships, newest first.";
 ---
 <!doctype html>
 <html lang="en">
@@ -33,22 +28,6 @@ const description =
       .intro { margin-bottom: 48px; text-align: center; }
       h1 { margin: 0; font: 900 clamp(3.4rem, 12vw, 6rem)/0.95 'Montserrat', sans-serif; letter-spacing: -0.02em; }
       .split { width: 100%; max-width: 760px; margin: 0 auto; }
-      /* Yo's old blog: its own widget under the timeline, the blog left, the newest three posts right */
-      .medium { margin: 72px auto 0; width: 100%; max-width: 760px; box-sizing: border-box; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 22px;
-        border-radius: 26px; background: rgba(50, 10, 80, 0.2); box-shadow: inset 0 2px 6px rgba(40, 5, 70, 0.25), 0 1px 0 rgba(255, 255, 255, 0.2); }
-      .mhead { display: flex; align-items: center; gap: 16px; color: #fff; text-decoration: none; }
-      .mhead:hover b { text-decoration: underline; text-underline-offset: 4px; }
-      .bm { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: #1b1022; font: 900 26px/1 Georgia, serif; }
-      .mhead b { display: block; font: 900 1.1rem/1.3 'Montserrat', sans-serif; }
-      .bs { font: 500 13px/1.4 'Montserrat', sans-serif; opacity: 0.8; }
-      .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-      .posts li { margin: 0; }
-      .posts a { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 16px; color: #fff; text-decoration: none; background: rgba(255, 255, 255, 0.12); }
-      .posts a:hover { background: rgba(255, 255, 255, 0.2); }
-      .d { font: 600 12px/1.3 'Montserrat', sans-serif; opacity: 0.7; }
-      .pt { font: 700 15px/1.3 'Montserrat', sans-serif; }
-      .mhead:focus-visible, .posts a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-      @media (min-width: 760px) { .medium { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; gap: 24px; } }
 
       section { position: relative; padding-left: 76px; padding-bottom: 8px; padding-top: 62px; }
       section:first-child { padding-top: 8px; }
@@ -127,17 +106,6 @@ const description =
           </section>
         ))}
       </div>
-      <aside class="medium" aria-labelledby="blog-title">
-        <a class="mhead" href={media.blog.url} rel="noopener" target="_blank">
-          <span class="bm" aria-hidden="true">M</span>
-          <span><b id="blog-title">Yo’s blog on Medium</b><span class="bs">The posts from 2015 to 2018 ↗</span></span>
-        </a>
-        <ul class="posts">
-          {posts.map((p) => (
-            <li><a href={p.url} rel="noopener" target="_blank"><span class="d">{fmt(p.date)}</span><span class="pt">{p.title}</span></a></li>
-          ))}
-        </ul>
-      </aside>
       <Footer />
     </main>
   </body>

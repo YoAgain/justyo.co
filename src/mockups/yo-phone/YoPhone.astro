@@ -1,46 +1,19 @@
 ---
-// YoPhone: the Yo app on a modern iPhone, drawn in CSS, behaving as the iOS app does. One component for every page
-// that shows the app (the hero, How Yo works, …); its behaviour is in yo-phone.ts beside it.
+// YoPhone: the ONE unified Yo app on a modern iPhone, drawn in CSS and behaving as the iOS app does — used on the
+// home page, Yo Apps (/p/apps) and the interactive tutorial (/p/how-to).
 //
-//   <YoPhone />                                    the list of friends, tap a name to send a Yo
-//   <YoPhone tilt={-3} autoplay />                 tilted; Yos arrive now and then (the open app marks the row, no banner)
-//   <YoPhone screens={['list', 'signup', 'locked', 'code']} screen="list" />
-//                                                  several screens, one shown; switch with getYoPhone(el).show('code')
-//   <YoPhone screen="signup" interactive={false} width="220px" />
-//
-// Props
-// The camera (bottom right) opens the app's camera mode: the bars see-through over a picture, a tap on a name
-// "takes" a photo and sends it ("Sent 📷", the undo ring for 2 s; no camera is used); "✕" or Escape closes it. The
-// "Yo" button (bottom left, the app's settings button) opens a menu (Invite, Add Group, Settings); Add Group is a sheet with a name and the friends to pick, and
-// Create puts the group's bar on top, a group as the others.
-//
-//   names        the bars, top to bottom: a friend's name, or a group { group: 'FAMILY', members: ['MOM', …] } (default
-//                LEO, MIA, the groups FAMILY and BFFS 💃, EMMA, MAXIMILIAN, ZOE); "+" comes last as a bar
-//   screen       the screen shown: 'list' (default) | 'signup' (just a username) | 'locked' (a sealed Yo on the lock
-//                screen) | 'code' (a sealed Yo: end-to-end encrypted, Yo over IP, open source)
-//   screens      the screens drawn (default: just `screen`); for a phone that changes its screen
-//   tilt         degrees, e.g. -3 (default 0); the phone is rotated as one layer, so the bars' edges stay smooth
-//   width        the phone's width as a CSS length (default: the --w of a parent, else 300px); all inside scales with it
-//   interactive  taps on names send Yos, with the sound, and the friend Yos back (default true)
-//   autoplay     now and then a friend's Yo arrives by itself, while the phone is in view; silent until the visitor
-//                has tapped something (default false; never with reduced motion)
-//   banner       an arriving Yo also drops the app's notification ("Yo", "From NAME") as a banner in from the top (default false: the app itself
-//                shows no banner while open, only the bar)
-//   label        what a screen reader hears: for an interactive phone the name of the group it is ("The Yo app" by
-//                default), whose names and buttons are reached one by one; for one that is not, the phone is one image
-//                and this describes it (default: a description of the screen)
-//   id           an id for the phone's element
-//
-// What it does, after the iOS app (FriendList.swift): a tap clicks and the bar says "Sent Yo!", then "Sent 2× Yo!";
-// 1.5 s after the last tap the bar says its name again and goes on top. A Yo arriving plays the Yo sound and the bar
-// says "Yo from MIA" ("2× Yo from MIA") in the name's place, stands 3 s and fades out by 5 s; the bar goes on
-// top (a delete and an insert: its place fades, the bars above slide down, it comes in from the top). A group's bar
-// carries one "#" before its name ("#FAMILY"); a Yo to it goes to all, and its members Yo back: every bar stays one
-// bar high, a group's senders newest first over two small lines ("2× Yo from TOM, 3× ANNA," / "4× PETER, LUKAS +2").
-// Titles are never cut: the bar's size, else the small size, else two small lines. "+" opens the name field: a name typed (the app's rules)
-// is added on top in the next colour; Escape or a tap elsewhere closes it. Nothing leaves the page.
+// Includes:
+// - One-tap Yos ("Sent Yo!", "Sent 2× Yo!", friend/group replies, moving to top)
+// - Bar swipes after SwipeActions.swift: swipe right-to-left (←) to reveal Block (grey) & Trash (red) — or Leave on a
+//   group; pull left-to-right (→) to peek last activity ("Sent Yo · 2m ago") on Amethyst
+// - "+" inline username field with canonical username rules
+// - Bottom-left "Yo" menu: Invite ("Your Code" QR sheet), Add Group sheet, Settings
+// - Bottom-right Camera mode: live photo tap ("Sending 📷" + cancelable 2-second undo ring → "Sent 📷"), hold a bar to
+//   film video ("● 0:01 …") and slide the held finger up/down to zoom smoothly, plus library picker ("share to many")
+// - Optional extra scenes for /p/how-to when listed in `screens`: 'photo-view' (hold & drag down to zoom), 'widgets',
+//   'siri', 'devices', 'passkeys', plus playDemo(topicId) in yo-phone.ts.
 
-export type Screen = 'list' | 'signup' | 'locked' | 'code';
+export type Screen = 'list' | 'signup' | 'locked' | 'code' | 'photo-view' | 'widgets' | 'siri' | 'devices' | 'passkeys';
 export type Entry = string | { group: string; members: string[] };
 interface Props {
   names?: Entry[];
@@ -77,16 +50,21 @@ const {
   class: cls,
 } = Astro.props;
 const screens = drawn.includes(screen) ? drawn : [screen, ...drawn];
-// The app's palette and order (Brand.swift, Color.rows); a friend keeps their colour, "+" has the next one.
 const rows = ['#1ABC9C', '#2ECC71', '#3498DB', '#34495E', '#16A085', '#F1C40F', '#2980B9', '#8E44AD'];
 const said: Record<Screen, string> = {
   list: 'An iPhone with Yo open: names on coloured bars. Tap one to send a Yo.',
   signup: 'Signing up for Yo: just a username, no phone number, no email.',
   locked: 'A Yo arriving on the lock screen, sealed: end-to-end encrypted.',
-  code: "Yo's source code, open on GitHub.",
+  code: "Yo's encryption and open source links.",
+  'photo-view': 'Viewing an encrypted photo in Yo: hold and drag down to zoom.',
+  widgets: 'Yo widgets on the iPhone Home Screen and Lock Screen.',
+  siri: 'Sending a Yo with Siri or the iPhone Action Button.',
+  devices: 'Linking another device to your Yo account via QR code.',
+  passkeys: 'Backing up your Yo account with a Passkey or Recovery Key.',
 };
 const style = [width && `--w:${width}`, tilt && `--tilt:${tilt}deg`].filter(Boolean).join(';') || undefined;
 const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z';
+const handPath = 'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z';
 ---
 <div
   class:list={['yo-phone', cls, { tilt: tilt !== 0 }]}
@@ -99,7 +77,7 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   data-autoplay={autoplay ? '' : undefined}
   data-banner={banner ? '' : undefined}
 >
-  {/* A phone that is not interactive is one image: nothing inside it takes the focus. */}
+  <span class="action-btn-glow" aria-hidden="true"></span>
   <div class="screen" inert={!interactive}>
     {screens.includes('list') && (
       <div class:list={['scene', 's-list', { on: screen === 'list' }]} data-screen="list" inert={screen !== 'list'}>
@@ -108,9 +86,19 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
             const group = typeof n === 'string' ? undefined : n;
             const name = group ? group.group : (n as string);
             return (
-              <li style={`--c:${rows[i % rows.length]}`} data-name={name} data-color={i % rows.length}
-                data-members={group?.members.join(',')}>
+              <li
+                style={`--c:${rows[i % rows.length]}`}
+                data-name={name}
+                data-color={i % rows.length}
+                data-members={group?.members.join(',')}
+              >
+                <span class="sw-act" aria-hidden="true">Sent Yo · 2m ago</span>
+                <span class="sw-btns" inert>
+                  {!group && <button type="button" class="sw-block" data-sw="block">Block</button>}
+                  <button type="button" class="sw-trash" data-sw="remove">{group ? 'Leave' : 'Trash'}</button>
+                </span>
                 <span class="head" role={interactive ? 'button' : undefined} tabindex={interactive ? 0 : undefined}>
+                  <span class="rec-fill" aria-hidden="true"></span>
                   <span class="words">
                     <span class="text">{group ? `#${name.replace(/^#/, '')}` : name}</span>
                   </span>
@@ -118,7 +106,11 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
               </li>
             );
           })}
-          <li class="add" style={`--c:${rows[names.length % rows.length]}`}><span class="head" role={interactive ? 'button' : undefined} tabindex={interactive ? 0 : undefined} aria-label={interactive ? 'Add Friend' : undefined}><span class="words"><span class="text">+</span></span></span></li>
+          <li class="add" style={`--c:${rows[names.length % rows.length]}`}>
+            <span class="head" role={interactive ? 'button' : undefined} tabindex={interactive ? 0 : undefined} aria-label={interactive ? 'Add Friend' : undefined}>
+              <span class="words"><span class="text">+</span></span>
+            </span>
+          </li>
         </ul>
         <div class="cambg">
           <div class="lens"><img class="live back" alt="" data-src="/img/camera/landscape.webp" /><img class="live front" alt="" data-src="/img/camera/selfie.webp" /></div>
@@ -135,10 +127,9 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
           <svg class="i-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
         </button>
         <div class="pop" role="menu" inert>
-          <button type="button" role="menuitem" data-do="invite"><span>Invite</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10H5.5v10.5h13V10H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" role="menuitem" data-do="invite" aria-haspopup="dialog"><span>Invite</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10H5.5v10.5h13V10H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button type="button" role="menuitem" data-do="group" aria-haspopup="dialog"><span>Add Group</span><svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="15" cy="5.2" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.4 19c.3-4 3-6.6 6.6-6.6s6.3 2.6 6.6 6.6zM1 19c.2-3.2 2.2-5.3 4.8-5.3M29 19c-.2-3.2-2.2-5.3-4.8-5.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="7.3" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="24" cy="7.3" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
           <hr role="separator" />
-          {/* Settings has nothing to show on a web page: it is there as in the app, disabled and out of the Tab order. */}
           <button type="button" role="menuitem" data-do="settings" aria-disabled="true" tabindex="-1"><span>Settings</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         </div>
         <div class="scrim"></div>
@@ -157,6 +148,16 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
             <p class="shead">Members</p>
             <ul class="pick" aria-label="Members"></ul>
             <p class="sfoot">Up to 19 friends.</p>
+          </div>
+        </div>
+        <div class="sheet invite-sheet" role="dialog" aria-modal="true" aria-label="Your Code" inert>
+          <div class="sbar"><button type="button" class="sx ix" aria-label="Close">✕</button><b>Your Code</b><span></span></div>
+          <div class="sbody inv-body">
+            <div class="inv-qr">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm4 0h3v3h-3v-3zm-2 3h3v4h-3v-4zm3 2h2v2h-2v-2zm-5 0h2v2h-2v-2z"/></svg>
+            </div>
+            <b class="inv-link">justyo.co/LEO</b>
+            <button type="button" class="inv-btn">Share Invite</button>
           </div>
         </div>
         {banner && <div class="push"><i>Yo</i><span><b>Yo</b><small>From <span class="who">MIA</span></small></span><time>now</time></div>}
@@ -196,9 +197,91 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
             <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>YoIP. Yo over IP.<a href="https://github.com/YoAgain/yo/blob/main/core/SPEC.md" target="_blank" rel="noopener">Our spec</a></span></li>
             <li><svg viewBox="0 0 16 16"><path fill="currentColor" d={github}/></svg><span>Open source.<a href="https://github.com/YoAgain/yo" target="_blank" rel="noopener">YoAgain/yo</a></span></li>
           </ul>
+          <a class="tech-btn" href="https://github.com/YoAgain/yo#how-yos-encryption-works" target="_blank" rel="noopener" data-open-tech>
+            <span class="tb-plus" aria-hidden="true">+</span>
+            <span>Technical details</span>
+          </a>
         </div>
       </div>
     )}
+    {screens.includes('photo-view') && (
+      <div class:list={['scene', 's-photo-view', { on: screen === 'photo-view' }]} data-screen="photo-view" inert={screen !== 'photo-view'}>
+        <div class="pv-canvas">
+          <img class="pv-img" src="/img/camera/landscape.webp" alt="" />
+        </div>
+        <div class="pv-top">
+          <span class="pv-from">📷 From MIA</span>
+          <button type="button" class="pv-close" aria-label="Back to list">✕</button>
+        </div>
+        <span class="pv-hint">Hold &amp; drag down to zoom</span>
+      </div>
+    )}
+    {screens.includes('widgets') && (
+      <div class:list={['scene', 's-widgets', { on: screen === 'widgets' }]} data-screen="widgets" inert={screen !== 'widgets'}>
+        <div class="wid-home">
+          <div class="wid-grid">
+            <div class="yo-wid-card">
+              <span class="ywc-t">Yo</span>
+              <button type="button" class="ywc-b" style="background:#1ABC9C" data-wid="LEO">LEO</button>
+              <button type="button" class="ywc-b" style="background:#2ECC71" data-wid="MIA">MIA</button>
+            </div>
+            <div class="dummy-apps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="lock-wid-card">
+            <span class="lwc-lbl">LOCK SCREEN</span>
+            <div class="lwc-row">
+              <button type="button" data-wid="LEO"><b>Yo</b> LEO</button>
+              <button type="button" data-wid="#FAMILY"><b>Yo</b> #FAMILY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+    {screens.includes('siri') && (
+      <div class:list={['scene', 's-siri', { on: screen === 'siri' }]} data-screen="siri" inert={screen !== 'siri'}>
+        <div class="siri-view">
+          <span class="act-pill">← Action Button</span>
+          <div class="siri-box">
+            <span class="siri-orb"></span>
+            <b>“Hey Siri, Yo MIA”</b>
+          </div>
+          <div class="siri-banner">
+            <i class="app">Yo</i>
+            <span class="msg"><b>Sent Yo to MIA</b><small>End-to-end encrypted</small></span>
+          </div>
+        </div>
+      </div>
+    )}
+    {screens.includes('devices') && (
+      <div class:list={['scene', 's-devices', { on: screen === 'devices' }]} data-screen="devices" inert={screen !== 'devices'}>
+        <div class="acct-panel">
+          <span class="ap-kicker">DEVICES</span>
+          <div class="ap-qr">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm4 0h3v3h-3v-3zm-2 3h3v4h-3v-4zm3 2h2v2h-2v-2zm-5 0h2v2h-2v-2z"/></svg>
+            <span class="ap-laser"></span>
+          </div>
+          <div class="ap-rows">
+            <div class="ap-row"><span>iPhone</span><i>This device</i></div>
+            <div class="ap-row ok"><span>iPad Pro</span><i>✓ Linked</i></div>
+            <div class="ap-row ok"><span>yo-cli</span><i>✓ Linked</i></div>
+          </div>
+        </div>
+      </div>
+    )}
+    {screens.includes('passkeys') && (
+      <div class:list={['scene', 's-passkeys', { on: screen === 'passkeys' }]} data-screen="passkeys" inert={screen !== 'passkeys'}>
+        <div class="acct-panel">
+          <span class="ap-kicker">ACCOUNT BACKUP</span>
+          <div class="ap-user">LEO</div>
+          <div class="ap-rows">
+            <div class="ap-row ok"><span>Passkey (Face ID)</span><i>✓ Saved</i></div>
+            <div class="ap-row ok"><span>Recovery Key</span><i>••••-••••</i></div>
+            <div class="ap-row"><span>Phone / Email</span><i>None</i></div>
+          </div>
+        </div>
+      </div>
+    )}
+
     <div class="status" aria-hidden="true">
       <span class="time">9:41</span>
       <span class="icons">
@@ -208,16 +291,23 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
       </span>
     </div>
     <div class="island" aria-hidden="true"></div>
+
     <div class="gesture-hint" aria-hidden="true">
       <div class="gh-tap">
         <span class="gh-ring"></span>
-        <svg class="gh-hand" viewBox="0 0 32 36"><path fill="#fff" d="M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z"/></svg>
+        <svg class="gh-hand" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
       </div>
       <div class="gh-swipe">
         <span class="gh-veil">
           <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.2 4.5a1.6 1.6 0 0 0-1.38.8L7 6.7H5A2.5 2.5 0 0 0 2.5 9.2v8.3A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9.2A2.5 2.5 0 0 0 19 6.7h-2l-.82-1.4a1.6 1.6 0 0 0-1.38-.8zM12 9a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 12 9zm0 1.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/></svg>
         </span>
-        <svg class="gh-hand" viewBox="0 0 32 36"><path fill="#fff" d="M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z"/></svg>
+        <svg class="gh-hand" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
+      </div>
+      {/* Scriptable tutorial pointer for /p/how-to */}
+      <div class="demo-ptr">
+        <span class="dp-rail"></span>
+        <span class="dp-ring"></span>
+        <svg class="gh-hand dp-hand" viewBox="0 0 32 36"><path fill="#fff" d={handPath}/></svg>
       </div>
     </div>
   </div>
@@ -249,14 +339,13 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     text-align: center;
     -webkit-tap-highlight-color: transparent;
   }
-  /* Tilted: rotated as one composited layer, so the bars' edges are filtered smoothly instead of stair-stepped */
   .yo-phone.tilt {
     transform: rotate(var(--tilt, 0deg)) translateZ(0);
     will-change: transform;
     backface-visibility: hidden;
     outline: 1px solid transparent;
   }
-  .yo-phone::before, .yo-phone::after { /* the side keys */
+  .yo-phone::before, .yo-phone::after {
     content: "";
     position: absolute;
     width: 4px;
@@ -266,19 +355,34 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   .yo-phone::before { left: -3px; top: 24%; height: 17%;
     background: linear-gradient(#3a2f42 0 40%, transparent 40% 56%, #3a2f42 56%); }
   .yo-phone::after { right: -3px; top: 30%; height: 12%; }
+  .yo-phone .action-btn-glow {
+    position: absolute;
+    left: -5px;
+    top: 17.5%;
+    width: 5px;
+    height: 22px;
+    border-radius: 4px;
+    background: #F1C40F;
+    box-shadow: 0 0 14px 3px rgba(241, 196, 15, 0.85);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .yo-phone[data-siri-glow] .action-btn-glow { animation: yp-act-glow 2.8s ease-in-out infinite; }
+  @keyframes yp-act-glow { 0%, 35%, 100% { opacity: 0.2; } 12%, 24% { opacity: 1; transform: scaleY(1.1); } }
+
   .yo-phone .screen {
-    --bar: calc(var(--pw) * 0.226); /* a bar: 90 points of a 390-point-wide iPhone */
-    --top: calc(var(--pw) * 0.15);  /* the status bar */
+    --bar: calc(var(--pw) * 0.226);
+    --top: calc(var(--pw) * 0.15);
     position: relative;
     overflow: hidden;
     height: calc(var(--pw) * 2.1);
     border-radius: calc(var(--pw) * 0.15);
+    -webkit-clip-path: inset(0 round calc(var(--pw) * 0.15));
+    clip-path: inset(0 round calc(var(--pw) * 0.15));
     background: #9B59B6;
     isolation: isolate;
   }
 
-  /* ---- The iOS status bar at a real iPhone's sizes (points of a 390-point screen): the time left of the Dynamic
-     Island, signal, Wi-Fi and battery right of it, on the island's middle line ---- */
   .yo-phone .status {
     --pt: calc(var(--pw) / 390);
     position: absolute;
@@ -310,7 +414,6 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     background: #000;
   }
 
-  /* ---- Screens: each fills the screen; the one "on" shows (opacity and transform only) ---- */
   .yo-phone .scene {
     position: absolute;
     inset: 0;
@@ -321,7 +424,7 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   }
   .yo-phone .scene.on { opacity: 1; transform: none; pointer-events: auto; }
 
-  /* ---- The list: the bars under the status bar, "+" as one more, the floating buttons at the bottom ---- */
+  /* ---- The list: bars + SwipeActions (right-to-left reveals Block & Trash / Leave; left-to-right peeks activity) ---- */
   .yo-phone .bars {
     position: absolute;
     inset: var(--top) 0 0;
@@ -337,19 +440,89 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     position: relative;
     z-index: 1;
     flex: none;
+    overflow: hidden;
     font: 700 calc(var(--pw) * 0.077)/1 'Montserrat', sans-serif;
     letter-spacing: 0.01em;
     white-space: nowrap;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: manipulation;
+    touch-action: pan-y;
+    background: #9B59B6;
   }
   .yo-phone .bars::-webkit-scrollbar { display: none; }
-  .yo-phone .head { position: relative; height: var(--bar); display: grid; place-items: center; }
-  /* Words that do not fit at the bar's size: the small size (24 of the app's 36), one or two lines, in the same bar */
+  .yo-phone .head {
+    position: relative;
+    z-index: 1;
+    height: var(--bar);
+    display: grid;
+    place-items: center;
+    background: var(--c);
+    transition: background-color 0.3s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+  .yo-phone .bars li.dragging .head { transition: background-color 0.3s ease; }
+
+  .yo-phone .sw-act {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: calc(var(--pw) * 0.055);
+    box-sizing: border-box;
+    background: #9B59B6;
+    color: #fff;
+    font: 700 calc(var(--pw) * 0.048)/1 'Montserrat', sans-serif;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .yo-phone .bars li.peeking .sw-act { opacity: 1; }
+
+  .yo-phone .sw-btns {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: stretch;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .yo-phone .bars li.swiping .sw-btns,
+  .yo-phone .bars li.swiped-open .sw-btns {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .yo-phone .sw-btns button {
+    all: unset;
+    cursor: pointer;
+    width: calc(var(--pw) * 0.27);
+    display: grid;
+    place-items: center;
+    font: 700 calc(var(--pw) * 0.052)/1 'Montserrat', sans-serif;
+    color: #fff;
+  }
+  .yo-phone .sw-btns .sw-block { background: #8E8E93; }
+  .yo-phone .sw-btns .sw-trash { background: #E74C3C; }
+  .yo-phone .sw-btns button:hover { filter: brightness(1.06); }
+
+  /* Video recording progress fill inside a bar */
+  .yo-phone .rec-fill {
+    position: absolute;
+    inset: 0;
+    background: rgba(231, 76, 60, 0.78);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+  }
+  .yo-phone .bars li.recording .rec-fill {
+    animation: yp-rec-fill var(--rec-dur, 10s) linear forwards;
+  }
+  @keyframes yp-rec-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
   .yo-phone .text.small { display: block; font-size: calc(var(--pw) * 0.077 * 2 / 3); line-height: 1.2; text-align: center; }
   .yo-phone .text .ln { display: block; }
-  /* "+" open: the name field, typed in capitals as names show */
   .yo-phone .add input {
     all: unset;
     box-sizing: border-box;
@@ -365,28 +538,22 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     cursor: text;
   }
   .yo-phone .add input::placeholder { color: rgba(255, 255, 255, 0.6); text-transform: none; }
-  .yo-phone .bars li { background: var(--c); transition: background-color 0.3s ease; }
-  .yo-phone[data-interactive] .bars li { cursor: pointer; }
+  .yo-phone[data-interactive] .bars li .head { cursor: pointer; }
   .yo-phone .bars li.ghost { position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none; }
-  /* The bar's words in the middle: the name, "Sent 2× Yo!" or "Yo from MIA"; new words come in fresh, a Yo knocks */
-  .yo-phone .words { position: relative; }
+  .yo-phone .words { position: relative; z-index: 1; }
   .yo-phone .words.fresh { animation: yp-words 0.2s ease-out; }
   .yo-phone .words.knock { animation: yp-knock 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
-  /* the Yos fade out (only then: back, the name is there at once) */
   .yo-phone .words.fading { opacity: 0; transition: opacity 2s ease; }
-  /* "+" open: a name field for a moment */
   .yo-phone .add .text { font-size: calc(var(--pw) * 0.1); }
   .yo-phone .add.adding .head { display: block; }
   @keyframes yp-words { from { opacity: 0; transform: scale(0.94); } }
   @keyframes yp-knock { 0% { opacity: 0; transform: translateX(0.6em); } 60% { transform: translateX(-0.08em); } }
   @keyframes yp-blink { 50% { opacity: 0; } }
 
-  /* The phone's controls are buttons drawn exactly as before: nothing of a button's own look is kept. */
   .yo-phone .fab, .yo-phone .zoom { all: unset; }
-  /* The keyboard's focus: a white ring on the control, inside the edge where the screen would cut it off. */
   .yo-phone .screen button:focus-visible, .yo-phone .screen .head[tabindex]:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
   .yo-phone .screen .fab:focus-visible, .yo-phone .screen .zoom:focus-visible { outline-offset: 2px; }
-  .yo-phone .fab { /* the "Yo" button and the camera, in glass, at the bottom corners */
+  .yo-phone .fab {
     position: absolute;
     bottom: calc(var(--pw) * 0.045);
     z-index: 2;
@@ -402,7 +569,6 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   }
   .yo-phone[data-interactive] .fab.menu, .yo-phone[data-interactive] .fab.cam { cursor: pointer; }
   .yo-phone .menu { left: calc(var(--pw) * 0.045); }
-  /* the app's settings button: Y and o drawn apart, the o smaller, tucked under the Y's right arm (FriendList.settingsButton) */
   .yo-phone .yo-glyph { display: flex; align-items: baseline; font: 900 calc(var(--pw) * 0.074)/1 'Montserrat', sans-serif; color: #fff; }
   .yo-phone .yo-glyph span { font-size: 0.8em; margin-left: -0.17em; }
   .yo-phone .cam { right: calc(var(--pw) * 0.045); }
@@ -412,10 +578,6 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .yo-phone .cam .i-x, .yo-phone .lib, .yo-phone .flip, .yo-phone .zoom, .yo-phone .camhint { opacity: 0; transform: scale(0.8); pointer-events: none; }
-  /* Pressed, a glass button lights up white, as iOS 26's interactive Liquid Glass does (the app's
-     .glassEffect(.regular.interactive())): at once on the press, easing back on release. A click from the keyboard
-     shows it briefly too (the "pressed" class). The scale is its own property, so the transforms above stay as
-     they are. */
   .yo-phone .screen .fab, .yo-phone .screen .zoom {
     transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
       background-color 0.35s ease, box-shadow 0.35s ease;
@@ -428,14 +590,11 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     transition-duration: 0.08s;
   }
 
-  /* Camera mode, the app's camera "context": the live picture behind the bars, the bars see-through (45%), "+" gone;
-     at the bottom the library, the zoom, the switch and "✕"; what to do in a glass capsule over them */
-  /* The camera's picture: back or front (mirrored, as the app shows the selfie camera), zoomed by the 1× button; a
-     photo picked from the library stands in for it */
+  /* Camera mode */
   .yo-phone .cambg { position: absolute; inset: 0; z-index: 0; overflow: hidden; opacity: 0; transition: opacity 0.35s ease; }
-  .yo-phone .lens { position: absolute; inset: 0; transform: scale(var(--zoom, 1.3)); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .yo-phone .lens { position: absolute; inset: 0; transform: scale(var(--zoom, 1.3)); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .yo-phone .live, .yo-phone .picked { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.25s ease; }
-  .yo-phone .live.front { opacity: 0; transform: scaleX(-1); } /* selfie.webp is stored mirrored, so the plush Yo reads the right way round */
+  .yo-phone .live.front { opacity: 0; transform: scaleX(-1); }
   .yo-phone.front .live.front { opacity: 1; }
   .yo-phone.front .live.back { opacity: 0; }
   .yo-phone .picked { opacity: 0; }
@@ -446,7 +605,6 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   .yo-phone .lib .thumb { display: none; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .yo-phone.has-picked .lib .thumb { display: block; }
   .yo-phone.has-picked .lib svg { opacity: 0; }
-  /* The library: the app's photo picker, a grid of square pictures */
   .yo-phone .grid { list-style: none; margin: 0 calc(var(--pw) * -0.045); padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
   .yo-phone .grid li { position: relative; aspect-ratio: 1; background: #2C2C2E center / cover no-repeat; cursor: pointer; }
   .yo-phone .grid button { all: unset; position: absolute; inset: 0; cursor: pointer; }
@@ -456,7 +614,8 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   .yo-phone .flash.go { animation: yp-flash 0.35s ease-out; }
   @keyframes yp-flash { from { opacity: 0.85; } }
   .yo-phone.camera .cambg { opacity: 1; }
-  .yo-phone.camera .bars li { background: color-mix(in srgb, var(--c) 45%, transparent); }
+  .yo-phone.camera .bars li { background: transparent; }
+  .yo-phone.camera .bars li .head { background: color-mix(in srgb, var(--c) 45%, transparent); }
   .yo-phone.camera .bars .add { display: none; }
   .yo-phone.camera .cam .i-cam, .yo-phone.camera .fab.menu { opacity: 0; transform: scale(0.8); pointer-events: none; }
   .yo-phone.camera .cam .i-x, .yo-phone.camera .lib, .yo-phone.camera .flip, .yo-phone.camera .zoom, .yo-phone.camera .camhint { opacity: 1; transform: none; }
@@ -469,10 +628,12 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     left: 50%;
     bottom: calc(var(--pw) * 0.07);
     z-index: 2;
-    width: calc(var(--pw) * 0.1);
+    min-width: calc(var(--pw) * 0.1);
     height: calc(var(--pw) * 0.1);
-    margin-left: calc(var(--pw) * -0.05);
-    border-radius: 50%;
+    padding: 0 calc(var(--pw) * 0.02);
+    box-sizing: border-box;
+    translate: -50% 0;
+    border-radius: 99px;
     display: grid;
     place-items: center;
     background: rgba(255, 255, 255, 0.22);
@@ -491,12 +652,21 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     font: 600 calc(var(--pw) * 0.038)/1 -apple-system, BlinkMacSystemFont, sans-serif;
     white-space: nowrap;
   }
-  /* The undo ring at the bar's left while a photo waits to go (sendDelay, 2 s) */
-  .yo-phone .ring { position: absolute; left: calc(var(--pw) * 0.05); top: 50%; width: 0.9em; height: 0.9em; margin-top: -0.45em; transform: rotate(-90deg); }
+  .yo-phone .ring {
+    position: absolute;
+    left: calc(var(--pw) * 0.05);
+    top: 50%;
+    z-index: 2;
+    width: 0.95em;
+    height: 0.95em;
+    margin-top: -0.475em;
+    transform: rotate(-90deg);
+    cursor: pointer;
+  }
   .yo-phone .ring circle { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 57; animation: yp-ring 2s linear forwards; }
   @keyframes yp-ring { to { stroke-dashoffset: 57; } }
 
-  /* The "Yo" button's menu, opening upwards from its corner (Invite, Add Group, Settings) */
+  /* The "Yo" button's menu */
   .yo-phone .pop {
     position: absolute;
     left: calc(var(--pw) * 0.045);
@@ -530,9 +700,9 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   .yo-phone .pop svg { width: calc(var(--pw) * 0.06); height: calc(var(--pw) * 0.06); }
   .yo-phone .pop hr { margin: calc(var(--pw) * 0.012) 0; border: 0; border-top: calc(var(--pw) * 0.018) solid rgba(0, 0, 0, 0.25); }
 
-  /* Add Group: a sheet from the bottom, dark as the app's; a name and the friends in it */
+  /* Sheets: Add Group, Photo Picker, Invite ("Your Code") */
   .yo-phone .scrim { position: absolute; inset: 0; z-index: 8; background: rgba(0, 0, 0, 0.4); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
-  .yo-phone.sheet-open .scrim { opacity: 1; pointer-events: auto; }
+  .yo-phone.sheet-open .scrim, .yo-phone.picker-open .scrim, .yo-phone.invite-open .scrim { opacity: 1; pointer-events: auto; }
   .yo-phone .sheet {
     position: absolute;
     inset: calc(var(--top) + var(--pw) * 0.03) 0 0;
@@ -547,8 +717,7 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     transform: translateY(105%);
     transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
-  .yo-phone.sheet-open .group-sheet, .yo-phone.picker-open .picker { transform: none; }
-  .yo-phone.picker-open .scrim { opacity: 1; pointer-events: auto; }
+  .yo-phone.sheet-open .group-sheet, .yo-phone.picker-open .picker, .yo-phone.invite-open .invite-sheet { transform: none; }
   .yo-phone .sbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: calc(var(--pw) * 0.04); }
   .yo-phone .sbar b { font: 600 calc(var(--pw) * 0.045)/1 -apple-system, BlinkMacSystemFont, sans-serif; }
   .yo-phone .sbar button {
@@ -611,7 +780,30 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   .yo-phone .pick li.on .ck { background: #9B59B6; box-shadow: none; color: #fff; }
   .yo-phone .sfoot { margin: calc(var(--pw) * 0.015) calc(var(--pw) * 0.04) 0; font-size: calc(var(--pw) * 0.032); opacity: 0.55; }
 
-  /* A push banner drops in from under the Dynamic Island, then goes back up; a tap sends it away */
+  .yo-phone .inv-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--pw) * 0.05); text-align: center; }
+  .yo-phone .inv-qr {
+    width: calc(var(--pw) * 0.44);
+    height: calc(var(--pw) * 0.44);
+    border-radius: calc(var(--pw) * 0.06);
+    background: #fff;
+    color: #220e30;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 3px #F1C40F;
+  }
+  .yo-phone .inv-qr svg { width: 78%; height: 78%; }
+  .yo-phone .inv-link { font: 800 calc(var(--pw) * 0.052)/1.1 'Montserrat', sans-serif; color: #fff; }
+  .yo-phone .inv-btn {
+    all: unset;
+    cursor: pointer;
+    padding: calc(var(--pw) * 0.035) calc(var(--pw) * 0.075);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #FFE36E, #F1C40F);
+    color: #8E44AD;
+    box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+    font: 900 calc(var(--pw) * 0.044)/1 'Montserrat', sans-serif;
+  }
+
   .yo-phone .push {
     position: absolute;
     top: calc(var(--pw) * 0.135);
@@ -650,7 +842,7 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   .yo-phone .push small { font: 500 calc(var(--pw) * 0.042)/1.15 'Montserrat', sans-serif; }
   .yo-phone .push time { align-self: flex-start; font: 500 calc(var(--pw) * 0.034)/1.4 -apple-system, BlinkMacSystemFont, sans-serif; opacity: 0.55; }
 
-  /* ---- Sign up: a username and nothing else ---- */
+  /* ---- Sign up ---- */
   .yo-phone .s-signup { background: linear-gradient(180deg, #A766C2 0%, #9B59B6 60%, #8E44AD 100%); }
   .yo-phone .signup {
     position: absolute;
@@ -695,7 +887,7 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     letter-spacing: 0.02em;
   }
 
-  /* ---- Locked: a sealed Yo on the lock screen ---- */
+  /* ---- Locked ---- */
   .yo-phone .s-locked { background: radial-gradient(120% 70% at 50% 15%, #8E44AD 0%, #5E2479 55%, #36114A 100%); }
   .yo-phone .lock { position: absolute; inset: var(--top) 0 0; display: flex; flex-direction: column; align-items: center; }
   .yo-phone .clock { margin-top: calc(var(--pw) * 0.07); font: 700 calc(var(--pw) * 0.22)/1 'Montserrat', sans-serif; letter-spacing: -0.02em; }
@@ -756,26 +948,26 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     font: 900 calc(var(--pw) * 0.06)/1 'Montserrat', sans-serif;
   }
 
-  /* ---- Sealed: a Yo sealed in its envelope, then what keeps it so, in three calm lines ---- */
+  /* ---- Sealed (s-code) + Technical details ---- */
   .yo-phone .s-code { background: linear-gradient(180deg, #A766C2 0%, #9B59B6 55%, #8E44AD 100%); }
   .yo-phone .sealed {
     position: absolute;
     inset: var(--top) 0 0;
-    padding-bottom: calc(var(--pw) * 0.12);
+    padding-bottom: calc(var(--pw) * 0.04);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
   }
-  .yo-phone .sealed .env { margin-top: 0; width: 66%; transition-delay: 0.08s; }
+  .yo-phone .sealed .env { margin-top: 0; width: 64%; transition-delay: 0.08s; }
   .yo-phone .facts {
     list-style: none;
-    margin: calc(var(--pw) * 0.17) 0 0;
+    margin: calc(var(--pw) * 0.12) 0 0;
     padding: 0;
     display: grid;
-    gap: calc(var(--pw) * 0.055);
+    gap: calc(var(--pw) * 0.046);
     text-align: left;
-    font: 700 calc(var(--pw) * 0.056)/1.2 'Montserrat', sans-serif;
+    font: 700 calc(var(--pw) * 0.055)/1.2 'Montserrat', sans-serif;
   }
   .yo-phone .facts li {
     display: flex;
@@ -792,9 +984,148 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
   .yo-phone .facts svg { flex: none; width: calc(var(--pw) * 0.065); height: calc(var(--pw) * 0.065); color: #F1C40F; }
   .yo-phone .facts span { display: flex; flex-direction: column; gap: 2px; }
   .yo-phone .facts a { color: #fff; font-weight: 500; font-size: 0.78em; opacity: 0.85; text-decoration-color: #F1C40F; text-underline-offset: 3px; }
+  .yo-phone .tech-btn {
+    margin-top: calc(var(--pw) * 0.085);
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--pw) * 0.028);
+    padding: calc(var(--pw) * 0.024) calc(var(--pw) * 0.048) calc(var(--pw) * 0.024) calc(var(--pw) * 0.026);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    color: #FFE36E;
+    text-decoration: none;
+    font: 800 calc(var(--pw) * 0.046)/1 'Montserrat', sans-serif;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease 0.42s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.42s, background-color 0.2s ease;
+  }
+  .yo-phone .on .tech-btn { opacity: 1; transform: none; }
+  .yo-phone .tech-btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .yo-phone .tech-btn:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+  .yo-phone .tb-plus {
+    width: calc(var(--pw) * 0.072);
+    height: calc(var(--pw) * 0.072);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, #FFE36E, #F1C40F);
+    color: #8E44AD;
+    box-shadow: inset 0 -1.5px 0 rgba(150, 100, 0, 0.35);
+    font: 900 calc(var(--pw) * 0.052)/1 'Montserrat', sans-serif;
+  }
 
-  /* ---- Tutorial gesture hints (after Intro.swift: tap ripple or edge camera swipe), pointer-events: none ---- */
-  .yo-phone .gesture-hint { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+  /* ---- Optional tutorial scenes: photo-view, widgets, siri, devices, passkeys ---- */
+  .yo-phone .s-photo-view { background: #140a1d; touch-action: none; }
+  .yo-phone .pv-canvas { position: absolute; inset: 0; overflow: hidden; cursor: grab; }
+  .yo-phone .pv-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(var(--pv-zoom, 1.05));
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .yo-phone .s-photo-view.pv-dragging .pv-img { transition: none; }
+  .yo-phone .pv-top {
+    position: absolute;
+    top: calc(var(--top) + 10px);
+    left: 14px; right: 14px; z-index: 3;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .yo-phone .pv-from {
+    padding: 5px 11px; border-radius: 99px; background: rgba(20, 5, 35, 0.58);
+    font: 700 calc(var(--pw) * 0.04)/1 'Montserrat', sans-serif;
+  }
+  .yo-phone .pv-close {
+    all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(20, 5, 35, 0.58); display: grid; place-items: center; font-size: 12px;
+  }
+  .yo-phone .pv-hint {
+    position: absolute; left: 50%; bottom: calc(var(--pw) * 0.08); translate: -50% 0; z-index: 3;
+    padding: 6px 12px; border-radius: 99px; background: rgba(20, 5, 35, 0.58);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    font: 700 calc(var(--pw) * 0.038)/1 'Montserrat', sans-serif; white-space: nowrap; pointer-events: none;
+  }
+
+  .yo-phone .s-widgets, .yo-phone .s-siri { background: linear-gradient(180deg, #4B236B 0%, #270F3C 100%); }
+  .yo-phone .wid-home { position: absolute; inset: calc(var(--top) + 16px) 16px 20px; display: flex; flex-direction: column; gap: 18px; }
+  .yo-phone .wid-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: start; }
+  .yo-phone .yo-wid-card {
+    border-radius: 20px; background: #9B59B6; padding: 10px; display: flex; flex-direction: column; gap: 7px;
+    box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.75);
+  }
+  .yo-phone .ywc-t { font: 900 calc(var(--pw) * 0.05)/1 'Montserrat', sans-serif; text-align: left; padding-left: 4px; }
+  .yo-phone .ywc-b {
+    all: unset; cursor: pointer; height: calc(var(--pw) * 0.13); border-radius: 10px;
+    display: grid; place-items: center; font: 800 calc(var(--pw) * 0.048)/1 'Montserrat', sans-serif; color: #fff;
+  }
+  .yo-phone .dummy-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 4px; }
+  .yo-phone .dummy-apps i { aspect-ratio: 1; border-radius: 12px; background: rgba(255, 255, 255, 0.16); }
+  .yo-phone .lock-wid-card {
+    padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); display: flex; flex-direction: column; gap: 10px;
+  }
+  .yo-phone .lwc-lbl { font: 800 calc(var(--pw) * 0.034)/1 'Montserrat', sans-serif; letter-spacing: 0.1em; opacity: 0.75; }
+  .yo-phone .lwc-row { display: flex; gap: 8px; justify-content: center; }
+  .yo-phone .lwc-row button {
+    all: unset; cursor: pointer; padding: 7px 11px; border-radius: 99px; background: rgba(255, 255, 255, 0.18);
+    font: 700 calc(var(--pw) * 0.04)/1 'Montserrat', sans-serif;
+  }
+  .yo-phone .lwc-row b { color: #F1C40F; font-weight: 900; }
+
+  .yo-phone .siri-view {
+    position: absolute; inset: var(--top) 16px 20px; display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  }
+  .yo-phone .act-pill {
+    align-self: flex-start; padding: 5px 10px; border-radius: 99px; background: rgba(241, 196, 15, 0.2);
+    color: #F1C40F; font: 800 calc(var(--pw) * 0.038)/1 'Montserrat', sans-serif;
+  }
+  .yo-phone .siri-box {
+    padding: 18px 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); display: flex; flex-direction: column; align-items: center; gap: 12px;
+    font: 800 calc(var(--pw) * 0.052)/1.2 'Montserrat', sans-serif;
+  }
+  .yo-phone .siri-orb {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: conic-gradient(#3498DB, #9B59B6, #F1C40F, #2ECC71, #3498DB);
+    box-shadow: 0 0 22px rgba(241, 196, 15, 0.55); animation: yp-orb 2.8s linear infinite;
+  }
+  @keyframes yp-orb { to { transform: rotate(360deg); } }
+  .yo-phone .siri-banner {
+    display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px;
+    background: rgba(255, 255, 255, 0.94); color: #261035; text-align: left;
+  }
+
+  .yo-phone .s-devices, .yo-phone .s-passkeys { background: linear-gradient(180deg, #A362BE 0%, #8E44AD 100%); }
+  .yo-phone .acct-panel {
+    position: absolute; inset: calc(var(--top) + 18px) 16px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  }
+  .yo-phone .ap-kicker { font: 800 calc(var(--pw) * 0.038)/1 'Montserrat', sans-serif; letter-spacing: 0.14em; color: #FFE36E; }
+  .yo-phone .ap-qr {
+    position: relative; width: calc(var(--pw) * 0.46); height: calc(var(--pw) * 0.46); border-radius: 20px;
+    background: #fff; color: #261036; display: grid; place-items: center;
+    box-shadow: 0 0 0 4px #F1C40F, 0 18px 32px -16px rgba(30, 0, 50, 0.8); overflow: hidden;
+  }
+  .yo-phone .ap-qr svg { width: 78%; height: 78%; }
+  .yo-phone .ap-laser {
+    position: absolute; left: 0; right: 0; top: 8px; height: 3px; background: #2ECC71;
+    box-shadow: 0 0 10px #2ECC71; animation: yp-laser 2.6s ease-in-out infinite;
+  }
+  @keyframes yp-laser { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--pw) * 0.38)); } }
+  .yo-phone .ap-user {
+    padding: 12px 26px; border-radius: 18px; background: #fff; color: #8E44AD;
+    font: 900 calc(var(--pw) * 0.09)/1 'Montserrat', sans-serif; box-shadow: 0 12px 24px -12px rgba(30, 0, 50, 0.7);
+  }
+  .yo-phone .ap-rows { width: 100%; display: grid; gap: 8px; }
+  .yo-phone .ap-row {
+    display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; border-radius: 14px;
+    background: rgba(35, 6, 55, 0.3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    font: 700 calc(var(--pw) * 0.042)/1.2 'Montserrat', sans-serif;
+  }
+  .yo-phone .ap-row i { font-style: normal; opacity: 0.78; }
+  .yo-phone .ap-row.ok i { color: #2ECC71; font-weight: 900; opacity: 1; }
+
+  /* ---- Tutorial gesture hints (Intro.swift tap/swipe + scriptable demo pointer) ---- */
+  .yo-phone .gesture-hint { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
   .yo-phone .gh-tap, .yo-phone .gh-swipe { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease; }
   .yo-phone[data-gesture='tap'] .gh-tap { opacity: 1; }
   .yo-phone[data-gesture='swipe'] .gh-swipe { opacity: 1; }
@@ -865,6 +1196,40 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     55%, 70% { transform: translate3d(calc(var(--pw) * 0.28), 0, 0) scale(0.9); opacity: 1; }
     92%, 100% { transform: translate3d(calc(var(--pw) * 0.78), 4px, 0) scale(0.95); opacity: 0; }
   }
+
+  /* Scriptable demo pointer */
+  .yo-phone .demo-ptr { position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s ease; }
+  .yo-phone .demo-ptr.on { opacity: 1; }
+  .yo-phone .dp-hand {
+    left: 0; top: 0;
+    margin: -4px 0 0 -12px;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .yo-phone .dp-ring {
+    position: absolute;
+    left: 0; top: 0;
+    width: calc(var(--pw) * 0.2);
+    height: calc(var(--pw) * 0.2);
+    margin: calc(var(--pw) * -0.1) 0 0 calc(var(--pw) * -0.1);
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 2.5px solid rgba(255, 255, 255, 0.92);
+    opacity: 0;
+  }
+  .yo-phone .dp-ring.pop { animation: yp-dp-pop 0.55s ease-out; }
+  @keyframes yp-dp-pop {
+    0% { transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0) scale(0.28); opacity: 0.95; }
+    100% { transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0) scale(1.1); opacity: 0; }
+  }
+  .yo-phone .dp-rail {
+    position: absolute;
+    width: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.4);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .yo-phone .dp-rail.on { opacity: 1; }
 
   @media (prefers-reduced-motion: reduce) {
     .yo-phone *, .yo-phone *::before, .yo-phone *::after { transition: none !important; animation: none !important; }

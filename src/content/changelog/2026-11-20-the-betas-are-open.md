@@ -1,5 +1,5 @@
 ---
-title: The betas are open.
+title: Yo is back & betas are open.
 date: 2026-11-20
 image: /img/changelog/yo-is-back.png
 alt: "Yo. It's just that simple. Again. A phone with colourful rows of names."

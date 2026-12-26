@@ -1,17 +1,7 @@
 ---
 // "How to Yo": Station 3 on the home page (the hero's YoPhone glides diagonally here on the left, the three core steps
 // sit on the right, each showing its screen and animated gesture hint, followed by a link to /p/how-to).
-import YoPhone, { type Entry } from '../mockups/yo-phone/YoPhone.astro';
-
-const names: Entry[] = [
-  'LEO',
-  'MIA',
-  { group: 'FAMILY', members: ['MOM', 'DAD', 'LILY', 'GRANDPA'] },
-  'YoGPT',
-  { group: 'BFFS 💃', members: ['TOM', 'ANNA', 'PETER', 'LUKAS', 'SOPHIA'] },
-  'IFTTT',
-  'ZOE',
-];
+import YoPhone from '../mockups/yo-phone/YoPhone.astro';
 
 const steps = [
   { screen: 'signup', camera: false, gesture: 'none', title: 'Pick a name.' },
@@ -23,7 +13,7 @@ const first = 1; // "Tap to send Yo." shown first, with the tap impulse
 <section class="how" id="how-to" aria-labelledby="how-title" data-step={first + 1}>
   <div class="inner">
     <div class="tiltbox">
-      <YoPhone names={names} screens={['list', 'signup', 'locked', 'code']} screen={steps[first].screen} class="how-phone" />
+      <YoPhone screens={['list', 'signup', 'locked', 'code']} screen={steps[first].screen} class="how-phone" />
     </div>
     <div class="side">
       <h2 id="how-title">How to <em>Yo</em></h2>
@@ -46,7 +36,7 @@ const first = 1; // "Tap to send Yo." shown first, with the tap impulse
             <span class="num arrow" aria-hidden="true">
               <svg viewBox="0 0 20 20" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" /></svg>
             </span>
-            <b>Learn all secrets</b>
+            <b>How to <em>Yo</em> &amp; FAQ</b>
           </a>
         </li>
       </ol>
@@ -70,7 +60,6 @@ const first = 1; // "Tap to send Yo." shown first, with the tap impulse
     section.querySelector<HTMLElement>('.tiltbox')!.style.transform = `rotate(${rests[current]}deg)`;
 
     const applyTo = (p: YoPhone, li: HTMLLIElement) => {
-      p.previewGroup(false);
       p.show(li.dataset.screen ?? 'list');
       p.setCamera(li.dataset.camera === 'true');
       p.setGesture((li.dataset.gesture as 'none' | 'tap' | 'swipe') ?? 'none');
@@ -192,7 +181,8 @@ const first = 1; // "Tap to send Yo." shown first, with the tap impulse
     font-size: 17px;
   }
   .secrets a:hover .arrow { transform: translateX(2px); }
-  .secrets b { font: 800 clamp(1.02rem, 4vw, 1.2rem)/1.2 'Montserrat', sans-serif; color: #F1C40F; }
+  .secrets b { font: 800 clamp(1.02rem, 4vw, 1.2rem)/1.2 'Montserrat', sans-serif; color: #fff; }
+  .secrets b :global(em) { color: #F1C40F; }
 
   @media (min-width: 800px) {
     .inner { flex-direction: row; justify-content: center; gap: clamp(48px, 8vw, 112px); }

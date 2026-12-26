@@ -12,9 +12,9 @@ const rows = [
   { name: 'LEO', c: '#1ABC9C' },
   { name: 'MIA', c: '#2ECC71' },
   { name: '#FAMILY', c: '#3498DB' },
-  { name: 'YoGPT', c: '#16A085' },
   { name: '#BFFS 💃', c: '#34495E' },
-  { name: 'IFTTT', c: '#2980B9' },
+  { name: 'EMMA', c: '#16A085' },
+  { name: 'MAXIMILIAN', c: '#2980B9' },
   { name: 'ZOE', c: '#8E44AD' },
 ];
 const style = [width && `--w:${width}`, tilt && `--tilt:${tilt}deg`].filter(Boolean).join(';') || undefined;
@@ -153,6 +153,8 @@ const style = [width && `--w:${width}`, tilt && `--tilt:${tilt}deg`].filter(Bool
     overflow: hidden;
     height: calc(var(--pw) * 2.1);
     border-radius: calc(var(--pw) * 0.102);
+    -webkit-clip-path: inset(0 round calc(var(--pw) * 0.102));
+    clip-path: inset(0 round calc(var(--pw) * 0.102));
     background: #9B59B6;
     isolation: isolate;
   }

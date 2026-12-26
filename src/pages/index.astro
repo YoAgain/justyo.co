@@ -3,7 +3,6 @@
 // Yo, What Yo does (features + E2E security) and How to Yo (the hero's phone travels down across all three stations
 // as you scroll), Yo Philosophy, the questions, and the store buttons once more at the end with the press kit.
 import AsSeenOn from '../components/AsSeenOn.astro';
-import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
@@ -12,19 +11,9 @@ import PressKit from '../components/PressKit.astro';
 import StoreButtons from '../components/StoreButtons.astro';
 import WhatYoDoes from '../components/WhatYoDoes.astro';
 import YoPhilosophy from '../components/YoPhilosophy.astro';
-import YoPhone, { type Entry } from '../mockups/yo-phone/YoPhone.astro';
+import YoPhone from '../mockups/yo-phone/YoPhone.astro';
 
-const homeNames: Entry[] = [
-  'LEO',
-  'MIA',
-  { group: 'FAMILY', members: ['MOM', 'DAD', 'LILY', 'GRANDPA'] },
-  'YoGPT',
-  { group: 'BFFS 💃', members: ['TOM', 'ANNA', 'PETER', 'LUKAS', 'SOPHIA'] },
-  'IFTTT',
-  'ZOE',
-];
-
-const description = "Yo is back: the app that only sends Yo. One tap, photos & video, groups & services, end-to-end encrypted, no phone number. Open source.";
+const description = "Yo is back: the app that only sends Yo. One tap, photos & video, friends & groups, end-to-end encrypted, no phone number. Open source.";
 // For search engines: the site, and Yo as a mobile app (free, on the App Store and Google Play).
 const ld = JSON.stringify({
   '@context': 'https://schema.org',
@@ -99,12 +88,49 @@ const ld = JSON.stringify({
       .tag em { font-style: normal; color: #F1C40F; }
       .device { display: flex; justify-content: center; --w: 280px; }
 
+      /* Big playful link to How to Yo & FAQ before the final CTA */
+      .howto-cta {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 24px 20px 0;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: center;
+      }
+      .howto-cta a {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 28px 16px 22px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.13);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 36px -20px rgba(40, 5, 70, 0.7);
+        text-decoration: none;
+        font: 900 clamp(1.35rem, 4.8vw, 2rem)/1.1 'Montserrat', sans-serif;
+        letter-spacing: -0.01em;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+      .howto-cta a:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+      .howto-cta a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 4px; }
+      .howto-cta em { font-style: normal; color: #F1C40F; }
+      .howto-cta .go-ic {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        flex: none;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #FFE36E, #F1C40F);
+        color: #8E44AD;
+        box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+      }
+
       /* The end: get Yo */
       .cta {
         max-width: 1000px;
         margin: 0 auto;
         box-sizing: border-box;
-        padding: 112px 20px 72px;
+        padding: 72px 20px 72px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -149,10 +175,10 @@ const ld = JSON.stringify({
       <section class="hero">
         <div class="pitch">
           <h1><button id="yo" aria-label="Yo">Yo</button><span class="tag">It's that simple. <em>Again.</em></span></h1>
-          <StoreButtons fdroid />
+          <StoreButtons />
         </div>
         <div class="device">
-          <div class="traveller"><div class="spin"><YoPhone names={homeNames} tilt={-3} autoplay screens={['list', 'signup', 'locked', 'code']} /></div></div>
+          <div class="traveller"><div class="spin"><YoPhone tilt={-3} autoplay screens={['list', 'signup', 'locked', 'code']} /></div></div>
         </div>
       </section>
 
@@ -164,10 +190,18 @@ const ld = JSON.stringify({
 
       <YoPhilosophy />
 
-      <Faq />
+      <div class="howto-cta">
+        <a href="/p/how-to">
+          <span>How to <em>Yo</em> &amp; FAQ</span>
+          <span class="go-ic" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" /></svg>
+          </span>
+        </a>
+      </div>
+
       <section class="cta" aria-labelledby="cta-title">
         <h2 id="cta-title">Just Yo.</h2>
-        <StoreButtons fdroid><PressKit part="button" /></StoreButtons>
+        <StoreButtons><PressKit part="button" /></StoreButtons>
       </section>
       <PressKit part="panel" />
     </main>
@@ -205,7 +239,7 @@ const ld = JSON.stringify({
         let s1Start = 0, s1End = 1, s2Start = 2, s2End = 3;
         let lastZone: 'hero' | 'what' | 'how' = 'hero';
 
-        const whatRests = [0, -2, 2, -2.5];
+        const whatRests = [0, -2.2, 2.2];
         const howRests = [2.5, 0, -2.5];
 
         const syncZoneState = (zone: 'hero' | 'what' | 'how') => {
@@ -214,11 +248,10 @@ const ld = JSON.stringify({
           if (zone === 'hero') {
             spin.style.transform = 'rotate(0deg)';
             ctrl.setGesture('none');
-            ctrl.previewGroup(false);
             ctrl.setCamera(false);
             ctrl.show('list');
           } else if (zone === 'what') {
-            const items = [...document.querySelectorAll<HTMLLIElement>('.what .points li:not(.more)')];
+            const items = [...document.querySelectorAll<HTMLLIElement>('.what .points li')];
             const idx = Math.max(0, items.findIndex((el) => el.classList.contains('on')));
             const li = items[idx];
             spin.style.transform = `rotate(${whatRests[idx] ?? 0}deg)`;
@@ -226,7 +259,6 @@ const ld = JSON.stringify({
               ctrl.setGesture('none');
               ctrl.show(li.dataset.screen ?? 'list');
               ctrl.setCamera(li.dataset.camera === 'true');
-              ctrl.previewGroup(li.dataset.group === 'true');
             }
           } else {
             const items = [...document.querySelectorAll<HTMLLIElement>('.how .steps li:not(.secrets)')];
@@ -234,7 +266,6 @@ const ld = JSON.stringify({
             const li = items[idx];
             spin.style.transform = `rotate(${howRests[idx] ?? 0}deg)`;
             if (li) {
-              ctrl.previewGroup(false);
               ctrl.show(li.dataset.screen ?? 'list');
               ctrl.setCamera(li.dataset.camera === 'true');
               ctrl.setGesture((li.dataset.gesture as 'none' | 'tap' | 'swipe') ?? 'none');
