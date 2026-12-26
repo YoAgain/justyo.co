@@ -455,7 +455,8 @@ export class YoPhone {
 
       // Normal list mode: horizontal bar swipe (right-to-left for Block & Trash / Leave, left-to-right for activity)
       const btnsEl = li.querySelector<HTMLElement>('.sw-btns');
-      const actionW = btnsEl?.offsetWidth || (bar.members ? 0.27 : 0.54) * pw;
+      const scrW = this.root.querySelector<HTMLElement>('.screen')?.clientWidth || pw;
+      const actionW = btnsEl?.getBoundingClientRect().width || (bar.members ? 0.27 : 0.54) * scrW;
       const startOpen = this.swipedBar === bar;
       if (this.swipedBar && this.swipedBar !== bar) this.closeSwipe();
       const base = startOpen ? -actionW : 0;
@@ -481,6 +482,9 @@ export class YoPhone {
 
         li.classList.toggle('peeking', currentOffset > 2);
         li.classList.toggle('swiping', currentOffset < -2);
+        if (btnsEl && currentOffset < 0) {
+          btnsEl.style.width = `${Math.max(actionW, -currentOffset + 1)}px`;
+        }
         bar.head.style.transform = `translate3d(${currentOffset}px, 0, 0)`;
       };
 
@@ -506,14 +510,18 @@ export class YoPhone {
 
   private openSwipeOn(bar: Bar, actionW?: number) {
     if (this.swipedBar && this.swipedBar !== bar) this.closeSwipe(this.swipedBar);
-    const pw = this.root.clientWidth || 280;
+    const scrW = this.root.querySelector<HTMLElement>('.screen')?.clientWidth || 260;
     const btns = bar.li.querySelector<HTMLElement>('.sw-btns');
-    const w = actionW ?? (btns?.offsetWidth || (bar.members ? 0.27 : 0.54) * pw);
+    if (btns) btns.style.removeProperty('width');
+    const w = actionW ?? (btns?.getBoundingClientRect().width || (bar.members ? 0.27 : 0.54) * scrW);
     this.swipedBar = bar;
     bar.li.classList.remove('peeking', 'dragging');
     bar.li.classList.add('swiping', 'swiped-open');
-    if (btns) btns.inert = false;
-    bar.head.style.transform = `translate3d(${-w}px, 0, 0)`;
+    if (btns) {
+      btns.inert = false;
+      btns.style.width = `${Math.ceil(w) + 1}px`;
+    }
+    bar.head.style.transform = `translate3d(${-Math.floor(w)}px, 0, 0)`;
   }
 
   closeSwipe(target?: Bar) {
@@ -522,7 +530,10 @@ export class YoPhone {
     if (this.swipedBar === bar) this.swipedBar = undefined;
     bar.li.classList.remove('dragging', 'peeking', 'swiping', 'swiped-open');
     const btns = bar.li.querySelector<HTMLElement>('.sw-btns');
-    if (btns) btns.inert = true;
+    if (btns) {
+      btns.inert = true;
+      btns.style.removeProperty('width');
+    }
     bar.head.style.transform = '';
   }
 
