@@ -55,10 +55,10 @@ const ld = JSON.stringify({
     </style>
   </head>
   <body>
-    <Header current="/p/changelog" />
+    <Header current="/p/story" />
     <main>
       <article>
-        <a class="back" href="/p/changelog">‹ What's new</a>
+        <a class="back" href="/p/story#news">‹ What's new</a>
         <time datetime={iso(date)}>{long(date)}</time>
         <h1>{title}</h1>
         {image && <img class="hero" src={image} alt={alt ?? ''} width="960" height="540" decoding="async" />}

@@ -1,8 +1,7 @@
 ---
-// The site header: a 5-tab pill menu (Yo, Yo Apps, How to Yo, Yo Story, Yo News; keys 1–5 switch between them) where
+// The site header: a 3-tab pill menu (Yo, How to Yo, Yo Story; keys 1–3 switch between them) where
 // the single "Yo" glides smoothly to whichever item is active, hovered or focused (leaving a compact home icon on the
-// first tab while Yo is away), plus "Get Yo" (dropdown for iOS App Store, Android Play Store, F-Droid), @YoApp on X
-// and GitHub on the right.
+// first tab while Yo is away), plus "Get Yo" (dropdown for iOS App Store, Android Play Store, F-Droid) on the right.
 import { stores } from '../data/stores';
 
 interface Props { current?: string }
@@ -10,10 +9,8 @@ const { current } = Astro.props;
 
 const items = [
   { href: '/', label: '', aria: 'Yo', side: 'only' },
-  { href: '/p/apps', label: 'Apps', aria: 'Yo Apps', side: 'left' },
   { href: '/p/how-to', label: 'How to', aria: 'How to Yo', side: 'right' },
   { href: '/p/story', label: 'Story', aria: 'Yo Story', side: 'left' },
-  { href: '/p/changelog', label: 'News', aria: 'Yo News', side: 'left' },
 ] as const;
 
 const activeIndex = items.findIndex((i) => i.href === current);
@@ -73,12 +70,6 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
         </a>
       </div>
     </details>
-    <a class="ic" href="https://x.com/YoApp" target="_blank" rel="noopener" aria-label="Yo on X" title="@YoApp on X">
-      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.34l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>
-    </a>
-    <a class="ic" href="https://github.com/YoAgain/yo" target="_blank" rel="noopener" aria-label="Yo on GitHub">
-      <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-    </a>
   </div>
 </header>
 <script is:inline define:vars={{ paths: items.map((i) => i.href) }}>
@@ -336,14 +327,11 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
     transition: none !important;
   }
 
-  .ends { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
-  .ic, .pill { color: #fff; text-decoration: none; border-radius: 999px; transition: background 0.15s, color 0.15s; }
-  .ic { display: grid; place-items: center; width: 36px; height: 36px; }
-  .ic svg { width: 18px; height: 18px; }
-  .ic:hover { background: rgba(255, 255, 255, 0.14); }
+  .ends { grid-column: 3; justify-self: end; display: flex; align-items: center; }
+  .pill { color: #fff; text-decoration: none; border-radius: 999px; transition: background 0.15s, color 0.15s; }
 
   /* "Get Yo" dropdown menu */
-  .get-yo { position: relative; margin-right: 4px; }
+  .get-yo { position: relative; }
   .get-yo summary { list-style: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
   .get-yo summary::-webkit-details-marker { display: none; }
   .pill {
@@ -388,15 +376,14 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
   a:focus-visible, summary:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
   b { font-weight: 900; }
 
-  @media (max-width: 780px) { .get-yo { display: none; } }
-  @media (max-width: 600px) {
+  @media (max-width: 560px) {
     .site {
       display: flex; justify-content: center; align-items: center;
       padding-inline: 10px;
     }
     .ends { display: none; }
-    nav { --home-ic-size: 14px; height: 36px; font-size: 0.79rem; gap: 1px; }
-    nav a { padding: 0 9.5px; }
+    nav { --home-ic-size: 14px; height: 36px; font-size: 0.84rem; gap: 2px; }
+    nav a { padding: 0 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .nav-pill, .yo-rover, .home-slot, .home-ic, .yo-slot, nav a, .chev, .get-menu { transition: none !important; animation: none !important; }

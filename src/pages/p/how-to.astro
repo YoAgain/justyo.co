@@ -1,29 +1,83 @@
 ---
-// /p/how-to ("How to Yo"): calm 2-column stage on one single screen — ONE combined accordion on the left (Basics,
-// Camera, Everywhere, Services, Account, FAQ — expanding the chosen section in place) and the ONE real, interactive
-// <YoPhone /> on the right (crossfading to a large interactive Apple Watch for the Watch topic).
+// /p/how-to ("How to Yo"): calm 2-column hub on one single screen — ONE combined accordion on the left (Apps &
+// Services separated cleanly from Basics [open by default], Camera, Everywhere, Account & FAQ) and the live interactive
+// device stage on the right (<YoPhone />, switching to <AndroidPhone /> for Android or Apple Watch for Watch).
 import Footer from '../../components/Footer.astro';
 import Head from '../../components/Head.astro';
 import Header from '../../components/Header.astro';
 import TechDetails from '../../components/TechDetails.astro';
+import { services as fetchServices } from '../../data/services';
+import { stores } from '../../data/stores';
+import AndroidPhone from '../../mockups/android-phone/AndroidPhone.astro';
 import YoPhone from '../../mockups/yo-phone/YoPhone.astro';
+
+const API = 'https://api.justyo.app';
+const rawServices = await fetchServices();
+// Put bridges (like IFTTT) and YoGPT/PING first, tests last.
+const initialServices = [...rawServices].sort((a, b) => {
+  const rank = (s: typeof a) => (s.bridge ? 0 : /test/i.test(s.name) ? 2 : 1);
+  return rank(a) - rank(b) || a.name.localeCompare(b.name);
+});
+
+type ActionLink = { label: string; href: string; external?: boolean };
 
 type Item = {
   id: string;
   title: string;
   secret?: boolean;
   soon?: boolean;
+  logo?: string | null;
+  badgeIcon?: 'apple' | 'android';
   hint: string;
+  links?: ActionLink[];
 };
 
 type Chapter = {
   key: string;
   label: string;
   soon?: boolean;
+  dividerAfter?: boolean;
   items: Item[];
 };
 
 const chapters: Chapter[] = [
+  {
+    key: 'apps',
+    label: 'Apps',
+    items: [
+      {
+        id: 'app-ios',
+        title: 'iPhone & iPad.',
+        badgeIcon: 'apple',
+        hint: 'iPhone, iPad, Apple Watch, Widgets & Siri.',
+        links: [{ label: 'App Store ↗', href: stores.iphone, external: true }],
+      },
+      {
+        id: 'app-android',
+        title: 'Android.',
+        badgeIcon: 'android',
+        hint: 'Widgets, Passkeys — Google Play or Google-free.',
+        links: [
+          { label: 'Google Play ↗', href: stores.android, external: true },
+          { label: 'F-Droid ↗', href: stores.fdroid, external: true },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'services',
+    label: 'Services',
+    soon: true,
+    dividerAfter: true,
+    items: initialServices.map((s) => ({
+      id: `svc:${s.name}`,
+      title: s.name,
+      soon: Boolean(s.bridge),
+      logo: s.logo ? `${API}${s.logo}` : null,
+      hint: s.about,
+      links: [{ label: s.bridge ? 'Connect →' : 'Open →', href: `/p/services/${encodeURIComponent(s.name.toLowerCase())}` }],
+    })),
+  },
   {
     key: 'basics',
     label: 'Basics',
@@ -57,16 +111,6 @@ const chapters: Chapter[] = [
     ],
   },
   {
-    key: 'services',
-    label: 'Services',
-    soon: true,
-    items: [
-      { id: 'ifttt', title: 'IFTTT.', soon: true, hint: 'Trigger applets with a Yo.' },
-      { id: 'yogpt', title: 'YoGPT.', hint: 'Add YoGPT and tap.' },
-      { id: 'all-services', title: 'All Services.', soon: true, hint: 'Bots & tools you can Yo.' },
-    ],
-  },
-  {
     key: 'account',
     label: 'Account',
     items: [
@@ -87,12 +131,19 @@ const chapters: Chapter[] = [
   },
 ];
 
+// Default expanded section when visiting /p/how-to without a hash: Basics!
+const defaultChapterIdx = chapters.findIndex((c) => c.key === 'basics');
+
 const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
 const handPath =
   'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z';
+const applePath =
+  'M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.24.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.47-3.72zM14.07 5.85c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.83 1.02.08 2.07-.52 2.71-1.29z';
+const playPath =
+  'M4.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l9.3-9.7zM15.1 13.2l2.9 3-11.2 6.3c-.5.3-1 .3-1.4.1zM15.1 10.8 5.4 1.4c.4-.2.9-.2 1.4.1l11.2 6.3zM19.1 8.5l2.4 1.4c.9.5.9 1.8 0 2.3l-2.4 1.4-3.2-3.3z';
 
 const description =
-  'How to Yo & FAQ: every gesture, secret and answer in Yo — one-tap Yos, bar swipes, 2-second photo undo, slide-to-zoom video, hold-to-zoom photos, widgets, Apple Watch and encryption.';
+  'How to Yo, Apps, Services & FAQ: every gesture, secret and download for Yo on iPhone, iPad, Apple Watch and Android.';
 ---
 <!doctype html>
 <html lang="en">
@@ -119,14 +170,14 @@ const description =
         width: 100%;
         max-width: 980px;
         margin: 0 auto;
-        padding: 72px 16px 12px;
+        padding: 70px 16px 10px;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
 
-      /* 2-column balance like the home page: phone on top on mobile, accordion left & phone right on desktop */
+      /* 2-column balance: phone on top on mobile, accordion left & device right on desktop */
       .arena {
         display: flex;
         flex-direction: column-reverse;
@@ -139,27 +190,32 @@ const description =
         max-width: 28rem;
       }
       h1 {
-        margin: 0 0 14px;
-        font: 900 clamp(2rem, 6.4vw, 3.1rem)/1.05 'Montserrat', sans-serif;
+        margin: 0 0 12px;
+        font: 900 clamp(1.95rem, 6.2vw, 3rem)/1.05 'Montserrat', sans-serif;
         letter-spacing: -0.015em;
         text-align: center;
       }
       h1 em, .accordion :global(em) { font-style: normal; color: #F1C40F; }
 
-      /* Combined Accordion */
+      /* Combined Accordion (Apps & Services separated cleanly from How to & FAQ) */
       .accordion {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
+      }
+      .acc-sep {
+        height: 1px;
+        margin: 5px 12px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
       }
       .acc-group {
-        border-radius: 20px;
+        border-radius: 19px;
         background: rgba(50, 10, 80, 0.16);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
         transition: background 0.22s ease;
       }
       .acc-group.open {
-        background: rgba(50, 10, 80, 0.24);
+        background: rgba(50, 10, 80, 0.25);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
 
@@ -172,16 +228,16 @@ const description =
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 10px 16px;
-        border-radius: 20px;
-        font: 800 0.92rem/1.2 'Montserrat', sans-serif;
-        color: rgba(255, 255, 255, 0.78);
+        padding: 9px 15px;
+        border-radius: 19px;
+        font: 800 0.9rem/1.2 'Montserrat', sans-serif;
+        color: rgba(255, 255, 255, 0.8);
         transition: color 0.18s ease, background 0.18s ease;
       }
       .acc-head:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
       .acc-group.open .acc-head {
         color: #FFE36E;
-        padding-bottom: 6px;
+        padding-bottom: 5px;
       }
       .acc-group.open .acc-head:hover { background: transparent; }
       .acc-head:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
@@ -192,7 +248,7 @@ const description =
         border-radius: 999px;
         background: rgba(241, 196, 15, 0.22);
         color: #FFE36E;
-        font: 900 9px/1 'Montserrat', sans-serif;
+        font: 900 8.5px/1 'Montserrat', sans-serif;
         letter-spacing: 0.06em;
         text-transform: uppercase;
       }
@@ -221,29 +277,29 @@ const description =
         display: grid;
         gap: 2px;
       }
-      .steps li > .row {
+      .steps :global(li > .row) {
         box-sizing: border-box;
         width: 100%;
         display: grid;
         grid-template-columns: 28px 1fr;
         align-items: center;
         gap: 11px;
-        padding: 7px 10px;
+        padding: 6.5px 10px;
         border-radius: 14px;
         cursor: pointer;
-        opacity: 0.62;
+        opacity: 0.64;
         transition: opacity 0.2s ease, background-color 0.2s ease;
       }
-      .steps li > .row:hover { opacity: 0.9; }
-      .steps li > .row:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-      .steps .on > .row {
+      .steps :global(li > .row:hover) { opacity: 0.92; }
+      .steps :global(li > .row:focus-visible) { outline: 2px solid #F1C40F; outline-offset: 2px; }
+      .steps :global(.on > .row) {
         opacity: 1;
         padding-block: 8px;
         background: rgba(255, 255, 255, 0.14);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
       }
 
-      .num {
+      .steps :global(.num) {
         width: 28px;
         height: 28px;
         border-radius: 50%;
@@ -252,22 +308,26 @@ const description =
         background: rgba(255, 255, 255, 0.2);
         color: #fff;
         font: 900 13px/1 'Montserrat', sans-serif;
+        overflow: hidden;
         transition: background 0.2s ease, color 0.2s ease;
       }
-      .steps .on .num {
+      .steps :global(.num svg) { width: 15px; height: 15px; }
+      .steps :global(.num img) { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
+      .steps :global(.num.has-logo) { border-radius: 8px; background: rgba(255, 255, 255, 0.92); }
+      .steps :global(.on .num:not(.has-logo)) {
         background: linear-gradient(180deg, #FFE36E, #F1C40F);
         color: #8E44AD;
         box-shadow: inset 0 -1.5px 0 rgba(150, 100, 0, 0.35);
       }
 
-      .t-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-      .t-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
-      .steps b {
-        font: 900 clamp(0.96rem, 3.8vw, 1.14rem)/1.15 'Montserrat', sans-serif;
+      .steps :global(.t-wrap) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .steps :global(.t-line) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .steps :global(b) {
+        font: 900 clamp(0.95rem, 3.7vw, 1.12rem)/1.15 'Montserrat', sans-serif;
         letter-spacing: -0.005em;
         white-space: nowrap;
       }
-      .tag {
+      .steps :global(.tag) {
         flex: none;
         padding: 3px 7px;
         border-radius: 999px;
@@ -276,26 +336,49 @@ const description =
         text-transform: uppercase;
         white-space: nowrap;
       }
-      .tag.secret {
+      .steps :global(.tag.secret) {
         background: linear-gradient(180deg, #FFE36E, #F1C40F);
         color: #8E44AD;
         box-shadow: inset 0 -1px 0 rgba(150, 100, 0, 0.35);
       }
-      .tag.soon {
+      .steps :global(.tag.soon) {
         background: rgba(255, 255, 255, 0.18);
         color: #fff;
       }
 
-      .hint {
+      .steps :global(.row-acts) {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: none;
+      }
+      .steps :global(.act-pill) {
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        color: #FFE36E;
+        text-decoration: none;
+        font: 800 0.74rem/1.1 'Montserrat', sans-serif;
+        white-space: nowrap;
+        transition: background 0.15s, color 0.15s;
+      }
+      .steps :global(.act-pill:hover) {
+        background: #fff;
+        color: #8E44AD;
+      }
+
+      .steps :global(.hint) {
         display: none;
-        font: 600 clamp(0.8rem, 2.2vw, 0.88rem)/1.32 'Montserrat', sans-serif;
+        font: 600 clamp(0.79rem, 2.2vw, 0.87rem)/1.32 'Montserrat', sans-serif;
         opacity: 0.92;
       }
-      .steps .on .hint { display: block; }
-      .hint :global(a) { color: #FFE36E; font-weight: 800; text-decoration: none; }
-      .hint :global(a:hover) { text-decoration: underline; text-underline-offset: 3px; }
+      .steps :global(.on .hint) { display: block; }
+      .steps :global(.hint a) { color: #FFE36E; font-weight: 800; text-decoration: none; }
+      .steps :global(.hint a:hover) { text-decoration: underline; text-underline-offset: 3px; }
 
-      /* Right column: the ONE real interactive <YoPhone /> + large Apple Watch companion */
+      /* Right column: live interactive Device Stage (<YoPhone />, <AndroidPhone />, Apple Watch) */
       .stage-wrap {
         --w: clamp(208px, 56vw, 240px);
         position: relative;
@@ -303,22 +386,29 @@ const description =
         place-items: center;
         will-change: transform;
       }
-      .phone-holder, .watch-holder {
+      .phone-holder, .android-holder, .watch-holder {
         grid-area: 1 / 1;
+        position: relative;
         transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .watch-holder {
+      .android-holder, .watch-holder {
         display: flex;
         flex-direction: column;
         align-items: center;
         opacity: 0;
-        transform: scale(0.9);
+        transform: scale(0.92);
         pointer-events: none;
       }
+      .stage-wrap.is-android .phone-holder,
       .stage-wrap.is-watch .phone-holder {
         opacity: 0;
         transform: scale(0.92);
         pointer-events: none;
+      }
+      .stage-wrap.is-android .android-holder {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
       }
       .stage-wrap.is-watch .watch-holder {
         opacity: 1;
@@ -329,6 +419,42 @@ const description =
         animation-play-state: paused !important;
       }
 
+      /* Mini Apple Watch companion docked next to YoPhone when Apps > iPhone & iPad is active */
+      .mini-watch {
+        position: absolute;
+        right: -38px;
+        bottom: 16px;
+        z-index: 6;
+        width: 110px;
+        padding: 5.5px;
+        box-sizing: border-box;
+        border-radius: 26px;
+        background: linear-gradient(150deg, #5d4d6a 0%, #261d2c 45%, #120d16 100%);
+        box-shadow:
+          inset 0 0 0 1.5px rgba(255, 255, 255, 0.3),
+          inset 0 0 0 3px #0a070d,
+          0 22px 40px -14px rgba(25, 0, 45, 0.92);
+        opacity: 0;
+        transform: translateY(10px) scale(0.88) rotate(3.5deg);
+        pointer-events: none;
+        transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .stage-wrap.is-ios-app .mini-watch {
+        opacity: 1;
+        transform: rotate(3.5deg);
+        pointer-events: auto;
+      }
+      .mw-face {
+        border-radius: 20px;
+        background: #130c19;
+        padding: 7px 6px 6px;
+        display: grid;
+        gap: 3.5px;
+      }
+      .mw-head { display: flex; justify-content: space-between; padding: 0 3px 1px; font: 800 8.5px/1 'Montserrat', sans-serif; color: #C78CE3; }
+      .mw-bar { height: 22px; border-radius: 7px; display: grid; place-items: center; font: 800 10px/1 'Montserrat', sans-serif; }
+
+      /* Large Apple Watch Stage (Everywhere > Apple Watch) */
       .band {
         width: calc(var(--w) * 0.48);
         height: calc(var(--w) * 0.24);
@@ -416,26 +542,27 @@ const description =
       }
 
       @media (min-width: 820px) {
-        main { padding: 72px 24px 8px; }
+        main { padding: 68px 24px 6px; }
         .arena {
           flex-direction: row;
           justify-content: center;
           align-items: center;
           gap: clamp(48px, 8vw, 104px);
         }
-        .side { max-width: 26.5rem; }
+        .side { max-width: 27rem; }
         h1 {
           text-align: left;
           padding-left: 14px;
-          margin-bottom: 16px;
+          margin-bottom: 14px;
         }
         .stage-wrap {
-          --w: clamp(236px, calc((100svh - 188px) / 2.18), 278px);
+          --w: clamp(234px, calc((100svh - 190px) / 2.18), 276px);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .acc-group, .acc-head, .acc-chev, .acc-body, .steps li > .row, .num, .phone-holder, .watch-holder, .w-hand {
+        .acc-group, .acc-head, .acc-chev, .acc-body, .steps :global(li > .row), .steps :global(.num),
+        .phone-holder, .android-holder, .watch-holder, .mini-watch, .w-hand {
           transition: none !important;
           animation: none !important;
         }
@@ -449,57 +576,91 @@ const description =
         <div class="side">
           <h1>How to <em>Yo</em></h1>
           <div class="accordion">
-            {chapters.map((c, ci) => (
-              <section class:list={['acc-group', { open: ci === 0 }]} data-chapter={c.key}>
-                <button
-                  type="button"
-                  class="acc-head"
-                  id={`acc-${c.key}`}
-                  aria-expanded={ci === 0 ? 'true' : 'false'}
-                  aria-controls={`panel-${c.key}`}
-                >
-                  <span class="ah-left">
-                    <span>{c.label}</span>
-                    {c.soon && <span class="c-soon">Soon</span>}
-                  </span>
-                  <svg class="acc-chev" viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-                <div
-                  class="acc-body"
-                  id={`panel-${c.key}`}
-                  role="region"
-                  aria-labelledby={`acc-${c.key}`}
-                  inert={ci !== 0}
-                >
-                  <div class="acc-inner">
-                    <ol class="steps">
-                      {c.items.map((item, ii) => (
-                        <li class:list={{ on: ii === 0 }} data-scene={item.id}>
-                          <div
-                            class="row"
-                            role="button"
-                            tabindex={0}
-                            aria-pressed={ci === 0 && ii === 0 ? 'true' : 'false'}
-                          >
-                            <span class="num">{c.key === 'faq' ? '?' : ii + 1}</span>
-                            <span class="t-wrap">
-                              <span class="t-line">
-                                <b set:html={hi(item.title)} />
-                                {item.secret && <span class="tag secret">Secret</span>}
-                                {item.soon && <span class="tag soon">Coming soon</span>}
-                              </span>
-                              <span class="hint" set:html={item.hint} />
-                            </span>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-              </section>
-            ))}
+            {chapters.map((c, ci) => {
+              const isOpen = ci === defaultChapterIdx;
+              return (
+                <>
+                  <section class:list={['acc-group', { open: isOpen }]} data-chapter={c.key}>
+                    <button
+                      type="button"
+                      class="acc-head"
+                      id={`acc-${c.key}`}
+                      aria-expanded={isOpen ? 'true' : 'false'}
+                      aria-controls={`panel-${c.key}`}
+                    >
+                      <span class="ah-left">
+                        <span>{c.label}</span>
+                        {c.soon && <span class="c-soon">Soon</span>}
+                      </span>
+                      <svg class="acc-chev" viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <div
+                      class="acc-body"
+                      id={`panel-${c.key}`}
+                      role="region"
+                      aria-labelledby={`acc-${c.key}`}
+                      inert={!isOpen}
+                    >
+                      <div class="acc-inner">
+                        <ol class="steps" data-steps={c.key}>
+                          {c.items.map((item, ii) => (
+                            <li class:list={{ on: ii === 0 }} data-scene={item.id}>
+                              <div
+                                class="row"
+                                role="button"
+                                tabindex={0}
+                                aria-pressed={isOpen && ii === 0 ? 'true' : 'false'}
+                              >
+                                <span class:list={['num', { 'has-logo': Boolean(item.logo) }]}>
+                                  {item.logo ? (
+                                    <img src={item.logo} alt="" loading="lazy" />
+                                  ) : item.badgeIcon === 'apple' ? (
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={applePath}/></svg>
+                                  ) : item.badgeIcon === 'android' ? (
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={playPath}/></svg>
+                                  ) : c.key === 'faq' ? (
+                                    '?'
+                                  ) : c.key === 'services' ? (
+                                    '⚡'
+                                  ) : (
+                                    ii + 1
+                                  )}
+                                </span>
+                                <span class="t-wrap">
+                                  <span class="t-line">
+                                    <b set:html={hi(item.title)} />
+                                    {item.secret && <span class="tag secret">Secret</span>}
+                                    {item.soon && <span class="tag soon">Coming soon</span>}
+                                    {item.links && (
+                                      <span class="row-acts">
+                                        {item.links.map((l) => (
+                                          <a
+                                            class="act-pill"
+                                            href={l.href}
+                                            target={l.external ? '_blank' : undefined}
+                                            rel={l.external ? 'noopener' : undefined}
+                                          >
+                                            {l.label}
+                                          </a>
+                                        ))}
+                                      </span>
+                                    )}
+                                  </span>
+                                  <span class="hint" set:html={item.hint} />
+                                </span>
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  </section>
+                  {c.dividerAfter && <div class="acc-sep" aria-hidden="true"></div>}
+                </>
+              );
+            })}
           </div>
         </div>
 
@@ -510,8 +671,21 @@ const description =
               screens={['list', 'signup', 'code', 'photo-view', 'widgets', 'siri', 'devices', 'passkeys']}
               screen="list"
             />
+            <div class="mini-watch" aria-hidden="true">
+              <div class="mw-face">
+                <div class="mw-head"><span>Yo</span><span>9:41</span></div>
+                <div class="mw-bar" style="background:#1ABC9C">LEO</div>
+                <div class="mw-bar" style="background:#2ECC71">MIA</div>
+                <div class="mw-bar" style="background:#3498DB">#FAMILY</div>
+              </div>
+            </div>
           </div>
-          <div class="watch-holder" role="group" aria-label="Yo on Apple Watch">
+
+          <div class="android-holder" inert>
+            <AndroidPhone tilt={2} />
+          </div>
+
+          <div class="watch-holder" role="group" aria-label="Yo on Apple Watch" inert>
             <span class="band top" aria-hidden="true"></span>
             <div class="w-case">
               <div class="w-scr">
@@ -535,12 +709,17 @@ const description =
       import { playClick } from '../../lib/yo-sound';
       import { getYoPhone } from '../../mockups/yo-phone/yo-phone';
 
+      const API = 'https://api.justyo.app';
       const stageWrap = document.getElementById('stage-wrap')!;
+      const androidHolder = stageWrap.querySelector<HTMLElement>('.android-holder')!;
+      const watchHolder = stageWrap.querySelector<HTMLElement>('.watch-holder')!;
+      const phoneHolder = stageWrap.querySelector<HTMLElement>('.phone-holder')!;
       const phone = getYoPhone(document.getElementById('howto-phone'))!;
       const groups = [...document.querySelectorAll<HTMLElement>('.acc-group')];
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      let activeChapter = 0;
+      const defaultIdx = Math.max(0, groups.findIndex((g) => g.dataset.chapter === 'basics'));
+      let activeChapter = defaultIdx;
       let activeScene = '';
       let pointerReady = false;
       addEventListener('pointermove', () => { pointerReady = true; }, { passive: true });
@@ -552,14 +731,37 @@ const description =
         'widgets-and-siri': 'widgets-lock',
         'undo-yo': 'undo-photo',
         questions: 'faq',
+        ios: 'app-ios',
+        iphone: 'app-ios',
+        ipad: 'app-ios',
+        android: 'app-android',
       };
 
       const setScene = (sceneId: string, dir = 1, animateTilt = true) => {
         if (sceneId === activeScene) return;
         activeScene = sceneId;
         stageWrap.dataset.scene = sceneId;
-        stageWrap.classList.toggle('is-watch', sceneId === 'apple-watch');
-        phone.playDemo(sceneId);
+
+        const isWatch = sceneId === 'apple-watch';
+        const isAndroid = sceneId === 'app-android';
+        const isIosApp = sceneId === 'app-ios';
+
+        stageWrap.classList.toggle('is-watch', isWatch);
+        stageWrap.classList.toggle('is-android', isAndroid);
+        stageWrap.classList.toggle('is-ios-app', isIosApp);
+
+        phoneHolder.inert = isWatch || isAndroid;
+        androidHolder.inert = !isAndroid;
+        watchHolder.inert = !isWatch;
+
+        if (isAndroid || isWatch) {
+          phone.stopDemo();
+        } else if (isIosApp) {
+          phone.playDemo('faq-what'); // clean friend list with subtle tap gesture
+        } else {
+          phone.playDemo(sceneId);
+        }
+
         if (!still && animateTilt) {
           stageWrap.animate(
             [
@@ -586,6 +788,7 @@ const description =
 
         const group = groups[groupIdx];
         const items = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
+        if (!items.length) return;
         const prevStep = items.findIndex((li) => li.classList.contains('on'));
         const clamped = Math.max(0, Math.min(items.length - 1, stepIdx));
 
@@ -600,27 +803,19 @@ const description =
         setScene(nextScene, dir, activeScene !== '');
 
         if (updateHash) {
-          const hash = group.dataset.chapter === 'faq' && clamped === 0 ? '#faq' : `#${nextScene}`;
+          const chKey = group.dataset.chapter!;
+          const hash =
+            clamped === 0 && (chKey === 'apps' || chKey === 'services' || chKey === 'faq')
+              ? `#${chKey}`
+              : nextScene.startsWith('svc:')
+                ? `#${nextScene.slice(4).toLowerCase()}`
+                : `#${nextScene}`;
           history.replaceState(null, '', hash);
         }
       };
 
-      groups.forEach((group, ci) => {
-        const head = group.querySelector<HTMLButtonElement>('.acc-head')!;
+      const bindGroupRows = (group: HTMLElement, ci: number) => {
         const items = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
-
-        head.addEventListener('click', () => {
-          if (activeChapter === ci) return;
-          selectStep(ci, 0, true);
-        });
-        head.addEventListener('keydown', (e) => {
-          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-          e.preventDefault();
-          const next = (ci + (e.key === 'ArrowDown' ? 1 : -1) + groups.length) % groups.length;
-          groups[next].querySelector<HTMLButtonElement>('.acc-head')!.focus();
-          selectStep(next, 0, true);
-        });
-
         items.forEach((li, ii) => {
           const row = li.querySelector<HTMLElement>('.row')!;
           row.addEventListener('click', (e) => {
@@ -642,12 +837,105 @@ const description =
             }
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
             e.preventDefault();
-            const next = (ii + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-            items[next].querySelector<HTMLElement>('.row')!.focus();
+            const curItems = [...group.querySelectorAll<HTMLLIElement>('.steps li')];
+            const next = (ii + (e.key === 'ArrowDown' ? 1 : -1) + curItems.length) % curItems.length;
+            curItems[next].querySelector<HTMLElement>('.row')!.focus();
             selectStep(ci, next, true);
           });
         });
+      };
+
+      groups.forEach((group, ci) => {
+        const head = group.querySelector<HTMLButtonElement>('.acc-head')!;
+        head.addEventListener('click', () => {
+          if (activeChapter === ci) return;
+          selectStep(ci, 0, true);
+        });
+        head.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          const next = (ci + (e.key === 'ArrowDown' ? 1 : -1) + groups.length) % groups.length;
+          groups[next].querySelector<HTMLButtonElement>('.acc-head')!.focus();
+          selectStep(next, 0, true);
+        });
+        bindGroupRows(group, ci);
       });
+
+      // Refresh Services live from api.justyo.app/services so newly published services appear without a rebuild
+      (async () => {
+        const svcGroupIdx = groups.findIndex((g) => g.dataset.chapter === 'services');
+        if (svcGroupIdx < 0) return;
+        const listEl = groups[svcGroupIdx].querySelector<HTMLElement>('[data-steps="services"]');
+        if (!listEl) return;
+        try {
+          const res = await fetch(`${API}/services`, { referrerPolicy: 'no-referrer', credentials: 'omit' });
+          if (!res.ok) return;
+          type LiveSvc = { name: string; about: string; bridge: object | null; logo: string | null };
+          const found: LiveSvc[] = await res.json();
+          if (!Array.isArray(found) || !found.length) return;
+          const sorted = [...found].sort((a, b) => {
+            const rank = (s: LiveSvc) => (s.bridge ? 0 : /test/i.test(s.name) ? 2 : 1);
+            return rank(a) - rank(b) || a.name.localeCompare(b.name);
+          });
+          const prevOn = listEl.querySelector<HTMLElement>('li.on')?.dataset.scene;
+          listEl.replaceChildren(
+            ...sorted.map((s, idx) => {
+              const li = document.createElement('li');
+              const sc = `svc:${s.name}`;
+              li.dataset.scene = sc;
+              if (prevOn ? prevOn === sc : idx === 0) li.classList.add('on');
+
+              const row = document.createElement('div');
+              row.className = 'row';
+              row.setAttribute('role', 'button');
+              row.tabIndex = 0;
+              row.setAttribute('aria-pressed', String(activeChapter === svcGroupIdx && li.classList.contains('on')));
+
+              const num = document.createElement('span');
+              num.className = s.logo ? 'num has-logo' : 'num';
+              if (s.logo) {
+                const img = document.createElement('img');
+                img.src = API + s.logo;
+                img.alt = '';
+                num.append(img);
+              } else {
+                num.textContent = '⚡';
+              }
+
+              const tw = document.createElement('span');
+              tw.className = 't-wrap';
+              const tl = document.createElement('span');
+              tl.className = 't-line';
+              const b = document.createElement('b');
+              b.innerHTML = s.name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\bYo\b/g, '<em>Yo</em>');
+              tl.append(b);
+              if (s.bridge) {
+                const tag = document.createElement('span');
+                tag.className = 'tag soon';
+                tag.textContent = 'Coming soon';
+                tl.append(tag);
+              }
+              const acts = document.createElement('span');
+              acts.className = 'row-acts';
+              const link = document.createElement('a');
+              link.className = 'act-pill';
+              link.href = `/p/services/${encodeURIComponent(s.name.toLowerCase())}`;
+              link.textContent = s.bridge ? 'Connect →' : 'Open →';
+              acts.append(link);
+              tl.append(acts);
+
+              const hint = document.createElement('span');
+              hint.className = 'hint';
+              hint.textContent = s.about;
+              tw.append(tl, hint);
+              row.append(num, tw);
+              li.append(row);
+              return li;
+            }),
+          );
+          bindGroupRows(groups[svcGroupIdx], svcGroupIdx);
+        } catch {}
+      })();
 
       // FAQ encryption link opens the Technical details modal directly
       document.querySelectorAll<HTMLAnchorElement>('[data-faq-tech]').forEach((a) =>
@@ -676,15 +964,20 @@ const description =
       const applyHash = () => {
         const raw = location.hash.replace(/^#/, '').replace(/^group-/, '');
         if (!raw || raw === 'technical-details') return false;
-        const target = aliases[raw] ?? raw;
-        const cIdx = groups.findIndex((g) => g.dataset.chapter === target);
+        const lower = raw.toLowerCase();
+        const target = aliases[lower] ?? raw;
+        const cIdx = groups.findIndex((g) => g.dataset.chapter === target.toLowerCase());
         if (cIdx >= 0) {
           selectStep(cIdx, 0, false);
           return true;
         }
         for (let ci = 0; ci < groups.length; ci++) {
           const items = [...groups[ci].querySelectorAll<HTMLLIElement>('.steps li')];
-          const si = items.findIndex((li) => li.dataset.scene === target);
+          const si = items.findIndex(
+            (li) =>
+              li.dataset.scene === target ||
+              li.dataset.scene?.toLowerCase() === `svc:${lower}`,
+          );
           if (si >= 0) {
             selectStep(ci, si, false);
             return true;
@@ -693,7 +986,7 @@ const description =
         return false;
       };
 
-      if (!applyHash()) selectStep(0, 0, false);
+      if (!applyHash()) selectStep(defaultIdx, 0, false);
       addEventListener('hashchange', applyHash);
     </script>
   </body>

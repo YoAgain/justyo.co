@@ -1555,20 +1555,27 @@ export class YoPhone {
         if (!(await pause(1400))) return;
         if (miaBtn) miaBtn.textContent = 'MIA';
         if (!(await pause(500))) return;
-      } else if (topic === 'ifttt' || topic === 'yogpt' || topic === 'all-services') {
+      } else if (topic === 'ifttt' || topic === 'yogpt' || topic === 'all-services' || topic.startsWith('svc:')) {
         this.setCamera(false);
         this.show('list');
-        const svcName = topic === 'ifttt' ? 'IFTTT' : topic === 'yogpt' ? 'YoGPT' : 'PING';
-        const svcColor = topic === 'ifttt' ? 6 : topic === 'yogpt' ? 4 : 0;
-        const bar = this.ensureTempBar(svcName, svcColor);
+        const rawName = topic.startsWith('svc:')
+          ? topic.slice(4)
+          : topic === 'ifttt'
+            ? 'IFTTT'
+            : topic === 'yogpt'
+              ? 'YoGPT'
+              : 'PING';
+        const hash = [...rawName].reduce((a, c) => a + c.charCodeAt(0), 0);
+        const bar = this.ensureTempBar(rawName, hash % ROWS.length);
+        if (reduced()) return;
         this.movePtr(0.54, 0.13, false);
         if (!(await pause(450))) return;
         this.movePtr(0.5, 0.11, true, true);
         bar.sentWords = 'yo';
         bar.shown = 1;
         this.render(bar);
-        if (!(await pause(900))) return;
-        if (topic !== 'ifttt') {
+        if (!(await pause(850))) return;
+        if (rawName.toUpperCase() !== 'IFTTT') {
           bar.sentWords = '';
           bar.got = 1;
           bar.arrivalAt = ++this.sequence;

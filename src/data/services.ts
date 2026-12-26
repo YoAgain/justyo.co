@@ -1,5 +1,11 @@
 // The services there are when the site is built: from api.justyo.app, else from yo-services.
-type Service = { name: string; about: string };
+export type Service = {
+  name: string;
+  about: string;
+  group?: string;
+  logo?: string | null;
+  bridge?: object | null;
+};
 const REPO = 'YoAgain/yo-services';
 
 async function get(url: string): Promise<Response> {

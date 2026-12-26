@@ -7,8 +7,11 @@ import Head from '../../components/Head.astro';
 import Header from '../../components/Header.astro';
 import Wordmark from '../../components/Wordmark.astro';
 import media from '../../data/media.json';
+import { entries, excerpt, iso, short as shortDate } from '../../lib/changelog';
 import { outlets, markFor } from '../../lib/outlets';
 import IPhone6 from '../../mockups/iphone-6/IPhone6.astro';
+
+const news = await entries();
 
 const fmt = (d: string) =>
   new Date(d.length === 7 ? `${d}-01` : d).toLocaleDateString('en-US', {
@@ -75,7 +78,7 @@ const story = [
   { y: '2015', d: 'Apr', t: 'TV series Silicon Valley builds Bro.', src: ['Business Insider', 'https://www.businessinsider.com/silicon-valley-built-bro-app-2015-4'] },
   { y: '2015', d: 'Jun', t: 'Yo 2.0: groups and photos.', src: ['Yo’s blog', 'https://web.archive.org/web/20150615235009/http://blog.justyo.co/yo-2-0/'] },
   { y: '2021', d: 'Dec', t: 'The original code, open source.', src: ['GitHub', 'https://github.com/YoApp'] },
-  { y: '2026', d: 'Nov', t: 'Yo is back, end-to-end encrypted.', href: '/p/changelog' },
+  { y: '2026', d: 'Nov', t: 'Yo is back, end-to-end encrypted.', href: '#news' },
   { y: '2026', d: 'Dec', t: 'Back on the App Store.', src: ['TechCrunch', 'https://techcrunch.com/2026/12/04/yo-is-back-to-remind-us-of-a-time-when-the-internet-was-fun/'] },
 ];
 const description =
@@ -264,8 +267,32 @@ const description =
       .io { display: block; font: 700 10.5px/1.4 'Montserrat', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
       .it { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.3; }
 
+      /* What's new (changelog releases) */
+      .news-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+      .news-card {
+        display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 24px; color: #fff; text-decoration: none;
+        background: linear-gradient(165deg, #AE7BC8 0%, #9C5DB8 55%, #8B45A8 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 24px -16px rgba(55, 12, 85, 0.7);
+        transition: transform 0.15s;
+      }
+      .news-card.pic { padding: 14px 24px 14px 14px; }
+      .news-card:hover { transform: translateY(-1px); }
+      .news-card:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+      .news-card img { flex: none; width: 120px; height: 86px; object-fit: cover; border-radius: 13px; }
+      .nc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+      .nc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .nc-row strong { font: 900 1.15rem/1.25 'Montserrat', sans-serif; }
+      .nc-ex {
+        font: 500 14.5px/1.45 'Montserrat', sans-serif; opacity: 0.88;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      @media (max-width: 560px) {
+        .news-card.pic { flex-direction: column; align-items: flex-start; padding: 14px; gap: 12px; }
+        .news-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+      }
+
       /* Yo's old blog on Medium (2015–2018) */
-      .medium { margin: 84px auto 0; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 22px;
+      .medium { margin: 40px auto 0; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 22px;
         border-radius: 26px; background: rgba(50, 10, 80, 0.2); box-shadow: inset 0 2px 6px rgba(40, 5, 70, 0.25), 0 1px 0 rgba(255, 255, 255, 0.2); }
       .mhead { display: flex; align-items: center; gap: 16px; color: #fff; text-decoration: none; }
       .mhead:hover b { text-decoration: underline; text-underline-offset: 4px; }
@@ -407,6 +434,24 @@ const description =
         </div>
         <div class="screen" id="screen" hidden></div>
       </div>
+
+      <h2 id="news">What’s new</h2>
+      <ol class="news-list">
+        {news.map((e) => (
+          <li id={e.slug}>
+            <a class={e.data.image ? 'news-card pic' : 'news-card'} href={`/p/changelog/${e.slug}`}>
+              {e.data.image && <img src={e.data.image} alt="" width="120" height="86" loading="lazy" decoding="async" />}
+              <span class="nc-body">
+                <span class="nc-row">
+                  <strong>{e.data.title}</strong>
+                  <time class="date" datetime={iso(e.data.date)}>{shortDate(e.data.date)}</time>
+                </span>
+                {excerpt(e.body) && <span class="nc-ex">{excerpt(e.body)}</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
 
       <aside class="medium" aria-labelledby="blog-title">
         <a class="mhead" href={media.blog.url} rel="noopener" target="_blank">
