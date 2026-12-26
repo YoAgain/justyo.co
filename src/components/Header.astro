@@ -1,7 +1,7 @@
 ---
-// The site header: a 3-tab pill menu (Yo, How to Yo, Yo Story; keys 1–3 switch between them) where
-// the single "Yo" glides smoothly to whichever item is active, hovered or focused (leaving a compact home icon on the
-// first tab while Yo is away), plus "Get Yo" (dropdown for iOS App Store, Android Play Store, F-Droid) on the right.
+// The site header: ONE single centred pill menu — Yo (/), How to Yo (/p/how-to), Yo Story (/p/story) and Get Yo ▾
+// (dropdown for iOS App Store, Android Google Play, F-Droid) — where the single "Yo" glides smoothly to whichever item
+// is active, hovered, focused or opened (leaving a compact home icon on the first tab while Yo is away).
 import { stores } from '../data/stores';
 
 interface Props { current?: string }
@@ -29,7 +29,7 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
         href={item.href}
         aria-label={item.aria}
         aria-current={current === item.href ? 'page' : undefined}
-        class:list={{ 'is-yo': idx === yoIndex, 'is-lit': idx === activeIndex }}
+        class:list={['nav-item', { 'is-yo': idx === yoIndex, 'is-lit': idx === activeIndex }]}
         data-idx={idx}
         data-side={item.side}
       >
@@ -47,15 +47,26 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
         )}
       </a>
     ))}
-    <b class="yo-rover" aria-hidden="true">Yo</b>
-  </nav>
-  <div class="ends">
-    <details class="get-yo">
-      <summary class="pill" aria-haspopup="menu">
-        <span>Get <b>Yo</b></span>
-        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="get-menu" role="menu">
+
+    <span class="nav-sep" aria-hidden="true"></span>
+
+    <div class="get-wrap">
+      <button
+        type="button"
+        class="nav-item get-btn"
+        aria-label="Get Yo"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        data-idx={items.length}
+        data-side="get"
+      >
+        <span class="lbl" aria-hidden="true">Get</span>
+        <span class="yo-slot right" aria-hidden="true"><b class="yo-fallback">Yo</b></span>
+        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="get-menu" role="menu" hidden>
         <a role="menuitem" href={stores.iphone} target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.24.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.47-3.72zM14.07 5.85c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.83 1.02.08 2.07-.52 2.71-1.29z"/></svg>
           <span><b>iOS</b><small>App Store</small></span>
@@ -69,41 +80,32 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
           <span><b>F-Droid</b><small>Android · Google-free</small></span>
         </a>
       </div>
-    </details>
-  </div>
+    </div>
+
+    <b class="yo-rover" aria-hidden="true">Yo</b>
+  </nav>
 </header>
 <script is:inline define:vars={{ paths: items.map((i) => i.href) }}>
   (() => {
-    const header = document.querySelector('header.site');
-    const nav = header?.querySelector('nav');
-    const getYo = header?.querySelector('details.get-yo');
-    if (getYo) {
-      const summary = getYo.querySelector('summary');
-      const syncAria = () => summary?.setAttribute('aria-expanded', String(getYo.open));
-      syncAria();
-      getYo.addEventListener('toggle', syncAria);
-      document.addEventListener('click', (e) => {
-        if (getYo.open && !getYo.contains(e.target)) getYo.open = false;
-      });
-      getYo.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { getYo.open = false; }));
-      addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && getYo.open) {
-          getYo.open = false;
-          summary?.focus();
-        }
-      });
-    }
-
+    const nav = document.querySelector('header.site nav');
     if (!nav) return;
-    const links = [...nav.querySelectorAll('a[data-idx]')];
+    const entries = [...nav.querySelectorAll('.nav-item[data-idx]')];
+    const sep = nav.querySelector('.nav-sep');
+    const getWrap = nav.querySelector('.get-wrap');
+    const getBtn = nav.querySelector('.get-btn');
+    const getMenu = nav.querySelector('.get-menu');
+    const chev = getBtn?.querySelector('.chev');
     const pill = nav.querySelector('.nav-pill');
     const rover = nav.querySelector('.yo-rover');
+
+    const getIdx = entries.length - 1;
     const active = Number(nav.dataset.active ?? -1);
     const restYo = active >= 0 ? active : 0;
     const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let currentYo = restYo;
     let currentLit = active;
+    let menuOpen = false;
 
     const place = (targetYo, targetLit, instant) => {
       currentYo = targetYo;
@@ -122,36 +124,43 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
       nav.style.setProperty('--yo-space', `${spaceW}px`);
       nav.dataset.yo = String(targetYo);
       nav.classList.toggle('has-lit', targetLit >= 0);
-      links.forEach((a, idx) => {
-        a.classList.toggle('is-yo', idx === targetYo);
-        a.classList.toggle('is-lit', idx === targetLit);
+      entries.forEach((el, idx) => {
+        el.classList.toggle('is-yo', idx === targetYo);
+        el.classList.toggle('is-lit', idx === targetLit);
       });
 
       const tabX = [];
       const tabW = [];
-      const lblW = links.map((a) => {
-        const l = a.querySelector('.lbl');
+      const lblW = entries.map((el) => {
+        const l = el.querySelector('.lbl');
         return l ? l.getBoundingClientRect().width : 0;
       });
+      const sepW = sep ? sep.getBoundingClientRect().width : 1;
+      const chevCs = chev ? getComputedStyle(chev) : null;
+      const chevExtra = chev ? (parseFloat(chevCs.marginLeft) || 5) + chev.getBoundingClientRect().width : 0;
+
       let x = padNav;
-      for (let i = 0; i < links.length; i++) {
-        const lcs = getComputedStyle(links[i]);
-        const pl = parseFloat(lcs.paddingLeft) || 10;
-        const pr = parseFloat(lcs.paddingRight) || 10;
-        const side = links[i].dataset.side;
+      for (let i = 0; i < entries.length; i++) {
+        if (i === getIdx && sep) x += sepW + gapNav;
+        const lcs = getComputedStyle(entries[i]);
+        const pl = parseFloat(lcs.paddingLeft) || 12;
+        const pr = parseFloat(lcs.paddingRight) || 12;
+        const side = entries[i].dataset.side;
         let inner = 0;
         if (side === 'only') inner = targetYo === i ? yoW : homeW;
         else if (side === 'left') inner = (targetYo === i ? yoW + spaceW : 0) + lblW[i];
+        else if (side === 'get') inner = lblW[i] + (targetYo === i ? spaceW + yoW : 0) + chevExtra;
         else inner = lblW[i] + (targetYo === i ? spaceW + yoW : 0);
         tabX[i] = x;
         tabW[i] = pl + inner + pr;
         x += tabW[i] + gapNav;
       }
 
-      const targetLinkCs = getComputedStyle(links[targetYo]);
-      const tpl = parseFloat(targetLinkCs.paddingLeft) || 10;
+      const targetCs = getComputedStyle(entries[targetYo]);
+      const tpl = parseFloat(targetCs.paddingLeft) || 12;
       let rx = tabX[targetYo] + tpl;
-      if (links[targetYo].dataset.side === 'right') rx += lblW[targetYo] + spaceW;
+      const targetSide = entries[targetYo].dataset.side;
+      if (targetSide === 'right' || targetSide === 'get') rx += lblW[targetYo] + spaceW;
       rover.style.transform = `translate3d(${rx}px, 0, 0)`;
 
       if (targetLit >= 0) {
@@ -165,6 +174,19 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
       if (instant || reduced()) {
         void nav.offsetWidth;
         nav.classList.remove('no-anim');
+      }
+    };
+
+    const setMenuOpen = (open, returnToRest = true) => {
+      if (menuOpen === open) return;
+      menuOpen = open;
+      getWrap?.classList.toggle('open', open);
+      getBtn?.setAttribute('aria-expanded', String(open));
+      if (getMenu) getMenu.hidden = !open;
+      if (open) {
+        place(getIdx, getIdx, false);
+      } else if (returnToRest) {
+        place(restYo, active, false);
       }
     };
 
@@ -182,38 +204,57 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
       sessionStorage.removeItem('yo-nav-state');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Date.now() - parsed.t < 2000 && typeof parsed.yo === 'number' && parsed.yo >= 0 && parsed.yo < links.length) {
+        if (Date.now() - parsed.t < 2000 && typeof parsed.yo === 'number' && parsed.yo >= 0 && parsed.yo < entries.length) {
           prev = parsed;
         }
       }
     } catch {}
 
     if (prev && (prev.yo !== restYo || prev.lit !== active) && !reduced()) {
-      place(prev.yo, prev.lit >= 0 && prev.lit < links.length ? prev.lit : active, true);
+      place(prev.yo, prev.lit >= 0 && prev.lit < entries.length ? prev.lit : active, true);
       requestAnimationFrame(() => place(restYo, active, false));
     } else {
       place(restYo, active, true);
     }
 
-    links.forEach((a, i) => {
-      a.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') place(i, i, false);
+    entries.forEach((el, i) => {
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') {
+          if (menuOpen && i !== getIdx) setMenuOpen(false, false);
+          place(i, i, false);
+        }
       });
-      a.addEventListener('focus', () => place(i, i, false));
-      a.addEventListener('click', () => {
-        currentYo = i;
-        currentLit = i;
-        remember();
+      el.addEventListener('focus', () => {
+        if (menuOpen && i !== getIdx) setMenuOpen(false, false);
+        place(i, i, false);
       });
+      if (i < getIdx) {
+        el.addEventListener('click', () => {
+          currentYo = i;
+          currentLit = i;
+          remember();
+        });
+      }
+    });
+
+    getBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenuOpen(!menuOpen, true);
+    });
+    getMenu?.querySelectorAll('a').forEach((a) =>
+      a.addEventListener('click', () => setMenuOpen(false, true)),
+    );
+    document.addEventListener('click', (e) => {
+      if (menuOpen && !getWrap?.contains(e.target)) setMenuOpen(false, true);
     });
 
     nav.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse' && !nav.contains(document.activeElement)) {
+      if (e.pointerType === 'mouse' && !menuOpen && !nav.contains(document.activeElement)) {
         place(restYo, active, false);
       }
     });
     nav.addEventListener('focusout', (e) => {
-      if (!nav.contains(e.relatedTarget)) {
+      if (!menuOpen && !nav.contains(e.relatedTarget)) {
         place(restYo, active, false);
       }
     });
@@ -222,12 +263,22 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
     addEventListener('resize', refit);
     document.fonts?.ready.then(refit);
 
-    // Keys 1–5 switch between the menu items (not while typing, not with a modifier, not while a dialog is open).
+    // Keys 1–3 switch between the pages; key 4 toggles Get Yo; Escape closes Get Yo.
     addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuOpen) {
+        e.preventDefault();
+        setMenuOpen(false, true);
+        getBtn?.focus();
+        return;
+      }
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
       if (document.querySelector('dialog[open]')) return;
       const t = e.target;
       if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === '4') {
+        setMenuOpen(!menuOpen, true);
+        return;
+      }
       const idx = Number(e.key) - 1;
       const to = paths[idx];
       if (to && to !== location.pathname) {
@@ -240,15 +291,15 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
 <style>
   .site {
     position: absolute; top: 0; left: 0; right: 0; z-index: 20;
-    padding: max(0.9rem, env(safe-area-inset-top)) 1rem 0;
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+    padding: max(0.9rem, env(safe-area-inset-top)) 12px 0;
+    display: flex; justify-content: center; align-items: center;
   }
   nav {
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --dur: 0.28s;
     --home-ic-size: 16px;
     position: relative;
-    grid-column: 2;
+    overflow: visible;
     display: flex; align-items: stretch; gap: 2px; height: 38px; box-sizing: border-box; padding: 3px; border-radius: 999px;
     background: rgba(50, 10, 80, 0.24); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -278,74 +329,57 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
   nav.ready .yo-rover { display: flex; }
   nav.ready.has-lit .yo-rover { color: #8E44AD; }
 
-  nav a {
+  .nav-item {
+    all: unset;
+    cursor: pointer;
     position: relative; z-index: 1;
     display: flex; align-items: center; justify-content: center;
-    padding: 0 13px; border-radius: 999px;
+    padding: 0 14px; border-radius: 999px;
     color: #fff; text-decoration: none; white-space: nowrap;
+    font: inherit;
     transition: color 0.18s ease, background 0.15s ease;
   }
-  nav:not(.ready) a:hover { background: rgba(255, 255, 255, 0.14); }
+  .get-btn { color: #FFE36E; }
+
+  nav:not(.ready) .nav-item:hover { background: rgba(255, 255, 255, 0.14); }
   nav:not(.ready) a[aria-current='page'] { background: #fff; color: #8E44AD; }
   nav:not(.ready) .yo-slot { display: none; }
-  nav:not(.ready) a.is-yo .yo-slot { display: inline-flex; }
-  nav:not(.ready) a.is-yo .yo-slot.right { margin-left: 0.28em; }
-  nav:not(.ready) a.is-yo .yo-slot.left { margin-right: 0.28em; }
-  nav:not(.ready) a:not(.is-yo) .home-slot .yo-fallback { display: none; }
-  nav:not(.ready) a.is-yo .home-ic { display: none; }
+  nav:not(.ready) .nav-item.is-yo .yo-slot { display: inline-flex; }
+  nav:not(.ready) .nav-item.is-yo .yo-slot.right { margin-left: 0.28em; }
+  nav:not(.ready) .nav-item.is-yo .yo-slot.left { margin-right: 0.28em; }
+  nav:not(.ready) .nav-item:not(.is-yo) .home-slot .yo-fallback { display: none; }
+  nav:not(.ready) .nav-item.is-yo .home-ic { display: none; }
 
   nav.ready .yo-fallback { display: none; }
-  nav.ready a.is-lit { color: #8E44AD; }
+  nav.ready .nav-item.is-lit { color: #8E44AD; }
 
-  .home-slot {
+  .nav-sep {
+    width: 1px;
+    margin: 6px 0;
+    background: rgba(255, 255, 255, 0.2);
+    flex: none;
+    z-index: 1;
+  }
+
+  .get-wrap {
     position: relative;
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 100%;
+    display: flex;
+    align-items: stretch;
   }
-  nav.ready .home-slot {
-    width: var(--home-w, 16px);
-    transition: width var(--dur) var(--ease);
+  .chev {
+    width: 11px;
+    height: 11px;
+    margin-left: 5px;
+    flex: none;
+    opacity: 0.85;
+    transition: transform 0.2s ease;
   }
-  nav.ready a.is-yo .home-slot { width: var(--yo-w, 20px); }
+  .get-wrap.open .chev { transform: rotate(180deg); }
 
-  .home-ic {
-    width: var(--home-ic-size); height: var(--home-ic-size); flex: none;
-    transition: opacity 0.2s ease, transform 0.24s var(--ease);
-  }
-  nav.ready a.is-yo .home-ic { opacity: 0; transform: scale(0.65); }
-
-  .yo-slot {
-    display: inline-block; overflow: hidden; flex: none;
-    width: 0; height: 1em;
-    transition: width var(--dur) var(--ease);
-  }
-  nav.ready a.is-yo .yo-slot {
-    width: calc(var(--yo-w, 20px) + var(--yo-space, 4.5px));
-  }
-
-  nav.no-anim, nav.no-anim *, nav.no-anim *::before, nav.no-anim *::after {
-    transition: none !important;
-  }
-
-  .ends { grid-column: 3; justify-self: end; display: flex; align-items: center; }
-  .pill { color: #fff; text-decoration: none; border-radius: 999px; transition: background 0.15s, color 0.15s; }
-
-  /* "Get Yo" dropdown menu */
-  .get-yo { position: relative; }
-  .get-yo summary { list-style: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
-  .get-yo summary::-webkit-details-marker { display: none; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px 0 14px;
-    background: #fff; color: #1b1022; font: 700 0.85rem/1 'Montserrat', sans-serif;
-    box-shadow: 0 4px 12px -4px rgba(30, 0, 50, 0.4);
-  }
-  .pill:hover { background: #f4ebf9; }
-  .chev { width: 11px; height: 11px; opacity: 0.7; transition: transform 0.2s ease; }
-  .get-yo[open] .chev { transform: rotate(180deg); }
   .get-menu {
     position: absolute;
     right: 0;
-    top: calc(100% + 8px);
+    top: calc(100% + 10px);
     z-index: 40;
     min-width: 214px;
     padding: 6px;
@@ -356,6 +390,7 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
     gap: 2px;
     animation: gy-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .get-menu[hidden] { display: none; }
   @keyframes gy-pop { from { opacity: 0; transform: translateY(-6px) scale(0.96); } }
   .get-menu a {
     display: flex;
@@ -373,19 +408,44 @@ const yoIndex = activeIndex >= 0 ? activeIndex : 0;
   .get-menu b { font: 800 0.88rem/1.15 'Montserrat', sans-serif; }
   .get-menu small { font: 600 0.72rem/1.2 'Montserrat', sans-serif; opacity: 0.78; }
 
-  a:focus-visible, summary:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+  .home-slot {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 100%;
+  }
+  nav.ready .home-slot {
+    width: var(--home-w, 16px);
+    transition: width var(--dur) var(--ease);
+  }
+  nav.ready .nav-item.is-yo .home-slot { width: var(--yo-w, 20px); }
+
+  .home-ic {
+    width: var(--home-ic-size); height: var(--home-ic-size); flex: none;
+    transition: opacity 0.2s ease, transform 0.24s var(--ease);
+  }
+  nav.ready .nav-item.is-yo .home-ic { opacity: 0; transform: scale(0.65); }
+
+  .yo-slot {
+    display: inline-block; overflow: hidden; flex: none;
+    width: 0; height: 1em;
+    transition: width var(--dur) var(--ease);
+  }
+  nav.ready .nav-item.is-yo .yo-slot {
+    width: calc(var(--yo-w, 20px) + var(--yo-space, 4.5px));
+  }
+
+  nav.no-anim, nav.no-anim *, nav.no-anim *::before, nav.no-anim *::after {
+    transition: none !important;
+  }
+
+  .nav-item:focus-visible, .get-menu a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
   b { font-weight: 900; }
 
-  @media (max-width: 560px) {
-    .site {
-      display: flex; justify-content: center; align-items: center;
-      padding-inline: 10px;
-    }
-    .ends { display: none; }
-    nav { --home-ic-size: 14px; height: 36px; font-size: 0.84rem; gap: 2px; }
-    nav a { padding: 0 12px; }
+  @media (max-width: 520px) {
+    nav { --home-ic-size: 14px; height: 36px; font-size: 0.82rem; gap: 1px; }
+    .nav-item { padding: 0 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .nav-pill, .yo-rover, .home-slot, .home-ic, .yo-slot, nav a, .chev, .get-menu { transition: none !important; animation: none !important; }
+    .nav-pill, .yo-rover, .home-slot, .home-ic, .yo-slot, .nav-item, .chev, .get-menu { transition: none !important; animation: none !important; }
   }
 </style>
