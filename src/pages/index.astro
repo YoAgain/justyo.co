@@ -10,7 +10,10 @@ import HowYoWorks from '../components/HowYoWorks.astro';
 import StoreButtons from '../components/StoreButtons.astro';
 import WhatYoDoes from '../components/WhatYoDoes.astro';
 import YoPhilosophy from '../components/YoPhilosophy.astro';
+import { entries } from '../lib/changelog';
 import YoPhone from '../mockups/yo-phone/YoPhone.astro';
+
+const newest = (await entries())[0];
 
 const description = "Yo is back: the app that only sends Yo. One tap, photos & video, friends & groups, end-to-end encrypted, no phone number. Open source.";
 // For search engines: the site, and Yo as a mobile app (free, on the App Store and Google Play).
@@ -84,6 +87,32 @@ const ld = JSON.stringify({
       .tag { margin-top: 18px; font: 600 clamp(1.3rem, 4.6vw, 1.7rem)/1.2 'Montserrat', sans-serif; letter-spacing: -0.005em; }
       .pitch :global(.stores) { margin-top: 36px; justify-content: center; }
 
+      /* Quiet typographic "New:" link on pure Amethyst — no box, no border, no competing button shape */
+      .hero-new {
+        margin-top: 18px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+        text-decoration: none;
+        font: 600 14.5px/1.3 'Montserrat', sans-serif;
+        opacity: 0.86;
+        transition: opacity 0.18s ease;
+      }
+      .hero-new:hover { opacity: 1; }
+      .hero-new:hover .hn-t { text-decoration: underline; text-underline-offset: 3px; }
+      .hero-new:focus-visible { outline: 2px solid #F1C40F; outline-offset: 4px; border-radius: 4px; opacity: 1; }
+      .hn-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #F1C40F;
+        flex: none;
+      }
+      .hero-new b { font-weight: 800; color: #F1C40F; }
+      .hn-arr { color: #F1C40F; flex: none; transition: transform 0.18s ease; }
+      .hero-new:hover .hn-arr { transform: translateX(2px); }
+
       .tag em { font-style: normal; color: #F1C40F; }
       .device { display: flex; justify-content: center; --w: 280px; }
 
@@ -138,6 +167,14 @@ const ld = JSON.stringify({
         <div class="pitch">
           <h1><button id="yo" aria-label="Yo">Yo</button><span class="tag">It's that simple. <em>Again.</em></span></h1>
           <StoreButtons />
+          {newest && (
+            <a class="hero-new" href={`/p/changelog/${newest.slug}`}>
+              <span class="hn-dot" aria-hidden="true"></span>
+              <b>New:</b>
+              <span class="hn-t">{newest.data.title}</span>
+              <svg class="hn-arr" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M3.5 8h9M9 4.5 12.5 8 9 11.5"/></svg>
+            </a>
+          )}
         </div>
         <div class="device">
           <div class="traveller"><div class="spin"><YoPhone tilt={-3} autoplay screens={['list', 'signup', 'locked', 'code']} /></div></div>
