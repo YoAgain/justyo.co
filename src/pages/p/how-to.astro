@@ -26,140 +26,48 @@ const groups: Group[] = [
     key: 'basics',
     label: 'Basics',
     items: [
-      {
-        id: 'send-yo',
-        nav: 'Send Yo',
-        title: 'Send Yo',
-        body: 'Tap any friend’s bar to send a <em>Yo</em>. Tap again right away for <code>2× Yo</code>, <code>3× Yo</code> and more.',
-      },
-      {
-        id: 'undo-yo',
-        nav: 'Undo a Yo',
-        title: 'Undo a Yo',
-        body: 'Changed your mind? Tap the spinning 2-second ring on the bar’s left edge before it finishes to cancel.',
-      },
-      {
-        id: 'add-friend',
-        nav: 'Add Friend',
-        title: 'Add Friend',
-        body: 'Tap <code>+</code> at the bottom of your list to type a username, or point the camera at a friend’s QR code.',
-      },
-      {
-        id: 'create-group',
-        nav: 'Create Group',
-        title: 'Create Group',
-        body: 'Tap <code>Yo</code> in the bottom corner → <strong>Add Group</strong>. One tap on <code>#FAMILY</code> Yos everyone at once.',
-      },
-      {
-        id: 'swipe-bar',
-        nav: 'Swipe a Bar',
-        title: 'Swipe a Bar',
-        body: 'On a request, swipe left for <em>Yo</em> or right for <strong>No</strong>. On any friend, pull right to peek when you last Yo’d, or swipe left to remove or block.',
-      },
+      { id: 'send-yo', nav: 'Send Yo', title: 'Send Yo', body: 'Tap a name. Tap again for <code>2×</code>.' },
+      { id: 'undo-yo', nav: 'Undo a Yo', title: 'Undo a Yo', body: 'Tap the 2s ring to cancel.' },
+      { id: 'add-friend', nav: 'Add Friend', title: 'Add Friend', body: 'Tap <code>+</code>, or scan a code.' },
+      { id: 'create-group', nav: 'Create Group', title: 'Create Group', body: '<code>Yo</code> menu › <strong>Add Group</strong>.' },
+      { id: 'swipe-bar', nav: 'Swipe a Bar', title: 'Swipe a Bar', body: 'Right for time, left to block.' },
     ],
   },
   {
     key: 'camera',
     label: 'Camera',
     items: [
-      {
-        id: 'send-photo',
-        nav: 'Send Photo',
-        title: 'Send Photo',
-        body: 'Swipe in from the screen edge (or tap the camera) so the bars turn see-through, then tap a friend to snap and send.',
-      },
-      {
-        id: 'send-video',
-        nav: 'Send Video',
-        title: 'Send Video',
-        body: 'In camera mode, <strong>hold</strong> a friend’s bar to film up to 10 seconds with sound, and let go to send.',
-      },
-      {
-        id: 'zoom-video',
-        nav: 'Zoom in Video',
-        title: 'Zoom in Video',
-        secret: true,
-        body: 'While holding a bar to record video, <strong>slide that same finger up and down</strong> out of the bar to zoom smoothly.',
-      },
-      {
-        id: 'hold-zoom',
-        nav: 'Hold to Zoom',
-        title: 'Hold to Zoom',
-        secret: true,
-        body: 'Viewing a photo full-screen? Hold anywhere and <strong>drag your finger down</strong> to zoom and pan around; let go and it springs back.',
-      },
-      {
-        id: 'share-many',
-        nav: 'Share to Many',
-        title: 'Share to Many',
-        body: 'Pick a photo from your library or the system Share Sheet and tap several friends in a row — it encrypts and uploads only once.',
-      },
+      { id: 'send-photo', nav: 'Send Photo', title: 'Send Photo', body: 'Swipe for camera, tap a name.' },
+      { id: 'send-video', nav: 'Send Video', title: 'Send Video', body: 'Hold a name up to 10s.' },
+      { id: 'zoom-video', nav: 'Zoom in Video', title: 'Zoom in Video', secret: true, body: 'Slide your held finger up.' },
+      { id: 'hold-zoom', nav: 'Hold to Zoom', title: 'Hold to Zoom', secret: true, body: 'Hold & drag down on a photo.' },
+      { id: 'share-many', nav: 'Share to Many', title: 'Share to Many', body: 'Tap several friends, uploaded once.' },
     ],
   },
   {
     key: 'everywhere',
     label: 'Everywhere',
     items: [
-      {
-        id: 'widgets-siri',
-        nav: 'Widgets & Siri',
-        title: 'Widgets & Siri',
-        body: 'Put favorite friends on your Home Screen, Lock Screen or Action Button, or just say <em>“Hey Siri, Yo MIA.”</em>',
-      },
-      {
-        id: 'apple-watch',
-        nav: 'Apple Watch',
-        title: 'Apple Watch',
-        body: 'Your bars live right on your wrist. Tap any friend or group to send a Yo, with your phone nearby or away.',
-      },
+      { id: 'widgets-siri', nav: 'Widgets & Siri', title: 'Widgets & Siri', body: 'Home Screen, Lock Screen, or Siri.' },
+      { id: 'apple-watch', nav: 'Apple Watch', title: 'Apple Watch', body: 'Tap a friend on your wrist.' },
     ],
   },
   {
     key: 'services',
     label: 'Services',
     items: [
-      {
-        id: 'ifttt',
-        nav: 'IFTTT',
-        title: 'IFTTT',
-        body: 'Connect <a href="/p/services/ifttt">IFTTT</a> to trigger smart-home scenes, webhooks or applets with a single Yo — or get a Yo when something happens.',
-      },
-      {
-        id: 'yogpt',
-        nav: 'YoGPT',
-        title: 'YoGPT',
-        body: 'Add <a href="/p/services/yogpt">YoGPT</a> like a friend and send it a Yo whenever you want a quick AI nudge back.',
-      },
-      {
-        id: 'all-services',
-        nav: 'All Services',
-        title: 'All Services',
-        body: 'From server alerts with <a href="/p/services/ping">PING</a> to bots and bridges: browse everything on <a href="/p/services">Yo Services →</a>',
-      },
+      { id: 'ifttt', nav: 'IFTTT', title: 'IFTTT', body: 'Connect applets with <a href="/p/services/ifttt">IFTTT →</a>' },
+      { id: 'yogpt', nav: 'YoGPT', title: 'YoGPT', body: 'Add <a href="/p/services/yogpt">YoGPT</a> and tap.' },
+      { id: 'all-services', nav: 'All Services', title: 'All Services', body: 'Bots & tools on <a href="/p/services">Yo Services →</a>' },
     ],
   },
   {
     key: 'account',
     label: 'Account',
     items: [
-      {
-        id: 'link-device',
-        nav: 'Link a Device',
-        title: 'Link a Device',
-        body: 'Open <code>Yo</code> → <strong>Devices</strong> and scan the QR code to use your account on an iPad, second phone or the CLI.',
-      },
-      {
-        id: 'passkeys-backup',
-        nav: 'Passkeys & Backup',
-        title: 'Passkeys & Backup',
-        body: 'No phone number or email needed: save a <strong>Passkey</strong> (Face ID / fingerprint) or <strong>Recovery Key</strong> so your account is always yours.',
-      },
-      {
-        id: 'verify-friend',
-        nav: 'Verify a Friend',
-        title: 'Verify a Friend',
-        body: 'Every Yo is end-to-end encrypted with the Signal Protocol. Scan a friend’s code in person to verify their safety number.',
-      },
+      { id: 'link-device', nav: 'Link a Device', title: 'Link a Device', body: '<strong>Devices</strong> › scan QR code.' },
+      { id: 'passkeys-backup', nav: 'Passkeys & Backup', title: 'Passkeys & Backup', body: 'Face ID, fingerprint, or recovery key.' },
+      { id: 'verify-friend', nav: 'Verify a Friend', title: 'Verify a Friend', body: 'Scan their code in person.' },
     ],
   },
 ];
@@ -186,14 +94,8 @@ const description =
       }
 
       .intro { text-align: center; margin-bottom: 36px; }
-      h1 { margin: 0; font: 900 clamp(3.1rem, 11vw, 5.4rem)/0.95 'Montserrat', sans-serif; letter-spacing: -0.02em; }
+      h1 { margin: 0; font: 900 clamp(3.4rem, 12vw, 6rem)/0.95 'Montserrat', sans-serif; letter-spacing: -0.02em; }
       h1 em { font-style: normal; color: #F1C40F; }
-      .lead {
-        margin: 14px auto 0;
-        max-width: 34rem;
-        font: 600 clamp(1rem, 2.5vw, 1.2rem)/1.4 'Montserrat', sans-serif;
-        opacity: 0.9;
-      }
 
       /* Mobile quick-jump strip across the 5 groups */
       .m-bar {
@@ -322,7 +224,7 @@ const description =
       }
       .copy p {
         margin: 0;
-        font: 600 clamp(0.96rem, 2.2vw, 1.05rem)/1.5 'Montserrat', sans-serif;
+        font: 600 clamp(0.86rem, 2.3vw, 1.05rem)/1.4 'Montserrat', sans-serif;
         opacity: 0.94;
       }
       .copy :global(em) { font-style: normal; color: #F1C40F; font-weight: 800; }
@@ -381,7 +283,6 @@ const description =
     <main>
       <div class="intro">
         <h1>How to <em>Yo</em>.</h1>
-        <p class="lead">One tap on the surface. Every gesture and secret underneath.</p>
       </div>
 
       <nav class="m-bar" aria-label="Chapters">
