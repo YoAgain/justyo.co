@@ -1,0 +1,377 @@
+---
+// /p/apps ("Yo Apps"): one full-screen showcase per platform — Yo for iPhone (with iPad & an interactive Apple Watch
+// companion) and Yo for Android (with its own interactive Android phone mockup, Google Play and Google-free F-Droid).
+import Footer from '../../components/Footer.astro';
+import Head from '../../components/Head.astro';
+import Header from '../../components/Header.astro';
+import { stores } from '../../data/stores';
+import AndroidPhone from '../../mockups/android-phone/AndroidPhone.astro';
+import YoPhone, { type Entry } from '../../mockups/yo-phone/YoPhone.astro';
+
+const appNames: Entry[] = [
+  'LEO',
+  'MIA',
+  { group: 'FAMILY', members: ['MOM', 'DAD', 'LILY', 'GRANDPA'] },
+  'YoGPT',
+  { group: 'BFFS 💃', members: ['TOM', 'ANNA', 'PETER', 'LUKAS', 'SOPHIA'] },
+  'IFTTT',
+  'ZOE',
+];
+
+const iosPoints = [
+  { b: 'One tap, photos & video.', s: 'Tap to Yo, swipe for camera, hold to film and slide to zoom.' },
+  { b: 'Widgets, Action Button & Siri.', s: 'Send a Yo from your Home Screen, Lock Screen or by voice.' },
+  { b: 'Apple Watch & iPad.', s: 'Yo right from your wrist, or link your iPad with a QR scan.' },
+  { b: 'Passkeys & Face ID.', s: 'End-to-end encrypted with the Signal Protocol. No phone number.' },
+];
+
+const androidPoints = [
+  { b: 'Fast Home Screen widgets.', s: 'Pin favorite friends and groups right to your launcher.' },
+  { b: 'Share once to many.', s: 'Send a photo from any app to several friends in one encrypted upload.' },
+  { b: 'Passkeys & Signal Protocol.', s: 'Same Rust encryption core, seamless Yo-to-Yo with iPhone.' },
+  { b: 'Google Play — or 100% FOSS.', s: 'Install from Google Play, or completely without Google via F-Droid & UnifiedPush / ntfy.' },
+];
+
+const description =
+  'Download Yo for iPhone, iPad, Apple Watch and Android — available on the App Store, Google Play, and Google-free on F-Droid.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title="Yo Apps" imageAlt="Yo | Apps" description={description} path="/p/apps" />
+    <style>
+      html, body {
+        margin: 0;
+        background: #9B59B6;
+        color: #fff;
+        font-family: 'Montserrat', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow-x: hidden; overflow-x: clip; }
+      main { flex: 1; }
+      .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+      .platform {
+        max-width: 1040px;
+        margin: 0 auto;
+        box-sizing: border-box;
+        padding: 96px 20px 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+      }
+      .platform.android-sec {
+        padding-top: 56px;
+        padding-bottom: 72px;
+        position: relative;
+      }
+      .platform.android-sec::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 20px;
+        right: 20px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      }
+
+      /* Device stages */
+      .stage {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        --w: 256px;
+      }
+      .ios-stage { padding-right: 48px; }
+
+      /* Tactile CSS Apple Watch companion beside the iPhone */
+      .apple-watch {
+        position: absolute;
+        right: -4px;
+        bottom: 18px;
+        z-index: 3;
+        width: 122px;
+        padding: 6px;
+        box-sizing: border-box;
+        border-radius: 30px;
+        background: linear-gradient(150deg, #5d4d6a 0%, #261d2c 45%, #120d16 100%);
+        box-shadow:
+          inset 0 0 0 1.5px rgba(255, 255, 255, 0.3),
+          inset 0 0 0 3px #0a070d,
+          0 24px 44px -16px rgba(25, 0, 45, 0.92);
+        transform: rotate(3.5deg);
+      }
+      /* Digital Crown & side button */
+      .apple-watch::before {
+        content: "";
+        position: absolute;
+        right: -4.5px;
+        top: 32px;
+        width: 4.5px;
+        height: 24px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #32283a, #6c5b7b);
+      }
+      .apple-watch::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        top: 68px;
+        width: 3px;
+        height: 30px;
+        border-radius: 2px;
+        background: #3d3147;
+      }
+      .w-face {
+        border-radius: 24px;
+        background: #130c19;
+        padding: 9px 7px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .w-head {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 4px 1px;
+        font: 800 9.5px/1 'Montserrat', sans-serif;
+        color: #C78CE3;
+      }
+      .w-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+      .w-bars button {
+        all: unset;
+        cursor: pointer;
+        box-sizing: border-box;
+        width: 100%;
+        height: 28px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: var(--c);
+        color: #fff;
+        font: 800 11px/1 'Montserrat', sans-serif;
+        transition: filter 0.15s;
+      }
+      .w-bars button:hover { filter: brightness(1.08); }
+      .w-bars button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 1px; }
+
+      /* Copy column */
+      .copy {
+        width: 100%;
+        max-width: 30rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        font: 800 11px/1 'Montserrat', sans-serif;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #FFE36E;
+        margin-bottom: 14px;
+      }
+      h2 {
+        margin: 0 0 20px;
+        font: 900 clamp(2.2rem, 7vw, 3.5rem)/1.02 'Montserrat', sans-serif;
+        letter-spacing: -0.015em;
+      }
+      h2 em { font-style: normal; color: #F1C40F; }
+
+      .highlights {
+        list-style: none;
+        margin: 0 0 28px;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+      }
+      .highlights li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        align-items: start;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.11);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      }
+      .ck {
+        width: 28px;
+        height: 28px;
+        margin-top: 1px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #FFE36E, #F1C40F);
+        color: #8E44AD;
+        box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+        font: 900 14px/1 'Montserrat', sans-serif;
+      }
+      .hl-txt { display: flex; flex-direction: column; gap: 2px; }
+      .hl-txt b { font: 800 1rem/1.25 'Montserrat', sans-serif; }
+      .hl-txt span { font: 600 0.88rem/1.38 'Montserrat', sans-serif; opacity: 0.88; }
+
+      /* Store buttons */
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+      .store-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+        padding: 9px 18px 9px 14px;
+        border-radius: 15px;
+        background: linear-gradient(180deg, #2a2230 0%, #120d16 100%);
+        color: #fff;
+        text-decoration: none;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 26px -14px rgba(40, 5, 70, 0.9);
+        transition: transform 0.15s, box-shadow 0.15s;
+      }
+      .store-btn.foss {
+        background: linear-gradient(180deg, #3c2350 0%, #241234 100%);
+        box-shadow: inset 0 0 0 1px rgba(241, 196, 15, 0.42), 0 14px 26px -14px rgba(40, 5, 70, 0.9);
+      }
+      .store-btn svg { width: 24px; height: 24px; flex: none; }
+      .store-btn.foss svg { color: #F1C40F; }
+      .store-btn span {
+        display: flex;
+        flex-direction: column;
+        font: 800 1.06rem/1.12 'Montserrat', sans-serif;
+        text-align: left;
+      }
+      .store-btn small { font: 600 0.68rem/1.25 'Montserrat', sans-serif; opacity: 0.85; }
+      .store-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 18px 30px -14px rgba(40, 5, 70, 0.95);
+      }
+      .store-btn:focus-visible { outline: 2px solid #F1C40F; outline-offset: 3px; }
+
+      @media (max-width: 380px) {
+        .stage { --w: 228px; }
+        .ios-stage { padding-right: 38px; }
+        .apple-watch { width: 108px; }
+      }
+      @media (min-width: 880px) {
+        .platform {
+          min-height: min(100vh, 840px);
+          min-height: min(100svh, 840px);
+          flex-direction: row;
+          justify-content: center;
+          gap: clamp(56px, 7vw, 108px);
+          padding-block: 72px 48px;
+        }
+        .platform.android-sec {
+          flex-direction: row-reverse;
+          padding-block: 48px 64px;
+        }
+        .stage { --w: clamp(248px, calc((100vh - 210px) / 2.2), 286px); }
+        .ios-stage { padding-right: 56px; }
+        .apple-watch { width: 132px; right: -6px; bottom: 22px; }
+        .copy { align-items: flex-start; text-align: left; }
+        .actions { justify-content: flex-start; }
+      }
+      @media (prefers-reduced-motion: reduce) { .store-btn { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <Header current="/p/apps" />
+    <main>
+      <h1 class="vh">Yo Apps</h1>
+
+      <section class="platform ios-sec" id="ios" aria-labelledby="ios-title">
+        <div class="stage ios-stage">
+          <YoPhone names={appNames} tilt={-2} />
+          <div class="apple-watch" role="group" aria-label="Yo on Apple Watch">
+            <div class="w-face">
+              <div class="w-head"><span>Yo</span><span>9:41</span></div>
+              <ul class="w-bars">
+                <li style="--c:#1ABC9C"><button type="button" data-wname="LEO">LEO</button></li>
+                <li style="--c:#2ECC71"><button type="button" data-wname="MIA">MIA</button></li>
+                <li style="--c:#3498DB"><button type="button" data-wname="#FAMILY">#FAMILY</button></li>
+                <li style="--c:#16A085"><button type="button" data-wname="YoGPT">YoGPT</button></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="copy">
+          <span class="eyebrow">iPhone · iPad · Apple Watch</span>
+          <h2 id="ios-title"><em>Yo</em> for iPhone.</h2>
+          <ul class="highlights">
+            {iosPoints.map((p) => (
+              <li>
+                <span class="ck" aria-hidden="true">✓</span>
+                <span class="hl-txt"><b>{p.b}</b><span>{p.s}</span></span>
+              </li>
+            ))}
+          </ul>
+          <div class="actions">
+            <a class="store-btn" href={stores.iphone} target="_blank" rel="noopener" aria-label="Download Yo on the App Store">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+              <span><small>Download on the</small>App Store</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="platform android-sec" id="android" aria-labelledby="android-title">
+        <div class="stage android-stage">
+          <AndroidPhone tilt={2} />
+        </div>
+
+        <div class="copy">
+          <span class="eyebrow">Android · Google Play · F-Droid</span>
+          <h2 id="android-title"><em>Yo</em> for Android.</h2>
+          <ul class="highlights">
+            {androidPoints.map((p) => (
+              <li>
+                <span class="ck" aria-hidden="true">✓</span>
+                <span class="hl-txt"><b>{p.b}</b><span>{p.s}</span></span>
+              </li>
+            ))}
+          </ul>
+          <div class="actions">
+            <a class="store-btn" href={stores.android} target="_blank" rel="noopener" aria-label="Get Yo on Google Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg>
+              <span><small>Get it on</small>Google Play</span>
+            </a>
+            <a class="store-btn foss" href={stores.fdroid} target="_blank" rel="noopener" aria-label="Get Yo for Android on F-Droid, without Google">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.2 2.6l1.2-.7 2 3.4-1.2.7zM18.8 2.6l-1.2-.7-2 3.4 1.2.7zM5 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm3.5 3.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4zm7 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4z"/></svg>
+              <span><small>Google-free on</small>F-Droid</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <Footer />
+
+    <script>
+      import { playClick } from '../../lib/yo-sound';
+
+      // Interactive Apple Watch companion bars
+      document.querySelectorAll<HTMLButtonElement>('.w-bars button').forEach((btn) => {
+        const name = btn.dataset.wname!;
+        let t = 0;
+        btn.addEventListener('click', () => {
+          playClick();
+          clearTimeout(t);
+          btn.textContent = 'Sent Yo!';
+          t = window.setTimeout(() => { btn.textContent = name; }, 1300);
+        });
+      });
+    </script>
+  </body>
+</html>

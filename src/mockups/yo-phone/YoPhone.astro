@@ -208,6 +208,18 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
       </span>
     </div>
     <div class="island" aria-hidden="true"></div>
+    <div class="gesture-hint" aria-hidden="true">
+      <div class="gh-tap">
+        <span class="gh-ring"></span>
+        <svg class="gh-hand" viewBox="0 0 32 36"><path fill="#fff" d="M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z"/></svg>
+      </div>
+      <div class="gh-swipe">
+        <span class="gh-veil">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.2 4.5a1.6 1.6 0 0 0-1.38.8L7 6.7H5A2.5 2.5 0 0 0 2.5 9.2v8.3A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9.2A2.5 2.5 0 0 0 19 6.7h-2l-.82-1.4a1.6 1.6 0 0 0-1.38-.8zM12 9a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 12 9zm0 1.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/></svg>
+        </span>
+        <svg class="gh-hand" viewBox="0 0 32 36"><path fill="#fff" d="M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z"/></svg>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -755,7 +767,7 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     align-items: center;
     justify-content: center;
   }
-  .yo-phone .sealed .env { margin-top: 0; width: 66%; }
+  .yo-phone .sealed .env { margin-top: 0; width: 66%; transition-delay: 0.08s; }
   .yo-phone .facts {
     list-style: none;
     margin: calc(var(--pw) * 0.17) 0 0;
@@ -771,17 +783,93 @@ const github = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55
     gap: calc(var(--pw) * 0.035);
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .yo-phone .on .facts li { opacity: 1; transform: none; }
-  .yo-phone .on .facts li:nth-child(1) { transition-delay: 0.5s; }
-  .yo-phone .on .facts li:nth-child(2) { transition-delay: 0.65s; }
-  .yo-phone .on .facts li:nth-child(3) { transition-delay: 0.8s; }
+  .yo-phone .on .facts li:nth-child(1) { transition-delay: 0.16s; }
+  .yo-phone .on .facts li:nth-child(2) { transition-delay: 0.26s; }
+  .yo-phone .on .facts li:nth-child(3) { transition-delay: 0.36s; }
   .yo-phone .facts svg { flex: none; width: calc(var(--pw) * 0.065); height: calc(var(--pw) * 0.065); color: #F1C40F; }
   .yo-phone .facts span { display: flex; flex-direction: column; gap: 2px; }
   .yo-phone .facts a { color: #fff; font-weight: 500; font-size: 0.78em; opacity: 0.85; text-decoration-color: #F1C40F; text-underline-offset: 3px; }
 
+  /* ---- Tutorial gesture hints (after Intro.swift: tap ripple or edge camera swipe), pointer-events: none ---- */
+  .yo-phone .gesture-hint { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+  .yo-phone .gh-tap, .yo-phone .gh-swipe { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease; }
+  .yo-phone[data-gesture='tap'] .gh-tap { opacity: 1; }
+  .yo-phone[data-gesture='swipe'] .gh-swipe { opacity: 1; }
+  .yo-phone .gh-hand {
+    position: absolute;
+    width: calc(var(--pw) * 0.145);
+    height: calc(var(--pw) * 0.165);
+    filter: drop-shadow(0 4px 10px rgba(20, 0, 35, 0.55));
+  }
+  .yo-phone .gh-tap .gh-ring {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--top) + var(--bar) * 1.5);
+    width: calc(var(--pw) * 0.21);
+    height: calc(var(--pw) * 0.21);
+    margin: calc(var(--pw) * -0.105) 0 0 calc(var(--pw) * -0.105);
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: calc(var(--pw) * 0.011) solid rgba(255, 255, 255, 0.9);
+    opacity: 0;
+  }
+  .yo-phone[data-gesture='tap'] .gh-tap .gh-ring { animation: yp-gh-ring 1.7s ease-out infinite; }
+  .yo-phone .gh-tap .gh-hand {
+    left: calc(50% - var(--pw) * 0.025);
+    top: calc(var(--top) + var(--bar) * 1.5 - var(--pw) * 0.01);
+    transform-origin: 42% 10%;
+  }
+  .yo-phone[data-gesture='tap'] .gh-tap .gh-hand { animation: yp-gh-tap 1.7s ease-in-out infinite; }
+  @keyframes yp-gh-ring {
+    0%, 16% { transform: scale(0.28); opacity: 0; }
+    24% { transform: scale(0.32); opacity: 0.92; }
+    78%, 100% { transform: scale(1.08); opacity: 0; }
+  }
+  @keyframes yp-gh-tap {
+    0%, 100% { transform: translate3d(6px, 10px, 0) scale(1); }
+    22% { transform: translate3d(0, 0, 0) scale(0.86); }
+    52% { transform: translate3d(6px, 10px, 0) scale(1); }
+  }
+
+  .yo-phone .gh-swipe .gh-veil {
+    position: absolute;
+    top: var(--top);
+    bottom: 0;
+    right: 0;
+    width: 62%;
+    border-radius: calc(var(--pw) * 0.07) 0 0 calc(var(--pw) * 0.07);
+    background: rgba(20, 5, 35, 0.34);
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.24);
+    display: grid;
+    place-items: center;
+    transform: translateX(88%);
+  }
+  .yo-phone .gh-swipe .gh-veil svg { width: calc(var(--pw) * 0.12); height: calc(var(--pw) * 0.12); color: #fff; opacity: 0.92; }
+  .yo-phone .gh-swipe .gh-hand {
+    top: calc(var(--top) + var(--bar) * 2.35);
+    left: 0;
+    transform: translateX(calc(var(--pw) * 0.78));
+  }
+  .yo-phone[data-gesture='swipe'] .gh-swipe .gh-veil { animation: yp-gh-veil 2.3s cubic-bezier(0.35, 0, 0.25, 1) infinite; }
+  .yo-phone[data-gesture='swipe'] .gh-swipe .gh-hand { animation: yp-gh-swipe 2.3s cubic-bezier(0.35, 0, 0.25, 1) infinite; }
+  @keyframes yp-gh-veil {
+    0%, 12% { transform: translateX(88%); opacity: 0.55; }
+    55%, 70% { transform: translateX(0%); opacity: 1; }
+    92%, 100% { transform: translateX(88%); opacity: 0; }
+  }
+  @keyframes yp-gh-swipe {
+    0%, 12% { transform: translate3d(calc(var(--pw) * 0.78), 4px, 0) scale(0.95); opacity: 0.85; }
+    55%, 70% { transform: translate3d(calc(var(--pw) * 0.28), 0, 0) scale(0.9); opacity: 1; }
+    92%, 100% { transform: translate3d(calc(var(--pw) * 0.78), 4px, 0) scale(0.95); opacity: 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .yo-phone *, .yo-phone *::before, .yo-phone *::after { transition: none !important; animation: none !important; }
+    .yo-phone[data-gesture='tap'] .gh-tap .gh-ring { opacity: 0.75; transform: scale(0.75); }
+    .yo-phone[data-gesture='swipe'] .gh-swipe .gh-veil { transform: translateX(22%); }
+    .yo-phone[data-gesture='swipe'] .gh-swipe .gh-hand { transform: translate3d(calc(var(--pw) * 0.4), 0, 0); }
   }
 </style>

@@ -1,23 +1,55 @@
 ---
-// The site header: Yo, Story and New (the changelog; keys 1, 2, 3 switch between them), and at the top right the
-// iPhone app on the App Store, the Android app on Google Play, @YoApp on X and the source on GitHub. Every Y and O in a menu item is set heavy.
+// The site header: a 5-tab pill menu (Yo, Yo Apps, How to Yo, Yo Story, Yo News; keys 1–5 switch between them) where
+// the single "Yo" glides smoothly to whichever item is active, hovered or focused (leaving a compact home icon on the
+// first tab while Yo is away), plus the App Store, Google Play, @YoApp on X and GitHub on the right.
+import { stores } from '../data/stores';
+
 interface Props { current?: string }
 const { current } = Astro.props;
+
 const items = [
-  { href: '/', label: 'Yo' },
-  { href: '/p/story', label: 'Story' },
-  { href: '/p/changelog', label: 'New' },
-];
-const parts = (label: string) => label.split(/([yo])/i).filter(Boolean);
-import { stores } from '../data/stores';
+  { href: '/', label: '', aria: 'Yo', side: 'only' },
+  { href: '/p/apps', label: 'Apps', aria: 'Yo Apps', side: 'left' },
+  { href: '/p/how-to', label: 'How to', aria: 'How to Yo', side: 'right' },
+  { href: '/p/story', label: 'Story', aria: 'Yo Story', side: 'left' },
+  { href: '/p/changelog', label: 'News', aria: 'Yo News', side: 'left' },
+] as const;
+
+const activeIndex = items.findIndex((i) => i.href === current);
+const yoIndex = activeIndex >= 0 ? activeIndex : 0;
 ---
 <header class="site">
-  <nav aria-label="Main">
-    {items.map(({ href, label }) => (
-      <a href={href} aria-label={label} aria-current={current === href ? 'page' : undefined}>
-        <span aria-hidden="true">{parts(label).map((p) => (/^[yo]$/i.test(p) ? <b>{p}</b> : p))}</span>
+  <nav
+    aria-label="Main"
+    class:list={{ 'has-lit': activeIndex >= 0 }}
+    data-active={activeIndex}
+    data-yo={yoIndex}
+  >
+    <span class="nav-pill" aria-hidden="true"></span>
+    {items.map((item, idx) => (
+      <a
+        href={item.href}
+        aria-label={item.aria}
+        aria-current={current === item.href ? 'page' : undefined}
+        class:list={{ 'is-yo': idx === yoIndex, 'is-lit': idx === activeIndex }}
+        data-idx={idx}
+        data-side={item.side}
+      >
+        {item.side === 'only' ? (
+          <span class="home-slot" aria-hidden="true">
+            <svg class="home-ic" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2.7 2.6 9.1a.75.75 0 0 0 .49 1.32H5v6.08c0 .5.4.9.9.9h2.7v-4.5h2.8v4.5h2.7c.5 0 .9-.4.9-.9v-6.08h1.91a.75.75 0 0 0 .49-1.32z"/></svg>
+            <b class="yo-fallback">Yo</b>
+          </span>
+        ) : (
+          <>
+            {item.side === 'left' && <span class="yo-slot left" aria-hidden="true"><b class="yo-fallback">Yo</b></span>}
+            <span class="lbl" aria-hidden="true">{item.label}</span>
+            {item.side === 'right' && <span class="yo-slot right" aria-hidden="true"><b class="yo-fallback">Yo</b></span>}
+          </>
+        )}
       </a>
     ))}
+    <b class="yo-rover" aria-hidden="true">Yo</b>
   </nav>
   <div class="ends">
     <a class="pill store" href={stores.iphone} target="_blank" rel="noopener" aria-label="Download Yo on the App Store" title="iPhone (App Store)">
@@ -35,40 +67,265 @@ import { stores } from '../data/stores';
   </div>
 </header>
 <script is:inline define:vars={{ paths: items.map((i) => i.href) }}>
-  // Keys 1, 2, 3 switch between the menu items (not while typing, not with a modifier, not while a dialog is open).
-  addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
-    if (document.querySelector('dialog[open]')) return;
-    const t = e.target;
-    if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    const to = paths[Number(e.key) - 1];
-    if (to && to !== location.pathname) location.href = to;
-  });
+  (() => {
+    const nav = document.querySelector('header.site nav');
+    if (!nav) return;
+    const links = [...nav.querySelectorAll('a[data-idx]')];
+    const pill = nav.querySelector('.nav-pill');
+    const rover = nav.querySelector('.yo-rover');
+    const active = Number(nav.dataset.active ?? -1);
+    const restYo = active >= 0 ? active : 0;
+    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let currentYo = restYo;
+    let currentLit = active;
+
+    const place = (targetYo, targetLit, instant) => {
+      currentYo = targetYo;
+      currentLit = targetLit;
+      if (instant || reduced()) nav.classList.add('no-anim');
+
+      const cs = getComputedStyle(nav);
+      const padNav = parseFloat(cs.paddingLeft) || 3;
+      const gapNav = parseFloat(cs.columnGap || cs.gap) || 2;
+      const yoW = rover.getBoundingClientRect().width || 20;
+      const homeW = parseFloat(cs.getPropertyValue('--home-ic-size')) || 15;
+      const spaceW = Math.round(yoW * 0.22 * 2) / 2;
+
+      nav.style.setProperty('--yo-w', `${yoW}px`);
+      nav.style.setProperty('--home-w', `${homeW}px`);
+      nav.style.setProperty('--yo-space', `${spaceW}px`);
+      nav.dataset.yo = String(targetYo);
+      nav.classList.toggle('has-lit', targetLit >= 0);
+      links.forEach((a, idx) => {
+        a.classList.toggle('is-yo', idx === targetYo);
+        a.classList.toggle('is-lit', idx === targetLit);
+      });
+
+      const tabX = [];
+      const tabW = [];
+      const lblW = links.map((a) => {
+        const l = a.querySelector('.lbl');
+        return l ? l.getBoundingClientRect().width : 0;
+      });
+      let x = padNav;
+      for (let i = 0; i < links.length; i++) {
+        const lcs = getComputedStyle(links[i]);
+        const pl = parseFloat(lcs.paddingLeft) || 10;
+        const pr = parseFloat(lcs.paddingRight) || 10;
+        const side = links[i].dataset.side;
+        let inner = 0;
+        if (side === 'only') inner = targetYo === i ? yoW : homeW;
+        else if (side === 'left') inner = (targetYo === i ? yoW + spaceW : 0) + lblW[i];
+        else inner = lblW[i] + (targetYo === i ? spaceW + yoW : 0);
+        tabX[i] = x;
+        tabW[i] = pl + inner + pr;
+        x += tabW[i] + gapNav;
+      }
+
+      const targetLinkCs = getComputedStyle(links[targetYo]);
+      const tpl = parseFloat(targetLinkCs.paddingLeft) || 10;
+      let rx = tabX[targetYo] + tpl;
+      if (links[targetYo].dataset.side === 'right') rx += lblW[targetYo] + spaceW;
+      rover.style.transform = `translate3d(${rx}px, 0, 0)`;
+
+      if (targetLit >= 0) {
+        pill.style.transform = `translate3d(${tabX[targetLit]}px, 0, 0)`;
+        pill.style.width = `${tabW[targetLit]}px`;
+        pill.style.opacity = '1';
+      } else {
+        pill.style.opacity = '0';
+      }
+
+      if (instant || reduced()) {
+        void nav.offsetWidth;
+        nav.classList.remove('no-anim');
+      }
+    };
+
+    const remember = () => {
+      try {
+        sessionStorage.setItem('yo-nav-state', JSON.stringify({ yo: currentYo, lit: currentLit, t: Date.now() }));
+      } catch {}
+    };
+
+    nav.classList.add('ready');
+
+    let prev = null;
+    try {
+      const raw = sessionStorage.getItem('yo-nav-state');
+      sessionStorage.removeItem('yo-nav-state');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.t < 2000 && typeof parsed.yo === 'number' && parsed.yo >= 0 && parsed.yo < links.length) {
+          prev = parsed;
+        }
+      }
+    } catch {}
+
+    if (prev && (prev.yo !== restYo || prev.lit !== active) && !reduced()) {
+      place(prev.yo, prev.lit >= 0 && prev.lit < links.length ? prev.lit : active, true);
+      requestAnimationFrame(() => place(restYo, active, false));
+    } else {
+      place(restYo, active, true);
+    }
+
+    links.forEach((a, i) => {
+      a.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') place(i, i, false);
+      });
+      a.addEventListener('focus', () => place(i, i, false));
+      a.addEventListener('click', () => {
+        currentYo = i;
+        currentLit = i;
+        remember();
+      });
+    });
+
+    nav.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' && !nav.contains(document.activeElement)) {
+        place(restYo, active, false);
+      }
+    });
+    nav.addEventListener('focusout', (e) => {
+      if (!nav.contains(e.relatedTarget)) {
+        place(restYo, active, false);
+      }
+    });
+
+    const refit = () => place(currentYo, currentLit, true);
+    addEventListener('resize', refit);
+    document.fonts?.ready.then(refit);
+
+    // Keys 1–5 switch between the menu items (not while typing, not with a modifier, not while a dialog is open).
+    addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      if (document.querySelector('dialog[open]')) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const idx = Number(e.key) - 1;
+      const to = paths[idx];
+      if (to && to !== location.pathname) {
+        remember();
+        location.href = to;
+      }
+    });
+  })();
 </script>
 <style>
-  /* the menu as one pill like the Yo admin hub (38px high, the active tab filled); the links on the right stand alone */
   .site {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 1;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
     padding: max(0.9rem, env(safe-area-inset-top)) 1rem 0;
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
   }
   nav {
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur: 0.28s;
+    --home-ic-size: 16px;
+    position: relative;
+    grid-column: 2;
     display: flex; align-items: stretch; gap: 2px; height: 38px; box-sizing: border-box; padding: 3px; border-radius: 999px;
-    background: rgba(50, 10, 80, 0.22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    background: rgba(50, 10, 80, 0.24); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    font: 700 0.88rem/1 'Montserrat', sans-serif;
+    user-select: none; -webkit-user-select: none;
   }
-  nav { grid-column: 2; font: 600 0.92rem/1 'Montserrat', sans-serif; }
-  .ends { grid-column: 3; justify-self: end; display: flex; gap: 4px; }
-  a, .ic { color: #fff; text-decoration: none; border-radius: 999px; transition: background 0.15s, color 0.15s; }
-  nav a { display: flex; align-items: center; padding: 0 16px; }
+  .nav-pill {
+    display: none;
+    position: absolute; top: 3px; bottom: 3px; left: 0; z-index: 0;
+    border-radius: 999px; background: #fff;
+    box-shadow: 0 4px 12px -4px rgba(30, 0, 50, 0.45);
+    pointer-events: none;
+    will-change: transform, width;
+    transition: transform var(--dur) var(--ease), width var(--dur) var(--ease), opacity 0.18s ease;
+  }
+  .yo-rover {
+    display: none;
+    position: absolute; top: 0; bottom: 0; left: 0; z-index: 2;
+    align-items: center;
+    font-weight: 900;
+    color: #fff;
+    pointer-events: none;
+    will-change: transform;
+    transition: transform var(--dur) var(--ease), color 0.18s ease;
+  }
+  nav.ready .nav-pill { display: block; }
+  nav.ready .yo-rover { display: flex; }
+  nav.ready.has-lit .yo-rover { color: #8E44AD; }
+
+  nav a {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 13px; border-radius: 999px;
+    color: #fff; text-decoration: none; white-space: nowrap;
+    transition: color 0.18s ease, background 0.15s ease;
+  }
+  /* Without JS, the active tab paints its own white pill and static Yo */
+  nav:not(.ready) a:hover { background: rgba(255, 255, 255, 0.14); }
+  nav:not(.ready) a[aria-current='page'] { background: #fff; color: #8E44AD; }
+  nav:not(.ready) .yo-slot { display: none; }
+  nav:not(.ready) a.is-yo .yo-slot { display: inline-flex; }
+  nav:not(.ready) a.is-yo .yo-slot.right { margin-left: 0.28em; }
+  nav:not(.ready) a.is-yo .yo-slot.left { margin-right: 0.28em; }
+  nav:not(.ready) a:not(.is-yo) .home-slot .yo-fallback { display: none; }
+  nav:not(.ready) a.is-yo .home-ic { display: none; }
+
+  /* With JS ready, slots animate their width and the single rover Yo glides between them */
+  nav.ready .yo-fallback { display: none; }
+  nav.ready a.is-lit { color: #8E44AD; }
+
+  .home-slot {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 100%;
+  }
+  nav.ready .home-slot {
+    width: var(--home-w, 16px);
+    transition: width var(--dur) var(--ease);
+  }
+  nav.ready a.is-yo .home-slot { width: var(--yo-w, 20px); }
+
+  .home-ic {
+    width: var(--home-ic-size); height: var(--home-ic-size); flex: none;
+    transition: opacity 0.2s ease, transform 0.24s var(--ease);
+  }
+  nav.ready a.is-yo .home-ic { opacity: 0; transform: scale(0.65); }
+
+  .yo-slot {
+    display: inline-block; overflow: hidden; flex: none;
+    width: 0; height: 1em;
+    transition: width var(--dur) var(--ease);
+  }
+  nav.ready a.is-yo .yo-slot {
+    width: calc(var(--yo-w, 20px) + var(--yo-space, 4.5px));
+  }
+
+  nav.no-anim, nav.no-anim *, nav.no-anim *::before, nav.no-anim *::after {
+    transition: none !important;
+  }
+
+  .ends { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
+  .ic, .pill { color: #fff; text-decoration: none; border-radius: 999px; transition: background 0.15s, color 0.15s; }
   .ic { display: grid; place-items: center; width: 36px; height: 36px; }
   .ic svg { width: 18px; height: 18px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin: 1px 4px 0 0; padding: 0 14px 0 11px; background: #fff; color: #000; font: 700 0.85rem/1 'Montserrat', sans-serif; }
+  .ic:hover { background: rgba(255, 255, 255, 0.14); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin: 0 4px 0 0; padding: 0 14px 0 11px; background: #fff; color: #000; font: 700 0.85rem/1 'Montserrat', sans-serif; }
   .pill svg { width: 17px; height: 17px; }
   .pill:hover { background: #f1e6f7; }
-  @media (max-width: 560px) { .store { display: none; } }
-  a:hover { background: rgba(255, 255, 255, 0.14); }
   a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-  nav a[aria-current='page'] { background: #fff; color: #8E44AD; }
   b { font-weight: 900; }
+
+  @media (max-width: 980px) { .store { display: none; } }
+  @media (max-width: 600px) {
+    .site {
+      display: flex; justify-content: center; align-items: center;
+      padding-inline: 10px;
+    }
+    .ends { display: none; }
+    nav { --home-ic-size: 14px; height: 36px; font-size: 0.79rem; gap: 1px; }
+    nav a { padding: 0 9.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-pill, .yo-rover, .home-slot, .home-ic, .yo-slot, nav a { transition: none !important; }
+  }
 </style>

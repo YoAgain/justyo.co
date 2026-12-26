@@ -1,0 +1,911 @@
+---
+// Mini app-tutorial scenes for /p/how-to, modelled after Intro.swift's HelpHero / PhoneShot: the top of a black phone
+// frame (or Apple Watch case for the Watch card) fading smoothly into Amethyst at its foot, with a looping GPU-only
+// gesture animation on top. Paused off-screen (.play added by IntersectionObserver) and still with reduced motion.
+export type DemoId = 'send-yo' | 'undo-yo' | 'add-friend' | 'create-group' | 'swipe-bar' | 'send-photo' | 'send-video' | 'zoom-video' | 'hold-zoom' | 'share-many' | 'widgets-siri' | 'apple-watch' | 'ifttt' | 'yogpt' | 'all-services' | 'link-device' | 'passkeys-backup' | 'verify-friend';
+
+interface Props {
+  kind: DemoId;
+}
+const { kind } = Astro.props;
+const handPath =
+  'M13.2 2.4a2.6 2.6 0 0 1 5.2 0v9.7l1.2-.4a2.4 2.4 0 0 1 3.1 1.7l.3 1 1.1-.2a2.4 2.4 0 0 1 2.8 2l.2 1.2.9-.1a2.3 2.3 0 0 1 2.5 2.4l-.4 6.2c-.3 4.5-3.9 8.1-8.5 8.1h-4.7c-3.5 0-6.5-2-8-5.1L4.6 20a2.5 2.5 0 0 1 4.1-2.7l2.5 2.8V4.4c0-1.1.9-2 2-2z';
+const camPath =
+  'M9.2 4.5a1.6 1.6 0 0 0-1.38.8L7 6.7H5A2.5 2.5 0 0 0 2.5 9.2v8.3A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9.2A2.5 2.5 0 0 0 19 6.7h-2l-.82-1.4a1.6 1.6 0 0 0-1.38-.8zM12 9a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 12 9zm0 1.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z';
+---
+<div class:list={['demo-shot', `d-${kind}`, { watch: kind === 'apple-watch' }]} data-demo aria-hidden="true">
+  <div class="bezel">
+    <div class="scr">
+      {kind !== 'apple-watch' && (
+        <div class="st">
+          <span>9:41</span>
+          <span class="isl"></span>
+          <span class="dots"><i></i><i></i></span>
+        </div>
+      )}
+
+      {kind === 'send-yo' && (
+        <div class="body">
+          <div class="bar c-turq">LEO</div>
+          <div class="bar c-emer target">
+            <span class="w-a">MIA</span>
+            <span class="w-b">Sent Yo!</span>
+          </div>
+          <div class="bar c-blue">#FAMILY</div>
+          <div class="bar c-navy">ZOE</div>
+          <span class="ring r-send"></span>
+          <svg class="hand h-send" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'undo-yo' && (
+        <div class="body">
+          <div class="bar c-turq">LEO</div>
+          <div class="bar c-emer">
+            <svg class="undo-ring" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.5" /></svg>
+            <span class="u-sent">Sent Yo!</span>
+            <span class="u-back">MIA</span>
+          </div>
+          <div class="bar c-blue">#FAMILY</div>
+          <div class="bar c-navy">ZOE</div>
+          <span class="ring r-undo"></span>
+          <svg class="hand h-undo" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'add-friend' && (
+        <div class="body">
+          <div class="bar c-turq">LEO</div>
+          <div class="bar c-emer">MIA</div>
+          <div class="bar c-blue">
+            <span class="a-plus">+</span>
+            <span class="a-type">ZOE<u></u></span>
+          </div>
+          <div class="bar c-navy">+</div>
+          <span class="ring r-add"></span>
+          <svg class="hand h-add" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'create-group' && (
+        <div class="body">
+          <div class="bar c-turq">LEO</div>
+          <div class="bar c-emer">MIA</div>
+          <div class="bar c-blue">EMMA</div>
+          <span class="mini-fab">Yo</span>
+          <div class="mini-sheet">
+            <div class="ms-top"><span>✕</span><b>Add Group</b><i class="ms-go">Create</i></div>
+            <div class="ms-in">FAMILY</div>
+            <div class="ms-row"><i></i>LEO<span>✓</span></div>
+            <div class="ms-row e"><i></i>MIA<span>✓</span></div>
+          </div>
+          <svg class="hand h-grp" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'swipe-bar' && (
+        <div class="body">
+          <div class="sw-wrap">
+            <span class="sw-bg accept">Yo ✓</span>
+            <div class="bar c-amth sw-top">SAM · Request</div>
+          </div>
+          <div class="sw-wrap">
+            <span class="sw-bg seen">2m ago</span>
+            <div class="bar c-turq sw-bot">LEO</div>
+          </div>
+          <div class="bar c-emer">MIA</div>
+          <svg class="hand h-swbar" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'send-photo' && (
+        <div class="body cam-scene">
+          <div class="scenery">
+            <span class="sun"></span>
+            <span class="mt m1"></span>
+            <span class="mt m2"></span>
+          </div>
+          <div class="bars-layer">
+            <div class="bar c-turq">LEO</div>
+            <div class="bar c-emer">
+              <span class="p-a">MIA</span>
+              <span class="p-b">Sent 📷</span>
+            </div>
+            <div class="bar c-blue">#FAMILY</div>
+          </div>
+          <div class="veil"><svg viewBox="0 0 24 24"><path fill="currentColor" d={camPath} /></svg></div>
+          <span class="shutter"></span>
+          <svg class="hand h-photo" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'send-video' && (
+        <div class="body cam-scene is-cam">
+          <div class="scenery">
+            <span class="sun"></span>
+            <span class="mt m1"></span>
+            <span class="mt m2"></span>
+          </div>
+          <div class="bars-layer">
+            <div class="bar c-turq rec-bar">
+              <span class="rec-fill"></span>
+              <span class="v-a">LEO</span>
+              <span class="v-rec"><i></i> 0:04</span>
+              <span class="v-sent">Sent 🎬</span>
+            </div>
+            <div class="bar c-emer">MIA</div>
+            <div class="bar c-blue">#FAMILY</div>
+          </div>
+          <svg class="hand h-vid" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'zoom-video' && (
+        <div class="body cam-scene is-cam">
+          <div class="scenery z-scenery">
+            <span class="sun"></span>
+            <span class="mt m1"></span>
+            <span class="mt m2"></span>
+          </div>
+          <div class="bars-layer">
+            <div class="bar c-turq">LEO</div>
+            <div class="bar c-emer">MIA</div>
+            <div class="bar c-blue z-rec"><span class="rec-dot"></span> #FAMILY</div>
+          </div>
+          <span class="z-pill"><b class="z-1">1.0×</b><b class="z-2">2.4×</b></span>
+          <span class="z-track"></span>
+          <svg class="hand h-zvid" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'hold-zoom' && (
+        <div class="body viewer">
+          <div class="photo-art">
+            <span class="sun"></span>
+            <span class="mt m1"></span>
+            <span class="mt m2"></span>
+          </div>
+          <span class="from-pill">📷 From MIA</span>
+          <span class="z-track down"></span>
+          <svg class="hand h-pzoom" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'share-many' && (
+        <div class="body cam-scene is-cam">
+          <div class="scenery">
+            <span class="sun"></span>
+            <span class="mt m1"></span>
+            <span class="mt m2"></span>
+          </div>
+          <div class="bars-layer">
+            <div class="bar c-turq"><span class="m1-a">LEO</span><span class="m1-b">Sent 📷</span></div>
+            <div class="bar c-emer"><span class="m2-a">MIA</span><span class="m2-b">Sent 📷</span></div>
+            <div class="bar c-blue"><span class="m3-a">#FAMILY</span><span class="m3-b">Sent 📷</span></div>
+          </div>
+          <svg class="hand h-many" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'widgets-siri' && (
+        <div class="body home-scr">
+          <div class="siri-pill"><i></i> “Hey Siri, Yo MIA”</div>
+          <div class="widget-grid">
+            <div class="yo-wid">
+              <span class="yw-head">Yo</span>
+              <span class="yw-row c-turq">LEO</span>
+              <span class="yw-row c-emer"><b class="w1">MIA</b><b class="w2">Sent!</b></span>
+            </div>
+            <div class="app-icons">
+              <i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <svg class="hand h-wid" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'apple-watch' && (
+        <div class="body watch-scr">
+          <div class="w-top"><span>Yo</span><span>9:41</span></div>
+          <div class="w-pill c-turq"><b class="wp-a">LEO</b><b class="wp-b">Sent Yo!</b></div>
+          <div class="w-pill c-emer">MIA</div>
+          <div class="w-pill c-blue">#FAMILY</div>
+          <span class="ring r-watch"></span>
+          <svg class="hand h-watch" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'ifttt' && (
+        <div class="body">
+          <div class="bar c-river">
+            <span class="if-a">IFTTT</span>
+            <span class="if-b">Sent Yo!</span>
+          </div>
+          <div class="bar c-turq">LEO</div>
+          <div class="svc-toast">⚡ Webhook · Lights On</div>
+          <span class="ring r-top"></span>
+          <svg class="hand h-top" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'yogpt' && (
+        <div class="body">
+          <div class="bar c-sea">
+            <span class="gp-a">YoGPT</span>
+            <span class="gp-b">Sent Yo!</span>
+            <span class="gp-c">Yo from YoGPT</span>
+          </div>
+          <div class="bar c-emer">MIA</div>
+          <div class="bar c-blue">#FAMILY</div>
+          <span class="ring r-top"></span>
+          <svg class="hand h-top" viewBox="0 0 32 36"><path fill="#fff" d={handPath} /></svg>
+        </div>
+      )}
+
+      {kind === 'all-services' && (
+        <div class="body">
+          <div class="bar c-turq">
+            <span class="sv-a">PING</span>
+            <span class="sv-b">Yo from PING</span>
+          </div>
+          <div class="bar c-river">IFTTT</div>
+          <div class="bar c-sea">YoGPT</div>
+          <div class="bar c-sun dark-txt">+ Services</div>
+        </div>
+      )}
+
+      {kind === 'link-device' && (
+        <div class="body card-scr">
+          <div class="qr-box">
+            <svg class="qr" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm4 0h3v3h-3v-3zm-2 3h3v4h-3v-4zm3 2h2v2h-2v-2zm-5 0h2v2h-2v-2z" />
+            </svg>
+            <span class="scan-line"></span>
+          </div>
+          <div class="ok-pill link-ok">✓ iPad Linked</div>
+        </div>
+      )}
+
+      {kind === 'passkeys-backup' && (
+        <div class="body card-scr">
+          <div class="vault">
+            <div class="v-acct"><b>LEO</b><span>Account</span></div>
+            <div class="v-row on"><span>Passkey</span><i>✓ Saved</i></div>
+            <div class="v-row"><span>Recovery Key</span><i>••••</i></div>
+          </div>
+        </div>
+      )}
+
+      {kind === 'verify-friend' && (
+        <div class="body card-scr">
+          <div class="verify-card">
+            <b>MIA</b>
+            <span class="digits">48291 · 70314</span>
+            <span class="digits">91804 · 26530</span>
+            <span class="v-badge">🔒 Key Verified</span>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .demo-shot {
+    position: relative;
+    width: 204px;
+    height: 220px;
+    flex: none;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+  }
+  .bezel {
+    width: 196px;
+    height: 220px;
+    box-sizing: border-box;
+    padding: 6px 6px 0;
+    border-radius: 32px 32px 0 0;
+    background: linear-gradient(155deg, #4b3d56 0%, #1d1523 45%, #0c0810 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 2px #0a070d;
+  }
+  .watch .bezel {
+    position: relative;
+    width: 164px;
+    height: 202px;
+    margin-top: 10px;
+    padding: 8px 8px 0;
+    border-radius: 38px 38px 0 0;
+  }
+  .watch .bezel::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    top: 44px;
+    width: 5px;
+    height: 30px;
+    border-radius: 3px;
+    background: #4b3d56;
+  }
+  .scr {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 26px 26px 0 0;
+    background: #9B59B6;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+  }
+  .watch .scr { border-radius: 30px 30px 0 0; background: #120b18; }
+
+  .st {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 14px 0 18px;
+    font: 700 10px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .isl { width: 54px; height: 15px; border-radius: 99px; background: #000; }
+  .dots { display: flex; gap: 3px; }
+  .dots i { width: 9px; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.85); }
+
+  .body { position: absolute; inset: 28px 0 0; overflow: hidden; }
+  .watch .body { inset: 0; padding: 10px 10px 0; display: flex; flex-direction: column; gap: 6px; }
+
+  .bar {
+    position: relative;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    font: 800 15px/1 'Montserrat', sans-serif;
+    letter-spacing: 0.01em;
+    overflow: hidden;
+  }
+  .c-turq { background: #1ABC9C; }
+  .c-emer { background: #2ECC71; }
+  .c-blue { background: #3498DB; }
+  .c-navy { background: #34495E; }
+  .c-sea { background: #16A085; }
+  .c-river { background: #2980B9; }
+  .c-amth { background: #8E44AD; }
+  .c-sun { background: #F1C40F; }
+  .dark-txt { color: #3a1a4d; }
+
+  .hand {
+    position: absolute;
+    z-index: 6;
+    width: 28px;
+    height: 32px;
+    filter: drop-shadow(0 4px 8px rgba(15, 0, 30, 0.55));
+    pointer-events: none;
+  }
+  .ring {
+    position: absolute;
+    z-index: 5;
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 2.5px solid rgba(255, 255, 255, 0.9);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Pause animations unless .play is active */
+  .demo-shot:not(.play) *, .demo-shot:not(.play) *::before, .demo-shot:not(.play) *::after {
+    animation-play-state: paused !important;
+  }
+
+  /* 1. Send Yo */
+  .w-a, .w-b { grid-area: 1 / 1; }
+  .w-b { opacity: 0; }
+  .r-send { left: 50%; top: 66px; animation: d-ring 2.6s ease-out infinite; }
+  .h-send { left: 96px; top: 64px; animation: d-tap 2.6s ease-in-out infinite; }
+  .d-send-yo .w-a { animation: d-swap-a 2.6s steps(1) infinite; }
+  .d-send-yo .w-b { animation: d-swap-b 2.6s ease-out infinite; }
+  @keyframes d-ring {
+    0%, 16% { transform: scale(0.3); opacity: 0; }
+    22% { transform: scale(0.35); opacity: 0.95; }
+    62%, 100% { transform: scale(1.1); opacity: 0; }
+  }
+  @keyframes d-tap {
+    0%, 100% { transform: translate3d(8px, 10px, 0) scale(1); }
+    20% { transform: translate3d(0, 0, 0) scale(0.85); }
+    46% { transform: translate3d(8px, 10px, 0) scale(1); }
+  }
+  @keyframes d-swap-a { 0%, 20% { opacity: 1; } 21%, 82% { opacity: 0; } 83%, 100% { opacity: 1; } }
+  @keyframes d-swap-b {
+    0%, 20% { opacity: 0; transform: scale(0.92); }
+    25%, 80% { opacity: 1; transform: scale(1); }
+    83%, 100% { opacity: 0; }
+  }
+
+  /* 2. Undo a Yo */
+  .u-sent, .u-back { grid-area: 1 / 1; }
+  .u-back { opacity: 0; }
+  .undo-ring {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 19px;
+    height: 19px;
+    margin-top: -9.5px;
+    transform: rotate(-90deg);
+  }
+  .undo-ring circle {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.6;
+    stroke-dasharray: 54;
+    animation: d-uring 2.8s linear infinite;
+  }
+  .r-undo { left: 22px; top: 66px; animation: d-uring-hit 2.8s ease-out infinite; }
+  .h-undo { left: 18px; top: 64px; animation: d-utap 2.8s ease-in-out infinite; }
+  .u-sent { animation: d-usent 2.8s steps(1) infinite; }
+  .u-back { animation: d-uback 2.8s ease-out infinite; }
+  @keyframes d-uring {
+    0% { stroke-dashoffset: 0; opacity: 1; }
+    52% { stroke-dashoffset: 32; opacity: 1; }
+    55%, 100% { stroke-dashoffset: 32; opacity: 0; }
+  }
+  @keyframes d-utap {
+    0%, 25% { transform: translate3d(38px, 12px, 0) scale(1); }
+    52% { transform: translate3d(0, 0, 0) scale(0.85); }
+    78%, 100% { transform: translate3d(38px, 12px, 0) scale(1); }
+  }
+  @keyframes d-uring-hit {
+    0%, 48% { transform: scale(0.3); opacity: 0; }
+    53% { transform: scale(0.4); opacity: 0.95; }
+    82%, 100% { transform: scale(1.05); opacity: 0; }
+  }
+  @keyframes d-usent { 0%, 52% { opacity: 1; } 53%, 100% { opacity: 0; } }
+  @keyframes d-uback { 0%, 52% { opacity: 0; } 56%, 100% { opacity: 1; } }
+
+  /* 3. Add Friend */
+  .a-plus, .a-type { grid-area: 1 / 1; }
+  .a-plus { font-size: 20px; animation: d-swap-a 3s steps(1) infinite; }
+  .a-type { display: inline-flex; align-items: center; gap: 2px; opacity: 0; animation: d-swap-b 3s ease-out infinite; }
+  .a-type u { width: 2px; height: 14px; background: #fff; display: inline-block; }
+  .r-add { left: 50%; top: 110px; animation: d-ring 3s ease-out infinite; }
+  .h-add { left: 96px; top: 108px; animation: d-tap 3s ease-in-out infinite; }
+
+  /* 4. Create Group */
+  .mini-fab {
+    position: absolute;
+    left: 10px;
+    bottom: 22px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.25);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    font: 900 12px/1 'Montserrat', sans-serif;
+  }
+  .mini-sheet {
+    position: absolute;
+    inset: 14px 0 0;
+    border-radius: 16px 16px 0 0;
+    background: #1C1C1E;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: d-sheet 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .ms-top { display: flex; justify-content: space-between; align-items: center; font-size: 10px; }
+  .ms-top b { font-size: 10.5px; }
+  .ms-go { font-style: normal; color: #F1C40F; font-weight: 800; }
+  .ms-in { padding: 5px 8px; border-radius: 7px; background: #2C2C2E; font: 800 11px/1 'Montserrat', sans-serif; }
+  .ms-row { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; background: #2C2C2E; font: 700 10px/1 'Montserrat', sans-serif; }
+  .ms-row i { width: 7px; height: 7px; border-radius: 50%; background: #1ABC9C; }
+  .ms-row.e i { background: #2ECC71; }
+  .ms-row span { margin-left: auto; color: #F1C40F; font-weight: 900; }
+  .h-grp { left: 22px; bottom: 6px; animation: d-grp-hand 3.4s ease-in-out infinite; }
+  @keyframes d-sheet {
+    0%, 24% { transform: translateY(105%); }
+    44%, 84% { transform: translateY(0%); }
+    96%, 100% { transform: translateY(105%); }
+  }
+  @keyframes d-grp-hand {
+    0%, 100% { transform: translate3d(12px, 8px, 0) scale(1); opacity: 1; }
+    18% { transform: translate3d(0, -8px, 0) scale(0.86); opacity: 1; }
+    38%, 85% { transform: translate3d(110px, -110px, 0) scale(0.9); opacity: 0; }
+  }
+
+  /* 5. Swipe a Bar */
+  .sw-wrap { position: relative; height: 44px; overflow: hidden; background: #261333; }
+  .sw-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font: 800 12px/1 'Montserrat', sans-serif;
+  }
+  .sw-bg.accept { justify-content: flex-end; background: #2ECC71; color: #fff; }
+  .sw-bg.seen { justify-content: flex-start; background: #34495E; color: rgba(255, 255, 255, 0.9); font-size: 11px; }
+  .sw-top { font-size: 13px; animation: d-sw-left 3.2s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  .sw-bot { animation: d-sw-right 3.2s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  .h-swbar { top: 20px; left: 118px; animation: d-sw-hand 3.2s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  @keyframes d-sw-left {
+    0%, 14%, 52%, 100% { transform: translateX(0); }
+    32%, 42% { transform: translateX(-68px); }
+  }
+  @keyframes d-sw-right {
+    0%, 54%, 96%, 100% { transform: translateX(0); }
+    72%, 82% { transform: translateX(64px); }
+  }
+  @keyframes d-sw-hand {
+    0%, 12% { transform: translate3d(0, 0, 0); }
+    32%, 42% { transform: translate3d(-62px, 0, 0) scale(0.9); }
+    54% { transform: translate3d(-64px, 44px, 0); }
+    72%, 82% { transform: translate3d(0, 44px, 0) scale(0.9); }
+    96%, 100% { transform: translate3d(0, 0, 0); }
+  }
+
+  /* Camera & scenery shared */
+  .scenery, .photo-art {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #5B3E96 0%, #E67E66 65%, #F3A661 100%);
+    overflow: hidden;
+  }
+  .sun {
+    position: absolute;
+    left: 24px;
+    top: 20px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #FFE36E;
+  }
+  .mt {
+    position: absolute;
+    bottom: -10px;
+    width: 140px;
+    height: 95px;
+    background: #3B235A;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .mt.m1 { left: -24px; }
+  .mt.m2 { right: -30px; height: 78px; background: #2A1642; }
+  .bars-layer { position: relative; z-index: 2; }
+  .is-cam .bars-layer .bar { background: color-mix(in srgb, var(--bg, #1ABC9C) 48%, transparent); }
+  .is-cam .bar.c-turq { --bg: #1ABC9C; }
+  .is-cam .bar.c-emer { --bg: #2ECC71; }
+  .is-cam .bar.c-blue { --bg: #3498DB; }
+
+  /* 6. Send Photo */
+  .d-send-photo .bars-layer .bar { animation: d-cam-bars 3.6s ease infinite; }
+  .p-a, .p-b { grid-area: 1 / 1; }
+  .p-a { animation: d-ph-a 3.6s steps(1) infinite; }
+  .p-b { opacity: 0; animation: d-ph-b 3.6s ease-out infinite; }
+  .veil {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 3;
+    width: 68%;
+    border-radius: 16px 0 0 16px;
+    background: rgba(20, 5, 35, 0.42);
+    display: grid;
+    place-items: center;
+    animation: d-veil 3.6s cubic-bezier(0.32, 0, 0.2, 1) infinite;
+  }
+  .veil svg { width: 26px; height: 26px; }
+  .shutter {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    animation: d-flash 3.6s ease-out infinite;
+  }
+  .h-photo { top: 64px; left: 140px; animation: d-ph-hand 3.6s cubic-bezier(0.32, 0, 0.2, 1) infinite; }
+  @keyframes d-veil {
+    0%, 8% { transform: translateX(90%); opacity: 0.9; }
+    32% { transform: translateX(0%); opacity: 1; }
+    44%, 100% { transform: translateX(-40%); opacity: 0; }
+  }
+  @keyframes d-cam-bars {
+    0%, 32% { opacity: 1; }
+    42%, 88% { opacity: 0.62; }
+    96%, 100% { opacity: 1; }
+  }
+  @keyframes d-ph-hand {
+    0%, 8% { transform: translate3d(0, 12px, 0); }
+    34% { transform: translate3d(-66px, 6px, 0) scale(0.9); }
+    56% { transform: translate3d(-46px, 0, 0) scale(0.84); }
+    80%, 100% { transform: translate3d(0, 12px, 0); }
+  }
+  @keyframes d-flash { 0%, 54%, 70%, 100% { opacity: 0; } 57% { opacity: 0.85; } }
+  @keyframes d-ph-a { 0%, 56% { opacity: 1; } 57%, 90% { opacity: 0; } 91%, 100% { opacity: 1; } }
+  @keyframes d-ph-b { 0%, 56% { opacity: 0; } 58%, 90% { opacity: 1; } 91%, 100% { opacity: 0; } }
+
+  /* 7. Send Video */
+  .rec-bar { position: relative; }
+  .rec-fill {
+    position: absolute;
+    inset: 0;
+    background: rgba(231, 76, 60, 0.72);
+    transform-origin: 0 50%;
+    animation: d-vfill 3.4s linear infinite;
+  }
+  .v-a, .v-rec, .v-sent { position: relative; z-index: 1; grid-area: 1 / 1; }
+  .v-rec { display: inline-flex; align-items: center; gap: 5px; opacity: 0; animation: d-vrec 3.4s steps(1) infinite; }
+  .v-rec i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .v-a { animation: d-va 3.4s steps(1) infinite; }
+  .v-sent { opacity: 0; animation: d-vsent 3.4s ease-out infinite; }
+  .h-vid { left: 102px; top: 20px; animation: d-vhit 3.4s ease-in-out infinite; }
+  @keyframes d-vfill {
+    0%, 14% { transform: scaleX(0); opacity: 1; }
+    64% { transform: scaleX(1); opacity: 1; }
+    66%, 100% { transform: scaleX(1); opacity: 0; }
+  }
+  @keyframes d-va { 0%, 14%, 92%, 100% { opacity: 1; } 15%, 91% { opacity: 0; } }
+  @keyframes d-vrec { 0%, 14%, 65%, 100% { opacity: 0; } 15%, 64% { opacity: 1; } }
+  @keyframes d-vsent { 0%, 64%, 91%, 100% { opacity: 0; } 66%, 90% { opacity: 1; } }
+  @keyframes d-vhit {
+    0%, 100% { transform: translate3d(8px, 10px, 0) scale(1); }
+    15%, 63% { transform: translate3d(0, 0, 0) scale(0.86); }
+    74% { transform: translate3d(8px, 10px, 0) scale(1); }
+  }
+
+  /* 8. Zoom in Video */
+  .z-scenery { transform-origin: 55% 42%; animation: d-zscene 3.2s ease-in-out infinite; }
+  .z-rec { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 0 3px rgba(255, 77, 77, 0.3); }
+  .z-pill {
+    position: absolute;
+    left: 10px;
+    bottom: 24px;
+    z-index: 4;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(20, 5, 35, 0.65);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    font: 800 11px/1 'Montserrat', sans-serif;
+    color: #F1C40F;
+    display: grid;
+  }
+  .z-1, .z-2 { grid-area: 1 / 1; }
+  .z-1 { animation: d-z1 3.2s steps(1) infinite; }
+  .z-2 { opacity: 0; animation: d-z2 3.2s steps(1) infinite; }
+  .z-track {
+    position: absolute;
+    right: 46px;
+    top: 34px;
+    z-index: 3;
+    width: 3px;
+    height: 78px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.32);
+  }
+  .h-zvid { right: 26px; top: 104px; animation: d-zup 3.2s ease-in-out infinite; }
+  @keyframes d-zscene {
+    0%, 16%, 88%, 100% { transform: scale(1); }
+    48%, 68% { transform: scale(1.75); }
+  }
+  @keyframes d-zup {
+    0%, 16%, 88%, 100% { transform: translateY(0) scale(0.88); }
+    48%, 68% { transform: translateY(-68px) scale(0.88); }
+  }
+  @keyframes d-z1 { 0%, 34%, 82%, 100% { opacity: 1; } 35%, 81% { opacity: 0; } }
+  @keyframes d-z2 { 0%, 34%, 82%, 100% { opacity: 0; } 35%, 81% { opacity: 1; } }
+
+  /* 9. Hold to Zoom */
+  .photo-art { transform-origin: 50% 45%; animation: d-zscene 3.2s ease-in-out infinite; }
+  .from-pill {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 3;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(20, 5, 35, 0.55);
+    font: 700 10px/1 'Montserrat', sans-serif;
+    white-space: nowrap;
+  }
+  .z-track.down { top: 44px; height: 74px; }
+  .h-pzoom { right: 26px; top: 42px; animation: d-zdown 3.2s ease-in-out infinite; }
+  @keyframes d-zdown {
+    0%, 16%, 88%, 100% { transform: translateY(0) scale(0.88); }
+    48%, 68% { transform: translateY(64px) scale(0.88); }
+  }
+
+  /* 10. Share to Many */
+  .m1-a, .m1-b, .m2-a, .m2-b, .m3-a, .m3-b { grid-area: 1 / 1; }
+  .m1-b, .m2-b, .m3-b { opacity: 0; }
+  .m1-a { animation: d-m1a 3.6s steps(1) infinite; }
+  .m1-b { animation: d-m1b 3.6s steps(1) infinite; }
+  .m2-a { animation: d-m2a 3.6s steps(1) infinite; }
+  .m2-b { animation: d-m2b 3.6s steps(1) infinite; }
+  .m3-a { animation: d-m3a 3.6s steps(1) infinite; }
+  .m3-b { animation: d-m3b 3.6s steps(1) infinite; }
+  .h-many { left: 108px; top: 20px; animation: d-many-h 3.6s ease-in-out infinite; }
+  @keyframes d-many-h {
+    0%, 100% { transform: translateY(0) scale(1); }
+    14% { transform: translateY(0) scale(0.85); }
+    38% { transform: translateY(44px) scale(0.85); }
+    62% { transform: translateY(88px) scale(0.85); }
+    86% { transform: translateY(0) scale(1); }
+  }
+  @keyframes d-m1a { 0%, 13%, 92%, 100% { opacity: 1; } 14%, 91% { opacity: 0; } }
+  @keyframes d-m1b { 0%, 13%, 92%, 100% { opacity: 0; } 14%, 91% { opacity: 1; } }
+  @keyframes d-m2a { 0%, 37%, 92%, 100% { opacity: 1; } 38%, 91% { opacity: 0; } }
+  @keyframes d-m2b { 0%, 37%, 92%, 100% { opacity: 0; } 38%, 91% { opacity: 1; } }
+  @keyframes d-m3a { 0%, 61%, 92%, 100% { opacity: 1; } 62%, 91% { opacity: 0; } }
+  @keyframes d-m3b { 0%, 61%, 92%, 100% { opacity: 0; } 62%, 91% { opacity: 1; } }
+
+  /* 11. Widgets & Siri */
+  .home-scr { background: linear-gradient(180deg, #472166, #28103D); padding: 8px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .siri-pill {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 5px 8px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    font: 700 9.5px/1 'Montserrat', sans-serif;
+  }
+  .siri-pill i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #3498DB, #F1C40F, #E74C3C); }
+  .widget-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; align-items: start; }
+  .yo-wid {
+    border-radius: 14px; background: #9B59B6; padding: 6px;
+    display: flex; flex-direction: column; gap: 4px;
+    box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.7);
+  }
+  .yw-head { font: 900 10px/1 'Montserrat', sans-serif; padding-left: 3px; }
+  .yw-row { height: 24px; border-radius: 7px; display: grid; place-items: center; font: 800 10.5px/1 'Montserrat', sans-serif; }
+  .w1, .w2 { grid-area: 1 / 1; }
+  .w1 { animation: d-swap-a 2.8s steps(1) infinite; }
+  .w2 { opacity: 0; animation: d-swap-b 2.8s ease-out infinite; }
+  .app-icons { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding-top: 2px; }
+  .app-icons i { aspect-ratio: 1; border-radius: 8px; background: rgba(255, 255, 255, 0.18); }
+  .h-wid { left: 54px; top: 92px; animation: d-tap 2.8s ease-in-out infinite; }
+
+  /* 12. Apple Watch */
+  .w-top { display: flex; justify-content: space-between; padding: 2px 6px 2px; font: 800 10.5px/1 'Montserrat', sans-serif; color: #C58BE0; }
+  .w-pill { height: 34px; border-radius: 11px; display: grid; place-items: center; font: 800 13px/1 'Montserrat', sans-serif; }
+  .wp-a, .wp-b { grid-area: 1 / 1; }
+  .wp-a { animation: d-swap-a 2.6s steps(1) infinite; }
+  .wp-b { opacity: 0; animation: d-swap-b 2.6s ease-out infinite; }
+  .r-watch { left: 50%; top: 44px; animation: d-ring 2.6s ease-out infinite; }
+  .h-watch { left: 78px; top: 42px; animation: d-tap 2.6s ease-in-out infinite; }
+
+  /* 13, 14, 15. Services */
+  .if-a, .if-b, .gp-a, .gp-b, .gp-c, .sv-a, .sv-b { grid-area: 1 / 1; }
+  .if-b, .gp-b, .gp-c, .sv-b { opacity: 0; }
+  .r-top { left: 50%; top: 22px; animation: d-ring 3.2s ease-out infinite; }
+  .h-top { left: 98px; top: 20px; animation: d-tap 3.2s ease-in-out infinite; }
+  .if-a { animation: d-swap-a 3.2s steps(1) infinite; }
+  .if-b { animation: d-swap-b 3.2s ease-out infinite; }
+  .svc-toast {
+    margin: 12px 12px 0;
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: rgba(30, 5, 50, 0.45);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    font: 800 10.5px/1.2 'Montserrat', sans-serif;
+    text-align: center;
+    color: #F1C40F;
+    animation: d-toast 3.2s ease-out infinite;
+  }
+  @keyframes d-toast {
+    0%, 26%, 92%, 100% { opacity: 0; transform: translateY(6px); }
+    34%, 84% { opacity: 1; transform: translateY(0); }
+  }
+
+  .gp-a { animation: d-gpa 3.6s steps(1) infinite; }
+  .gp-b { animation: d-gpb 3.6s steps(1) infinite; }
+  .gp-c { animation: d-gpc 3.6s ease-out infinite; }
+  @keyframes d-gpa { 0%, 19%, 92%, 100% { opacity: 1; } 20%, 91% { opacity: 0; } }
+  @keyframes d-gpb { 0%, 19%, 49%, 100% { opacity: 0; } 20%, 48% { opacity: 1; } }
+  @keyframes d-gpc {
+    0%, 48%, 91%, 100% { opacity: 0; transform: translateX(8px); }
+    54%, 88% { opacity: 1; transform: translateX(0); }
+  }
+
+  .sv-a { animation: d-sva 3s steps(1) infinite; }
+  .sv-b { animation: d-svb 3s ease-out infinite; }
+  @keyframes d-sva { 0%, 28%, 88%, 100% { opacity: 1; } 29%, 87% { opacity: 0; } }
+  @keyframes d-svb {
+    0%, 28%, 87%, 100% { opacity: 0; transform: translateX(8px); }
+    35%, 84% { opacity: 1; transform: translateX(0); }
+  }
+
+  /* 16, 17, 18. Account */
+  .card-scr { display: flex; flex-direction: column; align-items: center; padding: 12px 14px 0; gap: 10px; }
+  .qr-box {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    border-radius: 14px;
+    background: #fff;
+    color: #2B113B;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 3px #F1C40F;
+    overflow: hidden;
+  }
+  .qr { width: 66px; height: 66px; }
+  .scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: #2ECC71;
+    box-shadow: 0 0 8px #2ECC71;
+    animation: d-scan 2.8s ease-in-out infinite;
+  }
+  .ok-pill {
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: #2ECC71;
+    color: #fff;
+    font: 800 10.5px/1 'Montserrat', sans-serif;
+    animation: d-toast 2.8s ease-out infinite;
+  }
+  @keyframes d-scan {
+    0%, 100% { transform: translateY(4px); }
+    50% { transform: translateY(74px); }
+  }
+
+  .vault, .verify-card {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 14px;
+    padding: 10px;
+    background: rgba(35, 8, 55, 0.36);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .v-acct { display: flex; justify-content: space-between; align-items: baseline; }
+  .v-acct b { font: 900 14px/1 'Montserrat', sans-serif; }
+  .v-acct span { font: 700 9.5px/1 'Montserrat', sans-serif; opacity: 0.75; text-transform: uppercase; }
+  .v-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 8px; border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+    font: 700 10px/1 'Montserrat', sans-serif;
+  }
+  .v-row i { font-style: normal; opacity: 0.85; }
+  .v-row.on i { color: #2ECC71; font-weight: 900; opacity: 1; animation: d-pulse 2.6s ease-in-out infinite; }
+  @keyframes d-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  .verify-card { align-items: center; text-align: center; padding: 12px 10px; }
+  .verify-card b { font: 900 14px/1 'Montserrat', sans-serif; }
+  .digits { font: 800 11px/1.15 'Montserrat', sans-serif; letter-spacing: 0.08em; opacity: 0.92; }
+  .v-badge {
+    margin-top: 3px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #FFE36E, #F1C40F);
+    color: #8E44AD;
+    font: 900 10px/1 'Montserrat', sans-serif;
+    animation: d-pulse 2.6s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-shot *, .demo-shot *::before, .demo-shot *::after { animation: none !important; }
+    .w-a, .p-a, .v-a, .gp-a, .sv-a, .if-a { opacity: 0 !important; }
+    .w-b, .p-b, .v-sent, .gp-c, .sv-b, .if-b, .svc-toast, .ok-pill { opacity: 1 !important; transform: none !important; }
+    .mini-sheet { transform: none !important; }
+    .sw-top { transform: translateX(-62px) !important; }
+    .z-scenery, .photo-art { transform: scale(1.45) !important; }
+    .z-1 { opacity: 0 !important; }
+    .z-2 { opacity: 1 !important; }
+    .veil { display: none !important; }
+  }
+</style>

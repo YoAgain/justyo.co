@@ -1,0 +1,246 @@
+---
+// "What Yo does": Station 2 on the home page (list on the left, the hero's YoPhone on the right; on a narrow screen
+// the phone sits above the list). Highlights Yo's core capabilities and treats security as one crisp point with a
+// pop-up trigger for the technical details.
+import TechDetails from './TechDetails.astro';
+import YoPhone, { type Entry } from '../mockups/yo-phone/YoPhone.astro';
+
+const names: Entry[] = [
+  'LEO',
+  'MIA',
+  { group: 'FAMILY', members: ['MOM', 'DAD', 'LILY', 'GRANDPA'] },
+  'YoGPT',
+  { group: 'BFFS 💃', members: ['TOM', 'ANNA', 'PETER', 'LUKAS', 'SOPHIA'] },
+  'IFTTT',
+  'ZOE',
+];
+
+const features = [
+  {
+    title: 'One-tap Yo.',
+    sub: 'Say everything without typing a word.',
+    screen: 'list',
+    camera: false,
+    group: false,
+    icon: 'M13 2.5 5.5 13h5.3l-1.3 8.5L18.5 11h-5.3z',
+  },
+  {
+    title: 'Photos & videos.',
+    sub: 'Snap a photo, or hold to film and zoom.',
+    screen: 'list',
+    camera: true,
+    group: false,
+    icon: 'M9.2 4.5a1.6 1.6 0 0 0-1.38.8L7 6.7H5A2.5 2.5 0 0 0 2.5 9.2v8.3A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9.2A2.5 2.5 0 0 0 19 6.7h-2l-.82-1.4a1.6 1.6 0 0 0-1.38-.8zM12 9a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 12 9zm0 1.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
+  },
+  {
+    title: 'Groups & services.',
+    sub: 'Yo <code>#FAMILY</code>, <code>YoGPT</code> or <code>IFTTT</code> in one tap.',
+    screen: 'list',
+    camera: false,
+    group: true,
+    icon: 'M9.4 4h2.1L10.3 9h3.9l1.2-5h2.1l-1.2 5H19v2h-3.2l-.8 3.5H18v2h-3.5L13.3 21h-2.1l1.2-4.5H8.5L7.3 21H5.2l1.2-4.5H3.8v-2h3.1L7.7 11H4.8V9h3.4zm.4 7-.8 3.5h3.9l.8-3.5z',
+  },
+  {
+    title: 'Yo-to-Yo encrypted.',
+    sub: 'Signal Protocol. No phone number, no email.',
+    screen: 'code',
+    camera: false,
+    group: false,
+    icon: 'M12 3.2a4.3 4.3 0 0 0-4.3 4.3v2.7H6.6A2.1 2.1 0 0 0 4.5 12.3v6.6A2.1 2.1 0 0 0 6.6 21h10.8a2.1 2.1 0 0 0 2.1-2.1v-6.6a2.1 2.1 0 0 0-2.1-2.1h-1.1V7.5A4.3 4.3 0 0 0 12 3.2zm-2.1 7V7.5a2.1 2.1 0 0 1 4.2 0v2.7z',
+  },
+] as const;
+
+const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
+---
+<section class="what" id="security" aria-labelledby="what-title">
+  <div class="inner">
+    <div class="side">
+      <h2 id="what-title">What <em>Yo</em> does</h2>
+      <ol class="points">
+        {features.map((f, i) => (
+          <li
+            class:list={{ on: i === 0 }}
+            data-screen={f.screen}
+            data-camera={f.camera ? 'true' : 'false'}
+            data-group={f.group ? 'true' : 'false'}
+          >
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d={f.icon} /></svg>
+              </span>
+              <span class="copy">
+                <b set:html={hi(f.title)} />
+                <span class="sub" set:html={f.sub} />
+              </span>
+            </button>
+          </li>
+        ))}
+        <li class="more">
+          <button type="button" aria-haspopup="dialog" onclick="document.getElementById('tech-details').showModal()">
+            <span class="badge plus" aria-hidden="true">+</span>
+            <span class="copy">
+              <b>Technical details</b>
+            </span>
+          </button>
+        </li>
+      </ol>
+    </div>
+    <div class="tiltbox">
+      <YoPhone names={names} screens={['list', 'signup', 'locked', 'code']} screen="list" class="what-phone" />
+    </div>
+  </div>
+  <TechDetails />
+</section>
+
+<script>
+  import { getYoPhone, type YoPhone } from '../mockups/yo-phone/yo-phone';
+
+  const section = document.querySelector<HTMLElement>('.what');
+  const own = getYoPhone(section?.querySelector('[data-yo-phone]') ?? null);
+  if (section && own) {
+    const traveller = () => document.querySelector<HTMLElement>('.journey-on .traveller');
+    const phone = () => getYoPhone(traveller()?.querySelector('[data-yo-phone]') ?? null) ?? own;
+    const box = () => traveller()?.querySelector<HTMLElement>('.spin') ?? section.querySelector<HTMLElement>('.tiltbox')!;
+    const items = [...section.querySelectorAll<HTMLLIElement>('.points li:not(.more)')];
+    const rests = [0, -2, 2, -2.5];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+
+    const applyTo = (p: YoPhone, li: HTMLLIElement) => {
+      p.setGesture('none');
+      p.show(li.dataset.screen ?? 'list');
+      p.setCamera(li.dataset.camera === 'true');
+      p.previewGroup(li.dataset.group === 'true');
+    };
+
+    const show = (i: number) => {
+      if (i === current) return;
+      const before = rests[current];
+      const dir = i > current ? -1 : 1;
+      current = i;
+      const li = items[i];
+      items.forEach((el, j) => {
+        el.classList.toggle('on', j === i);
+        el.querySelector('button')!.setAttribute('aria-pressed', String(j === i));
+      });
+      applyTo(own, li);
+      const active = phone();
+      if (active !== own) applyTo(active, li);
+
+      const b = box();
+      b.style.transform = `rotate(${rests[i]}deg)`;
+      if (!still) {
+        b.animate(
+          [
+            { transform: `translateY(0) rotate(${before}deg) scale(1)`, easing: 'cubic-bezier(0.3, 0.6, 0.4, 1)' },
+            { transform: `translateY(-2px) rotate(${rests[i] + dir * 1}deg) scale(0.993)`, offset: 0.45, easing: 'cubic-bezier(0.3, 1.4, 0.5, 1)' },
+            { transform: `translateY(0) rotate(${rests[i]}deg) scale(1)` },
+          ],
+          { duration: 520 },
+        );
+      }
+    };
+
+    items.forEach((li, i) => {
+      const b = li.querySelector('button')!;
+      b.addEventListener('click', () => show(i));
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+      b.addEventListener('focus', () => show(i));
+    });
+  }
+</script>
+
+<style>
+  .what { padding: clamp(48px, 8vw, 96px) 16px; scroll-margin-top: 16px; }
+  @media (min-width: 800px) {
+    .what { min-height: min(100vh, 860px); min-height: min(100svh, 860px); box-sizing: border-box; display: flex; align-items: center; }
+    .inner { width: 100%; }
+  }
+  .inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 32px;
+  }
+  .inner :global(.what-phone) { --w: clamp(220px, 62vw, 260px); }
+  .tiltbox { will-change: transform; backface-visibility: hidden; }
+  :global(.journey-on) .tiltbox { visibility: hidden; transform: none !important; }
+
+  .side { width: 100%; max-width: 27.5rem; }
+  h2 {
+    margin: 0 0 18px;
+    font: 900 clamp(2rem, 6.5vw, 3.2rem)/1.05 'Montserrat', sans-serif;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  .side :global(em) { font-style: normal; color: #F1C40F; }
+  .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .points button {
+    all: unset;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    cursor: pointer;
+    opacity: 0.58;
+    transition: opacity 0.25s ease, background-color 0.25s ease;
+  }
+  .points button:hover { opacity: 0.88; }
+  .points button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
+  .points .on button { opacity: 1; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  }
+  .badge svg { width: 17px; height: 17px; }
+  .on .badge {
+    background: linear-gradient(180deg, #FFE36E, #F1C40F);
+    color: #8E44AD;
+    box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+  }
+  .badge.plus {
+    font: 900 19px/1 'Montserrat', sans-serif;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .more button { opacity: 0.78; padding-block: 10px; }
+  .more button:hover { opacity: 1; background: rgba(255, 255, 255, 0.09); }
+  .more button:hover .badge.plus {
+    background: linear-gradient(180deg, #FFE36E, #F1C40F);
+    color: #8E44AD;
+    box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
+  }
+
+  .copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .points b { font: 900 clamp(1.15rem, 4.4vw, 1.42rem)/1.15 'Montserrat', sans-serif; letter-spacing: -0.005em; }
+  .more b { font: 800 clamp(1rem, 3.8vw, 1.15rem)/1.2 'Montserrat', sans-serif; }
+  .sub { font: 600 clamp(0.88rem, 2.5vw, 0.96rem)/1.35 'Montserrat', sans-serif; opacity: 0.88; }
+  .sub :global(code) {
+    font: 800 0.92em/1 'Montserrat', sans-serif;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  @media (min-width: 800px) {
+    .inner { flex-direction: row; justify-content: center; gap: clamp(48px, 8vw, 104px); }
+    .inner :global(.what-phone) { --w: clamp(230px, calc((100vh - 200px) / 2.18), 290px); }
+    h2 { text-align: left; padding-left: 14px; margin-bottom: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .points button, .badge { transition: none; }
+  }
+</style>

@@ -235,7 +235,10 @@ export class YoPhone {
     if ('interactive' in root.dataset) {
       // Whether the visitor is using the keyboard or a pointer: the focus is moved for the keyboard only, so a tap
       // or a click never brings up a focus ring.
-      root.addEventListener('pointerdown', () => (this.keyboard = false), true);
+      root.addEventListener('pointerdown', () => {
+        this.keyboard = false;
+        this.setGesture('none');
+      }, true);
       root.addEventListener('keydown', () => (this.keyboard = true), true);
       // A bar is tapped or clicked anywhere on it; its name (a button for the keyboard) takes Enter and Space too.
       const tap = (li: HTMLElement | null) => {
@@ -347,6 +350,8 @@ export class YoPhone {
 
   /** Show one of the phone's screens ('list', 'signup', 'locked', 'code'). */
   show(screen: string) {
+    if (screen !== 'list' && this.camera) this.setCamera(false);
+    if (screen !== 'list') this.setGesture('none');
     if (screen === this.screen) return;
     this.screen = screen;
     // The hidden screens are inert, so neither the keyboard nor a screen reader reaches into them.
@@ -354,6 +359,35 @@ export class YoPhone {
       s.classList.toggle('on', s.dataset.screen === screen);
       s.inert = s.dataset.screen !== screen;
     });
+  }
+
+  /** Show or clear a tutorial gesture hint ('none' | 'tap' | 'swipe') over the list screen. */
+  setGesture(kind: 'none' | 'tap' | 'swipe') {
+    if (kind === 'none') delete this.root.dataset.gesture;
+    else this.root.dataset.gesture = kind;
+  }
+
+  /** Silently preview a group Yo on the first group bar (for "What Yo does" without playing sound). */
+  previewGroup(on: boolean) {
+    const bar = this.order().find((b) => b.members && b.members.length > 1);
+    if (!bar) return;
+    if (!on) {
+      if (bar.got > 0 && bar.fading === false) {
+        bar.gotRun += 1;
+        bar.got = 0;
+        bar.senders = [];
+        this.render(bar, '');
+      }
+      return;
+    }
+    const members = bar.members!;
+    const run = ++bar.gotRun;
+    bar.got = 3;
+    bar.fading = false;
+    bar.senders = members.slice(0, 3).map((m, idx) => ({ name: m, count: idx === 2 ? 2 : 1 }));
+    bar.arrivalAt = ++this.sequence;
+    this.render(bar, 'knock');
+    this.settle(bar, run);
   }
 
   // ---- Sending ----
@@ -517,7 +551,9 @@ export class YoPhone {
 
   private camera = false;
 
-  private setCamera(on: boolean) {
+  /** Turn the phone's camera mode on or off. */
+  setCamera(on: boolean) {
+    if (this.camera === on) return;
     this.camera = on;
     this.closeAdd();
     this.setMenu(false);

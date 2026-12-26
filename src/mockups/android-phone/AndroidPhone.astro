@@ -1,0 +1,267 @@
+---
+// AndroidPhone: the Yo Android app on a modern flagship Android phone (centred punch-hole camera, Material status
+// icons, bottom gesture bar, power + volume keys on the right edge). Tapping a bar sends a Yo and gets a Yo back;
+// tapping the camera toggles camera mode.
+interface Props {
+  tilt?: number;
+  width?: string;
+  class?: string;
+}
+const { tilt = 2, width, class: cls } = Astro.props;
+const rows = [
+  { name: 'LEO', c: '#1ABC9C' },
+  { name: 'MIA', c: '#2ECC71' },
+  { name: '#FAMILY', c: '#3498DB' },
+  { name: 'YoGPT', c: '#16A085' },
+  { name: '#BFFS 💃', c: '#34495E' },
+  { name: 'IFTTT', c: '#2980B9' },
+  { name: 'ZOE', c: '#8E44AD' },
+];
+const style = [width && `--w:${width}`, tilt && `--tilt:${tilt}deg`].filter(Boolean).join(';') || undefined;
+---
+<div class:list={['android-phone', cls, { tilt: tilt !== 0 }]} style={style} role="group" aria-label="The Yo Android app" data-android-phone>
+  <div class="screen">
+    <div class="cambg"><img alt="" data-src="/img/camera/landscape.webp" /></div>
+    <span class="flash"></span>
+    <ul class="bars">
+      {rows.map((r) => (
+        <li style={`--c:${r.c}`} data-label={r.name}>
+          <button type="button"><span class="txt">{r.name}</span></button>
+        </li>
+      ))}
+      <li class="add" style="--c:#F1C40F" data-label="+">
+        <button type="button" aria-label="Add Friend"><span class="txt">+</span></button>
+      </li>
+    </ul>
+
+    <div class="status" aria-hidden="true">
+      <span class="time">9:41</span>
+      <span class="punch"></span>
+      <span class="icons">
+        <svg viewBox="0 0 16 12" class="ic-wifi"><path fill="currentColor" d="M8 10.8 1.2 3.3C3.1 1.8 5.4 1 8 1s4.9.8 6.8 2.3z"/></svg>
+        <svg viewBox="0 0 14 12" class="ic-cell"><path fill="currentColor" d="M1 11 13 1v10z"/></svg>
+        <svg viewBox="0 0 10 14" class="ic-bat"><path fill="currentColor" d="M3 1h4v1.4h1.5c.4 0 .7.3.7.7v9.2c0 .4-.3.7-.7.7h-7c-.4 0-.7-.3-.7-.7V3.1c0-.4.3-.7.7-.7H3z"/></svg>
+      </span>
+    </div>
+
+    <span class="fab menu" aria-hidden="true"><span class="yo-g">Y<span>o</span></span></span>
+    <button type="button" class="fab cam" aria-label="Toggle Camera">
+      <svg class="i-cam" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 4.5a1.6 1.6 0 0 0-1.38.8L7 6.7H5A2.5 2.5 0 0 0 2.5 9.2v8.3A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9.2A2.5 2.5 0 0 0 19 6.7h-2l-.82-1.4a1.6 1.6 0 0 0-1.38-.8zM12 9a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 12 9zm0 1.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/></svg>
+      <svg class="i-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="gesture-pill" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script>
+  import { playClick, playShutter, playYo } from '../../lib/yo-sound';
+
+  document.querySelectorAll<HTMLElement>('[data-android-phone]').forEach((root) => {
+    let camera = false;
+    const camBtn = root.querySelector<HTMLButtonElement>('.fab.cam');
+    const flash = root.querySelector<HTMLElement>('.flash');
+    const bgImg = root.querySelector<HTMLImageElement>('.cambg img');
+
+    camBtn?.addEventListener('click', () => {
+      camera = !camera;
+      if (camera && bgImg && !bgImg.src) bgImg.src = bgImg.dataset.src!;
+      root.classList.toggle('camera', camera);
+    });
+
+    root.querySelectorAll<HTMLLIElement>('.bars li:not(.add)').forEach((li) => {
+      const label = li.dataset.label!;
+      const txt = li.querySelector<HTMLElement>('.txt')!;
+      let count = 0;
+      let timer = 0;
+      let reply = 0;
+
+      li.querySelector('button')?.addEventListener('click', () => {
+        clearTimeout(timer);
+        clearTimeout(reply);
+        if (camera) {
+          playShutter();
+          if (flash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            flash.classList.remove('go');
+            void flash.offsetWidth;
+            flash.classList.add('go');
+          }
+          txt.textContent = 'Sent 📷';
+        } else {
+          playClick();
+          count += 1;
+          txt.textContent = count === 1 ? 'Sent Yo!' : `Sent ${count}× Yo!`;
+        }
+        timer = window.setTimeout(() => {
+          count = 0;
+          txt.textContent = label;
+          const parent = li.parentElement!;
+          if (parent.firstElementChild !== li) parent.prepend(li);
+          reply = window.setTimeout(() => {
+            playYo({ overlap: true, user: false });
+            const from = label.startsWith('#') ? 'MOM' : label;
+            txt.textContent = `Yo from ${from}`;
+            timer = window.setTimeout(() => { txt.textContent = label; }, 2600);
+          }, 1100);
+        }, 1400);
+      });
+    });
+  });
+</script>
+
+<style>
+  .android-phone {
+    --pw: var(--w, 286px);
+    position: relative;
+    width: var(--pw);
+    flex: none;
+    box-sizing: content-box;
+    padding: calc(var(--pw) * 0.032);
+    border-radius: calc(var(--pw) * 0.125);
+    background: linear-gradient(155deg, #4b4754 0%, #232029 42%, #121016 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.24),
+      inset 0 0 0 3.5px #0b0a0e,
+      0 40px 70px -30px rgba(40, 5, 70, 0.95),
+      0 12px 24px -12px rgba(40, 5, 70, 0.6);
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .android-phone.tilt {
+    transform: rotate(var(--tilt, 0deg)) translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  /* Android hardware keys: power key above volume rocker on the right edge */
+  .android-phone::after {
+    content: "";
+    position: absolute;
+    right: -3.5px;
+    top: 22%;
+    width: 3.5px;
+    height: 25%;
+    border-radius: 0 2px 2px 0;
+    background: linear-gradient(#383340 0 26%, transparent 26% 40%, #383340 40% 100%);
+  }
+
+  .screen {
+    --bar: calc(var(--pw) * 0.226);
+    --top: calc(var(--pw) * 0.118);
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--pw) * 2.1);
+    border-radius: calc(var(--pw) * 0.102);
+    background: #9B59B6;
+    isolation: isolate;
+  }
+
+  .status {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--top);
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 calc(var(--pw) * 0.055);
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .time { font: 600 calc(var(--pw) * 0.042)/1 Roboto, -apple-system, sans-serif; letter-spacing: 0.01em; }
+  .punch {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--pw) * 0.044);
+    height: calc(var(--pw) * 0.044);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #050407;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+  }
+  .icons { display: flex; align-items: center; gap: calc(var(--pw) * 0.016); }
+  .ic-wifi { width: calc(var(--pw) * 0.044); height: calc(var(--pw) * 0.034); }
+  .ic-cell { width: calc(var(--pw) * 0.038); height: calc(var(--pw) * 0.034); }
+  .ic-bat { width: calc(var(--pw) * 0.028); height: calc(var(--pw) * 0.038); }
+
+  .bars {
+    position: absolute;
+    inset: var(--top) 0 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+  }
+  .bars li {
+    background: var(--c);
+    flex: none;
+    transition: background-color 0.25s ease;
+  }
+  .android-phone.camera .bars li { background: color-mix(in srgb, var(--c) 46%, transparent); }
+  .android-phone.camera .bars .add { display: none; }
+  .bars button {
+    all: unset;
+    cursor: pointer;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--bar);
+    display: grid;
+    place-items: center;
+    font: 700 calc(var(--pw) * 0.077)/1 'Montserrat', sans-serif;
+    letter-spacing: 0.01em;
+    color: #fff;
+  }
+  .bars .add button { color: #3a1a4d; font-size: calc(var(--pw) * 0.1); }
+  .bars button:focus-visible, .fab.cam:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+
+  .cambg { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.3s ease; }
+  .cambg img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.2); }
+  .android-phone.camera .cambg { opacity: 1; }
+  .flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+  .flash.go { animation: ap-flash 0.35s ease-out; }
+  @keyframes ap-flash { from { opacity: 0.85; } }
+
+  .fab {
+    all: unset;
+    position: absolute;
+    bottom: calc(var(--pw) * 0.055);
+    z-index: 2;
+    width: calc(var(--pw) * 0.133);
+    height: calc(var(--pw) * 0.133);
+    border-radius: 34%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px -6px rgba(30, 5, 55, 0.65);
+  }
+  .fab.menu { left: calc(var(--pw) * 0.048); }
+  .fab.cam { right: calc(var(--pw) * 0.048); cursor: pointer; }
+  .yo-g { display: flex; align-items: baseline; font: 900 calc(var(--pw) * 0.072)/1 'Montserrat', sans-serif; }
+  .yo-g span { font-size: 0.8em; margin-left: -0.17em; }
+  .fab svg { width: 52%; height: 52%; grid-area: 1 / 1; transition: opacity 0.2s, transform 0.25s; }
+  .fab .i-x { width: 42%; height: 42%; opacity: 0; transform: scale(0.8); }
+  .android-phone.camera .fab .i-cam { opacity: 0; transform: scale(0.8); }
+  .android-phone.camera .fab .i-x { opacity: 1; transform: none; }
+
+  .gesture-pill {
+    position: absolute;
+    bottom: calc(var(--pw) * 0.018);
+    left: 50%;
+    z-index: 5;
+    width: calc(var(--pw) * 0.34);
+    height: calc(var(--pw) * 0.014);
+    transform: translateX(-50%);
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.78);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .android-phone *, .android-phone *::before, .android-phone *::after { transition: none !important; animation: none !important; }
+  }
+</style>
