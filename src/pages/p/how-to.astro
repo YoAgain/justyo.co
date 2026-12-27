@@ -1,6 +1,6 @@
 ---
 // /p/how-to ("How to Yo"): built with the exact same calm 2-column geometry as "What Yo does" on the home page.
-// On the left: "How to Yo", ONE compact pill tab bar (Basics · Camera · Apps · Services · FAQ), and the 3–5 points of
+// On the left: "How to Yo", ONE compact pill tab bar (Basics · Camera · Devices · Apps · Services · FAQ), and the points of
 // the chosen tab floating free on pure Amethyst (no outer box, no stacked drawers, no badge clutter). On the right:
 // the ONE real, interactive <YoPhone /> (switching to <AndroidPhone /> for Android or Apple Watch for Watch).
 import Footer from '../../components/Footer.astro';
@@ -59,19 +59,9 @@ const tabs: Tab[] = [
     ],
   },
   {
-    key: 'apps',
-    label: 'Apps',
+    key: 'devices',
+    label: 'Devices',
     items: [
-      {
-        id: 'app-ios',
-        title: 'iPhone & iPad.',
-        hint: `On the <a href="${stores.iphone}" target="_blank" rel="noopener">App Store ↗</a>`,
-      },
-      {
-        id: 'app-android',
-        title: 'Android.',
-        hint: `<a href="${stores.android}" target="_blank" rel="noopener">Google Play ↗</a> · <a href="${stores.fdroid}" target="_blank" rel="noopener">F-Droid ↗</a>`,
-      },
       {
         id: 'apple-watch',
         title: 'Apple Watch.',
@@ -86,6 +76,22 @@ const tabs: Tab[] = [
         id: 'link-device',
         title: 'Link a Device.',
         hint: 'Yo menu › Devices › scan QR code.',
+      },
+    ],
+  },
+  {
+    key: 'apps',
+    label: 'Apps',
+    items: [
+      {
+        id: 'app-ios',
+        title: 'iPhone & iPad.',
+        hint: `On the <a href="${stores.iphone}" target="_blank" rel="noopener">App Store ↗</a>`,
+      },
+      {
+        id: 'app-android',
+        title: 'Android.',
+        hint: `<a href="${stores.android}" target="_blank" rel="noopener">Google Play ↗</a> · <a href="${stores.fdroid}" target="_blank" rel="noopener">F-Droid ↗</a>`,
       },
     ],
   },
@@ -226,9 +232,10 @@ const description =
       }
       .tabbar button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
 
-      @media (max-width: 380px) {
-        .tabbar { height: 34px; gap: 1px; }
-        .tabbar button { padding: 0 9.5px; font-size: 0.78rem; }
+      /* Six tabs in one line on a phone, down to 320 px. */
+      @media (max-width: 480px) {
+        .tabbar { gap: 1px; }
+        .tabbar button { padding: 0 clamp(3.5px, 1.75vw, 9px); font-size: clamp(0.66rem, 3.15vw, 0.84rem); }
       }
 
       /* Free-floating step pills on pure Amethyst — 1:1 with What Yo does / How to Yo */
@@ -619,8 +626,8 @@ const description =
         'widgets-siri': 'widgets-lock',
         'widgets-and-siri': 'widgets-lock',
         'siri-action': 'widgets-lock',
-        everywhere: 'apps',
-        account: 'apps',
+        everywhere: 'devices',
+        account: 'devices',
         'undo-yo': 'undo-photo',
         questions: 'faq',
         'faq-usernames': 'passkeys-backup',
@@ -700,7 +707,7 @@ const description =
         if (updateHash) {
           const tabKey = tabBtns[tabIdx].dataset.tab!;
           const hash =
-            clamped === 0 && (tabKey === 'apps' || tabKey === 'services' || tabKey === 'faq')
+            clamped === 0 && (tabKey === 'devices' || tabKey === 'apps' || tabKey === 'services' || tabKey === 'faq')
               ? `#${tabKey}`
               : nextScene.startsWith('svc:')
                 ? `#${nextScene.slice(4).toLowerCase()}`
