@@ -1,6 +1,6 @@
 ---
 // /p/how-to ("How to Yo"): built with the exact same calm 2-column geometry as "What Yo does" on the home page.
-// On the left: "How to Yo", ONE compact pill tab bar (Basics · Camera · Devices · Apps · Services · FAQ), and the points of
+// On the left: "How to Yo", two compact pills (Basics · Camera · Devices · FAQ, and the lists Apps · Services), and the points of
 // the chosen tab floating free on pure Amethyst (no outer box, no stacked drawers, no badge clutter). On the right:
 // the ONE real, interactive <YoPhone /> (switching to <AndroidPhone /> for Android or Apple Watch for Watch).
 import Footer from '../../components/Footer.astro';
@@ -80,6 +80,29 @@ const tabs: Tab[] = [
     ],
   },
   {
+    key: 'faq',
+    label: 'FAQ',
+    items: [
+      { id: 'faq-what', title: 'What is Yo?', hint: 'The simplest app in the world.' },
+      {
+        id: 'faq-who',
+        title: 'Who makes Yo?',
+        hint: 'Or Arbel made it. <a href="https://github.com/YoAgain" target="_blank" rel="noopener">YoAgain</a> runs it.',
+      },
+      { id: 'faq-free', title: 'Is it free?', hint: 'Yes. No ads, no tracking.' },
+      {
+        id: 'faq-encrypted',
+        title: 'Can anyone read my Yos?',
+        hint: 'No. <a href="#technical-details" data-faq-tech>End-to-end encrypted.</a>',
+      },
+      {
+        id: 'passkeys-backup',
+        title: 'Passkeys & usernames?',
+        hint: '4–16 chars or emoji (🦄Mia), backed up with Face ID.',
+      },
+    ],
+  },
+  {
     key: 'apps',
     label: 'Apps',
     items: [
@@ -111,29 +134,13 @@ const tabs: Tab[] = [
       };
     }),
   },
-  {
-    key: 'faq',
-    label: 'FAQ',
-    items: [
-      { id: 'faq-what', title: 'What is Yo?', hint: 'The simplest app in the world.' },
-      {
-        id: 'faq-who',
-        title: 'Who makes Yo?',
-        hint: 'Or Arbel made it. <a href="https://github.com/YoAgain" target="_blank" rel="noopener">YoAgain</a> runs it.',
-      },
-      { id: 'faq-free', title: 'Is it free?', hint: 'Yes. No ads, no tracking.' },
-      {
-        id: 'faq-encrypted',
-        title: 'Can anyone read my Yos?',
-        hint: 'No. <a href="#technical-details" data-faq-tech>End-to-end encrypted.</a>',
-      },
-      {
-        id: 'passkeys-backup',
-        title: 'Passkeys & usernames?',
-        hint: '4–16 chars or emoji (🦄Mia), backed up with Face ID.',
-      },
-    ],
-  },
+];
+
+// Two pills: what explains Yo, and what there is (lists, without step numbers).
+const lists = ['apps', 'services'];
+const bars = [
+  { label: 'How to Yo', tabs: tabs.filter((t) => !lists.includes(t.key)) },
+  { label: 'Apps and Services', tabs: tabs.filter((t) => lists.includes(t.key)) },
 ];
 
 const hi = (s: string) => s.replace(/\bYo\b/g, '<em>Yo</em>');
@@ -199,6 +206,7 @@ const description =
       h1 em, .panels :global(em) { font-style: normal; color: #F1C40F; }
 
       /* ONE compact pill tab bar (same material & proportions as Header / Story 2014|2015) */
+      .tabbars { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin-bottom: 18px; }
       .tabbar {
         display: inline-flex;
         align-items: stretch;
@@ -209,7 +217,6 @@ const description =
         border-radius: 999px;
         background: rgba(50, 10, 80, 0.22);
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-        margin-bottom: 18px;
       }
       .tabbar button {
         all: unset;
@@ -232,10 +239,9 @@ const description =
       }
       .tabbar button:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
 
-      /* Six tabs in one line on a phone, down to 320 px. */
-      @media (max-width: 480px) {
-        .tabbar { gap: 1px; }
-        .tabbar button { padding: 0 clamp(3.5px, 1.75vw, 9px); font-size: clamp(0.66rem, 3.15vw, 0.84rem); }
+      @media (max-width: 380px) {
+        .tabbar { height: 34px; gap: 1px; }
+        .tabbar button { padding: 0 9.5px; font-size: 0.78rem; }
       }
 
       /* Free-floating step pills on pure Amethyst — 1:1 with What Yo does / How to Yo */
@@ -287,6 +293,9 @@ const description =
         color: #8E44AD;
         box-shadow: inset 0 -2px 0 rgba(150, 100, 0, 0.35);
       }
+
+      /* A list, no steps: a dot instead of the number. */
+      .steps:is([data-steps='apps'], [data-steps='services']) :global(.num) { width: 14px; height: 14px; margin: 10px; font-size: 0; }
 
       .steps :global(.copy) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
       .steps :global(b) {
@@ -483,9 +492,9 @@ const description =
           padding-left: 14px;
           margin-bottom: 16px;
         }
-        .tabbar {
+        .tabbars {
+          flex-wrap: nowrap;
           margin-left: 14px;
-          margin-bottom: 18px;
         }
         .panels {
           min-height: 306px;
@@ -511,19 +520,23 @@ const description =
         <div class="side">
           <h1>How to <em>Yo</em></h1>
 
-          <div class="tabbar" role="tablist" aria-label="How to sections">
-            {tabs.map((t, ti) => (
-              <button
-                type="button"
-                role="tab"
-                id={`tab-${t.key}`}
-                aria-controls={`panel-${t.key}`}
-                aria-selected={ti === 0 ? 'true' : 'false'}
-                tabindex={ti === 0 ? 0 : -1}
-                data-tab={t.key}
-              >
-                {t.label}
-              </button>
+          <div class="tabbars">
+            {bars.map((bar) => (
+              <div class="tabbar" role="tablist" aria-label={bar.label}>
+                {bar.tabs.map((t) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`tab-${t.key}`}
+                    aria-controls={`panel-${t.key}`}
+                    aria-selected={t === tabs[0] ? 'true' : 'false'}
+                    tabindex={t === tabs[0] ? 0 : -1}
+                    data-tab={t.key}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
 
@@ -751,6 +764,7 @@ const description =
         btn.addEventListener('click', () => selectStep(ti, 0, true));
         btn.addEventListener('keydown', (e) => {
           const n = tabBtns.length;
+          // Through both pills, one after the other.
           const map: Record<string, number> = {
             ArrowRight: ti + 1,
             ArrowDown: ti + 1,
