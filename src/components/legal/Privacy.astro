@@ -1,81 +1,34 @@
 ---
-import { operator, owner, services, lastUpdated } from '../../data/legal';
-// The services, split: the ones behind the app and the Yo Hub, and the ones behind this website.
-const roles: Record<string, string> = {
-  Hetzner: 'runs the Yo Hub · Germany',
-  Vultr: 'runs Yo Hub servers · International',
-  Cloudflare: 'connection to the Yo Hub; sees IP addresses and times, Yos only encrypted · International',
-  Apple: 'iPhone only: push, TestFlight, App Store · International',
-  Google: 'Android from Google Play only: push (Firebase Cloud Messaging), Google Play, Android backup (Block Store) · International',
-  GitHub: 'hosts this site, IP addresses in its logs · USA · legitimate interest',
-  YouTube: 'Story videos, only after you click one · International',
-};
-const appServices = services.filter((x) => ['Hetzner', 'Vultr', 'Cloudflare', 'Apple', 'Google'].includes(x.name));
-const siteServices = services.filter((x) => ['GitHub', 'YouTube'].includes(x.name));
-// Where the app's data is: on the Yo Hub (Yo's server), or only on your phone. Each row: what it is, how long it is kept, and (on the
-// server) the legal basis. 🔒 marks what is encrypted (we cannot read it).
-type Row = [name: string, what: string, kept: string, law?: string];
-const server: Row[] = [
-  ['User id & keys', 'name, push token', 'until deletion', 'b'],
-  ['🔒 Backup & settings', 'to restore', 'until deletion', 'b'],
-  ['🔒 Waiting Yos', 'photos, videos', 'max. 14 days', 'b'],
-];
-// the small print: support, and keeping Yo safe and working
-const serverMinor: Row[] = [
-  ['Feedback', 'only if you send it', 'until handled', 'b'],
-  ['IP address', 'against abuse', 'memory only', 'f'],
-  ['Request & upload limits', 'per account', '2 days', 'f'],
-  ['Crash reports', 'with a random install ID, no name · off in Settings', 'max. 90 days', 'f'],
-];
-const law: Record<string, string> = { b: 'needed for Yo', f: 'legitimate interest' };
-const phone: Row[] = [
-  ['🔒 Keys & friends', 'your account', 'until sign-out'],
-  ['🔒 Passkey & recovery key', 'only yours', 'until deletion'],
-  ['🔒 iCloud Keychain (iPhone)', 'restores your account', 'until deletion'],
-  ['🔒 Google Block Store (Android)', 'restores your account', 'until deletion'],
-  ['Photos & videos', 'not in backups', 'seen once'],
-];
+import { operator, services, lastUpdated } from "../../data/legal";
+const url = Object.fromEntries(services.map((x) => [x.name, x.url]));
+const mail = `mailto:${operator.email}`;
 ---
 <section id="privacy" class="legal-section">
   <h2>Privacy</h2>
   <p class="muted">Updated: {lastUpdated.privacy}</p>
 
+    <p><b>We can’t read your Yos, your friends or your groups.</b> No ads, no cookies.</p>
 
-    <p>The operator named in the <a href="#imprint">imprint</a> takes care of your data under this policy and answers
-      for it. Questions about your data: <a href={`mailto:${operator.email}`}>{operator.email}</a>.</p>
-
-    <h3 class="sub" id="server">Yo Hub server</h3>
-    <table class="t">
-      <tbody>{server.map(([n, w, k, l]) => <tr><td class="n">{n}</td><td class="d"><span>{w}</span> · <span>{k}</span>{l && <> · <span class="law">{law[l]}</span></>}</td></tr>)}</tbody>
-    </table>
-    <table class="t minor">
-      <tbody>{serverMinor.map(([n, w, k, l]) => <tr><td class="n">{n}</td><td class="d"><span>{w}</span> · <span>{k}</span>{l && <> · <span class="law">{law[l]}</span></>}</td></tr>)}</tbody>
-    </table>
-    <p class="note">🔒 encrypted, we can’t read it · GDPR: needed for Yo = Art. 6(1)(b), legitimate interest = Art. 6(1)(f)</p>
-
-    <h3 class="sub" id="iphone">On your phone (iPhone or Android)</h3>
-    <table class="t">
-      <tbody>{phone.map(([n, w, k, l]) => <tr><td class="n">{n}</td><td class="d"><span>{w}</span> · <span>{k}</span>{l && <> · <span class="law">{law[l]}</span></>}</td></tr>)}</tbody>
-    </table>
-
-    <h3 class="sub" id="services">Services for the app</h3>
-    <table class="t">
-      <tbody>{appServices.map((x) => <tr><td class="n"><a href={x.url}>{x.name}</a></td><td class="d">{roles[x.name]}</td></tr>)}</tbody>
-    </table>
-
-    <h3 class="sub" id="website">This website</h3>
+    <h3 class="sub" id="server">What we store</h3>
     <table class="t">
       <tbody>
-        {siteServices.map((x) => <tr><td class="n"><a href={x.url}>{x.name}</a></td><td class="d">{roles[x.name]}</td></tr>)}
-        <tr><td class="n">Cookies &amp; analytics</td><td class="d">none</td></tr>
+        <tr><td class="n">Account</td><td class="d">username, keys, devices, push token, app version, sign-up and last use · until you delete it</td></tr>
+        <tr><td class="n">🔒 Yos</td><td class="d">we see the receiving device, time and size, sometimes the sender · max. 14 days</td></tr>
+        <tr><td class="n">🔒 Friends &amp; groups</td><td class="d">until you delete your account · a group until its last member leaves</td></tr>
+        <tr><td class="n">Support &amp; reports</td><td class="d">what you send us · until you ask, or the reported account is deleted</td></tr>
+        <tr><td class="n">Crashes</td><td class="d">phone and app version, random install ID, not your account · 90 days after the last one · off in Settings</td></tr>
+        <tr><td class="n">Safety</td><td class="d">IP address in memory only · hashed counts 2 days · logs 14 days · encrypted backups 43 days · device check until deletion · banned phones, as a hash, no end</td></tr>
       </tbody>
     </table>
 
-    <h3 class="sub" id="delete">Delete your Yo account</h3>
-    <p>In the app: open your profile, tap <b>Account</b>, then <b>Delete Your Account</b>. Without the app on your phone: install Yo again, sign in with your passkey or Recovery Key and delete it there. If that is not possible, write to <a href={`mailto:${operator.email}`}>{operator.email}</a>; we delete it once we can tell it is yours.</p>
-    <p>Deleted at once, on the Yo Hub: your username, keys and devices, waiting Yos with their photos and videos, your encrypted backup and settings, and reports about you. Kept: support messages and crash reports, which carry a random install id and no account (crash reports up to 90 days). On your phone, deleting the app removes the rest.</p>
+    <h3 class="sub" id="services">Who helps us</h3>
+    <p><a href={url.Vultr}>Vultr</a>: servers in Germany, Japan, USA. <a href={url.Cloudflare}>Cloudflare</a>: connection (sees your IP address) and encrypted backups. <a href={url.Apple}>Apple</a>, <a href={url.Google}>Google</a> or the push app you choose: push. Apple and Google also check the device. <a href={url.GitHub}>GitHub</a>: this website. <a href={url.YouTube}>YouTube</a>: videos, only after you click. Outside the EU, your data is protected by the EU’s standard contract clauses or an adequacy decision.</p>
+    <p>PING, YoGPT and IFTTT are run by us and can open what you send them. If you connect <a href="https://ifttt.com/privacy">IFTTT</a>, it gets the time and kind of those Yos, never the photo; we keep the last 50 for 7 days.</p>
+
+    <h3 class="sub" id="delete">Delete your account</h3>
+    <p>In the app: your profile, <b>Account</b>, <b>Delete Your Account</b>. Or write to <a href={mail}>{operator.email}</a>. Leave your groups and disconnect IFTTT first. Backups go after 43 days; only the random IDs of your devices stay.</p>
 
     <h3 class="sub">Your rights</h3>
-    <p>Access, correction, deletion, restriction, portability and objection: <a href={`mailto:${operator.email}`}>{operator.email}</a>.</p>
-    <p>Complain to a supervisory authority, including <a href="https://www.ldi.nrw.de/kontakt/ihre-beschwerde">LDI NRW</a>.</p>
+    <p>Access, correction, deletion, restriction, portability: <a href={mail}>{operator.email}</a>. <b>You can object at any time to what we do for a legitimate interest.</b> You can complain to an authority, such as <a href="https://www.ldi.nrw.de/kontakt/ihre-beschwerde">LDI NRW</a>.</p>
+    <p class="note">Responsible: see <a href="#imprint">imprint</a>. 🔒 encrypted, we can’t read it. GDPR: account, Yos, friends, groups and support are needed for Yo, Art. 6(1)(b); the rest is our legitimate interest in keeping Yo safe and working, Art. 6(1)(f).</p>
 </section>
