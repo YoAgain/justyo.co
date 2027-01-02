@@ -7,11 +7,12 @@ import Head from '../../components/Head.astro';
 import Header from '../../components/Header.astro';
 import Wordmark from '../../components/Wordmark.astro';
 import media from '../../data/media.json';
-import { entries } from '../../lib/changelog';
+import { entries, iso, short as shortDate } from '../../lib/changelog';
 import { outlets, markFor } from '../../lib/outlets';
 import IPhone6 from '../../mockups/iphone-6/IPhone6.astro';
 
-const news = await entries();
+const recentLimit = 3;
+const news = (await entries()).slice(0, recentLimit);
 
 const fmt = (d: string) =>
   new Date(d.length === 7 ? `${d}-01` : d).toLocaleDateString('en-US', {
@@ -47,12 +48,12 @@ const feature = outlets.find((m) => m.name === 'The Wall Street Journal')!;
 // Left out: the stories Or would rather not see on his own site (the hack of June 2014, "stupid", "dead" and the like).
 const sour = /hack|stupid|pointless|dumbest|terrible|destroy|trust|blame|meeellion|annoying|is dead|dies|died|falter|drama|security|somehow|still a thing/i;
 // The hack stays in where the story is how Or handled it (he hired one of the hackers).
-// Sorted newest first so 2026 leads In the press, and the newest four sit right up top above Colbert.
+// The full press list and its preview both start with the newest article.
 const kind = media.articles
   .filter((a) => !sour.test(a.title) || /hires|hiring/i.test(a.title))
   .reverse()
   .sort((a, b) => b.date.localeCompare(a.date));
-const latest = kind.slice(0, 4);
+const latest = kind.slice(0, recentLimit);
 // Yo's old blog on Medium (2015 to 2018): the newest three posts.
 const posts = [...media.blog.posts].reverse().slice(0, 3);
 // Names too long for the outlet plate, in the short form the outlets use themselves.
@@ -108,15 +109,13 @@ const description =
 
       .recent {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 48px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
         width: 100%;
+        max-width: 720px;
         margin: 56px auto 0;
       }
       .recent section { scroll-margin-top: 24px; }
-      @media (max-width: 800px) {
-        .recent { grid-template-columns: minmax(0, 1fr); max-width: 600px; gap: 36px; }
-      }
       .recent-bar {
         display: flex;
         align-items: center;
@@ -135,7 +134,7 @@ const description =
       .recent :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
       .recent li a {
         display: grid;
-        grid-template-columns: 134px minmax(0, 1fr);
+        grid-template-columns: 134px minmax(0, 1fr) auto;
         gap: 14px;
         align-items: center;
         min-height: 48px;
@@ -151,10 +150,10 @@ const description =
         border-radius: 8px;
       }
       .recent .at { white-space: nowrap; font-size: 15px; }
-      .recent .news-list a { grid-template-columns: 72px minmax(0, 1fr); }
+      .recent .news-list a { grid-template-columns: 72px minmax(0, 1fr) auto; }
       .news-list img { width: auto; max-width: 100%; height: 40px; border-radius: 8px; box-shadow: 0 3px 8px #320a5033; }
       @media (max-width: 420px) {
-        .recent li a { grid-template-columns: 116px minmax(0, 1fr); gap: 10px; }
+        .recent li a { grid-template-columns: 116px minmax(0, 1fr) auto; gap: 10px; }
         .recent .at { font-size: 14px; }
       }
       .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -329,6 +328,7 @@ const description =
                 <a href={a.url} rel="noopener" target="_blank">
                   <span class="plate"><Wordmark name={short[a.outlet] ?? a.outlet} mark={markFor(a.outlet)} size={11} dark /></span>
                   <span class="at" title={a.title}>{a.title}</span>
+                  <time class="date" datetime={a.date}>{shortDate(new Date(a.date))}</time>
                 </a>
               </li>
             ))}
@@ -343,6 +343,7 @@ const description =
                 <a href={`/p/changelog/${e.slug}`}>
                   <img src={e.data.image ?? '/icon-192.png'} alt="" loading="lazy" decoding="async" />
                   <strong class="at" title={e.data.title}>{e.data.title}</strong>
+                  <time class="date" datetime={iso(e.data.date)}>{shortDate(e.data.date)}</time>
                 </a>
               </li>
             ))}
