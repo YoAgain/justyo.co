@@ -106,12 +106,16 @@ const description =
       .words { max-width: 46rem; }
       .hero .tv { width: 100%; max-width: 720px; }
 
-      /* Right under Colbert, aligned to its exact 720px width: Latest press | What's new */
       .recent {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 48px;
         width: 100%;
-        max-width: 720px;
         margin: 56px auto 0;
-        scroll-margin-top: 24px;
+      }
+      .recent section { scroll-margin-top: 24px; }
+      @media (max-width: 800px) {
+        .recent { grid-template-columns: minmax(0, 1fr); max-width: 600px; gap: 36px; }
       }
       .recent-bar {
         display: flex;
@@ -120,7 +124,7 @@ const description =
         gap: 12px;
         margin-bottom: 18px;
       }
-      .recent-bar .tabs { margin-bottom: 0; }
+      .recent h2 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
       .all-link {
         font: 700 13px/1.2 'Montserrat', sans-serif;
         color: #F1C40F;
@@ -128,44 +132,34 @@ const description =
         white-space: nowrap;
       }
       .all-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-      .all-link[hidden] { display: none; }
-      :global(.js) .rpanel:not(.shown) { display: none; }
-
-      /* Latest press rows: exact same clean 1-line grammar as In the press below, floating on pure Amethyst */
       .recent-press ul { list-style: none; margin: 0; padding: 0; }
-      .recent-press a {
-        display: flex;
-        gap: 16px;
+      .recent-press li a {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 12px;
         align-items: center;
-        padding: 9px 14px;
-        margin: 0 -14px;
+        padding: 12px 0;
         border-radius: 16px;
         text-decoration: none;
         transition: background 0.15s;
       }
-      .recent-press a:hover { background: rgba(255, 255, 255, 0.12); }
+      .recent-press li a:hover .at { text-decoration: underline; text-underline-offset: 3px; }
       .recent-press a:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
       .recent-press .plate {
-        flex: none;
-        width: 170px;
+        justify-self: start;
         box-sizing: border-box;
         justify-content: center;
         padding: 6px 10px;
         border-radius: 8px;
       }
-      .recent-press .at { flex: 1; }
-      @media (max-width: 600px) {
-        .recent-press a { flex-direction: column; align-items: flex-start; gap: 6px; }
-        .recent-press .plate { width: auto; }
-      }
+      .recent-press .at { grid-column: 1 / -1; grid-row: 2; white-space: normal; text-wrap: pretty; }
 
-      /* What's new cards at full 720px width, with their thumbnail pictures */
       .news-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
       a.news-card {
         display: flex;
-        gap: 22px;
+        gap: 14px;
         align-items: center;
-        padding: 22px 26px;
+        padding: 18px;
         border-radius: 26px;
         color: #fff;
         text-decoration: none;
@@ -173,17 +167,16 @@ const description =
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 24px -16px rgba(55, 12, 85, 0.7);
         transition: transform 0.15s;
       }
-      a.news-card.pic { padding: 14px 26px 14px 14px; }
       a.news-card:hover { transform: translateY(-1px); }
       a.news-card:focus-visible { outline: 2px solid #F1C40F; outline-offset: 2px; }
-      a.news-card img { flex: none; width: 128px; height: 96px; object-fit: cover; border-radius: 14px; }
+      a.news-card img { flex: none; width: 28%; height: auto; border-radius: 10px; }
       .nc-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-      .nc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .nc-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
       .nc-row strong { font: 900 1.18rem/1.25 'Montserrat', sans-serif; }
       .nc-p { font: 500 14.5px/1.45 'Montserrat', sans-serif; opacity: 0.88; }
       @media (max-width: 560px) {
         a.news-card.pic { flex-direction: column; align-items: flex-start; padding: 14px; gap: 12px; }
-        a.news-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+        a.news-card img { width: 100%; }
       }
       .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       .quote { margin: 0; }
@@ -345,16 +338,12 @@ const description =
         </div>
       </div>
 
-      <section class="recent" id="news" aria-label="Latest press and releases">
-        <div class="recent-bar">
-          <div class="tabs rtabs" role="tablist" aria-label="Recent updates">
-            <button type="button" role="tab" id="rtab-press" aria-controls="rpanel-press" data-rtab="press" aria-selected="true" tabindex="0">Latest press</button>
-            <button type="button" role="tab" id="rtab-news" aria-controls="rpanel-news" data-rtab="news" aria-selected="false" tabindex="-1">What’s new</button>
+      <div class="recent">
+        <section class="recent-press" id="rpanel-press" aria-labelledby="latest-title">
+          <div class="recent-bar">
+            <h2 id="latest-title">Latest press</h2>
+            <a class="all-link" href="#press">All press ↓</a>
           </div>
-          <a class="all-link" id="all-press-link" href="#press">All press ↓</a>
-        </div>
-
-        <div class="rpanel recent-press shown" id="rpanel-press" role="tabpanel" aria-labelledby="rtab-press" data-rpanel="press">
           <ul>
             {latest.map((a) => (
               <li>
@@ -366,9 +355,10 @@ const description =
               </li>
             ))}
           </ul>
-        </div>
+        </section>
 
-        <div class="rpanel" id="rpanel-news" role="tabpanel" aria-labelledby="rtab-news" data-rpanel="news">
+        <section id="news" aria-labelledby="news-title">
+          <div class="recent-bar" id="rpanel-news"><h2 id="news-title">What’s new</h2></div>
           <ol class="news-list">
             {news.map((e) => (
               <li id={e.slug}>
@@ -385,8 +375,8 @@ const description =
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <section class="tl" aria-labelledby="story-title">
         <div class="tl-side">
@@ -550,38 +540,6 @@ const description =
         });
       });
 
-      // Recent updates under Colbert: Latest press | What's new (automatically activates What's new at #news).
-      const rtabs = [...document.querySelectorAll<HTMLButtonElement>('.rtabs button')];
-      const rpanels = [...document.querySelectorAll<HTMLElement>('.rpanel')];
-      const allPressLink = document.getElementById('all-press-link');
-      const chooseRecent = (key: string) => {
-        rtabs.forEach((b) => {
-          const on = b.dataset.rtab === key;
-          b.setAttribute('aria-selected', String(on));
-          b.tabIndex = on ? 0 : -1;
-        });
-        rpanels.forEach((p) => p.classList.toggle('shown', p.dataset.rpanel === key));
-        if (allPressLink) allPressLink.hidden = key !== 'press';
-      };
-      rtabs.forEach((b, i) => {
-        b.addEventListener('click', () => {
-          chooseRecent(b.dataset.rtab!);
-          if (b.dataset.rtab === 'news') history.replaceState(null, '', '#news');
-          else if (location.hash === '#news') history.replaceState(null, '', location.pathname);
-        });
-        b.addEventListener('keydown', (e) => {
-          if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
-          e.preventDefault();
-          const next = rtabs[(i + 1) % rtabs.length];
-          chooseRecent(next.dataset.rtab!);
-          next.focus();
-        });
-      });
-      const syncRecentHash = () => {
-        if (location.hash === '#news') chooseRecent('news');
-      };
-      syncRecentHash();
-      addEventListener('hashchange', syncRecentHash);
     </script>
   </body>
 </html>
