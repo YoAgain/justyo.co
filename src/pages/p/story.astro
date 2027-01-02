@@ -138,7 +138,7 @@ const description =
         grid-template-columns: 134px minmax(0, 1fr);
         gap: 14px;
         align-items: center;
-        min-height: 56px;
+        min-height: 48px;
         color: #fff;
         text-decoration: none;
       }
@@ -150,13 +150,7 @@ const description =
         padding: 7px 4px;
         border-radius: 8px;
       }
-      .recent .at {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        white-space: normal;
-        font-size: 15px;
-      }
+      .recent .at { white-space: nowrap; font-size: 15px; }
       .recent .news-list a { grid-template-columns: 72px minmax(0, 1fr); }
       .news-list img { width: auto; max-width: 100%; height: 40px; border-radius: 8px; box-shadow: 0 3px 8px #320a5033; }
       @media (max-width: 420px) {
